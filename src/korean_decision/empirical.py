@@ -9,7 +9,7 @@ import torch
 from torch import nn
 from torch.nn import functional as functions
 from .config import ModelConfig
-from .controls import LinearClassifier, SimpleAdapter, LoReFTControl
+from .controls import LinearClassifier, LoReFTControl
 from .evaluation import metrics, fit_temperature
 from .frozen import save_tensors
 from .model import DecisionOutput
@@ -282,8 +282,6 @@ class CachedHead(nn.Module):
         self.register_buffer("temperature", torch.tensor(1.0))
         if variant == "linear":
             self.head = LinearClassifier(config, weights)
-        elif variant == "adapter":
-            self.head = SimpleAdapter(config, 16)
         elif variant == "loreft":
             self.head = LoReFTControl(config, 16)
         elif variant == "readout":

@@ -18,23 +18,6 @@ def control_output(features, tokens):
     )
 
 
-class SimpleAdapter(nn.Module):
-    # Memakai residual MLP dengan anggaran hampir sama tanpa pembaca konteks.
-    def __init__(self, config, rank):
-        super().__init__()
-        self.config = config
-        self.down = nn.Linear(config.hidden_size, rank, bias=False)
-        self.up = nn.Linear(rank, config.hidden_size, bias=False)
-        nn.init.zeros_(self.up.weight)
-
-    # Memberi koreksi biasa pada fitur keputusan yang sama.
-    def forward(self, features, tokens, mask, segments):
-        validate_inputs(features, tokens, mask, segments, self.config)
-        result = features + self.up(functions.gelu(self.down(features)))
-        finite(result, "plain adapter output")
-        return control_output(result, tokens)
-
-
 class LoReFTControl(nn.Module):
     # Menerapkan operator LoReFT dengan basis QR dan inisialisasi identity untuk protokol bersama.
     def __init__(self, config, rank):

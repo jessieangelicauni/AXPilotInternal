@@ -74,7 +74,7 @@ def test_frozen_configuration(monkeypatch, tmp_path):
     import run_efficiency_study as driver
 
     settings = driver.read_settings()
-    assert driver.planned_trials(settings, 2) == 132
+    assert driver.planned_trials(settings, 2) == 88
     with pytest.raises(ValueError, match="excluded"):
         driver.train_trial(tmp_path, "unit", {}, "lora", 42, 0.001, "cpu", None)
     settings["methods"].append("lora")
@@ -124,7 +124,7 @@ def test_small_complete_study(monkeypatch, tmp_path, choice_tokenizer):
     settings.update(
         fractions=[0.5, 1.0],
         seeds=[42, 43],
-        methods=["linear", "adapter"],
+        methods=["linear", "loreft"],
         learning_rates=[0.001],
         epochs=2,
         patience=2,
@@ -162,11 +162,11 @@ def test_small_complete_study(monkeypatch, tmp_path, choice_tokenizer):
     before = {str(path): path.stat().st_mtime_ns for path in outcomes}
     results = json.loads((run / "final_results.json").read_text())
     assert len(results["unit"]["linear"]) == 4
-    assert len(results["unit"]["adapter"]) == 4
+    assert len(results["unit"]["loreft"]) == 4
     assert len(results["unit"]["readout"]) == 1
     assert sum("deployment_profile" in row for row in results["unit"]["linear"]) == 1
     assert (run / "selected_models.json").is_file()
-    assert (run / "unit/adapter_minus_linear.json").is_file()
+    assert (run / "unit/loreft_minus_linear.json").is_file()
     driver.run_study(run, dict(unit=str(folder)), settings, "cpu")
     assert before == {str(path): path.stat().st_mtime_ns for path in outcomes}
     assert all(

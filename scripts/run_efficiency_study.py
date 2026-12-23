@@ -79,11 +79,11 @@ def read_settings(path="configs/frozen_study.json"):
     if (
         not settings["methods"]
         or len(set(settings["methods"])) != len(settings["methods"])
-        or set(settings["methods"]) - {"linear", "adapter", "loreft"}
+        or set(settings["methods"]) - {"linear", "loreft"}
     ):
         raise ValueError("only frozen-feature heads are allowed")
-    if not {"linear", "adapter"} <= set(settings["methods"]):
-        raise ValueError("linear and adapter are required for the primary comparison")
+    if not {"linear", "loreft"} <= set(settings["methods"]):
+        raise ValueError("linear and LoReFT are required for the primary comparison")
     if (
         len(settings["seeds"]) < 2
         or len(set(settings["seeds"])) != len(settings["seeds"])
@@ -191,7 +191,7 @@ def evaluate_selected(
         fraction, seed = None, None
         target = Path(root) / dataset / "final" / "readout.json"
     else:
-        if variant not in {"linear", "adapter", "loreft"}:
+        if variant not in {"linear", "loreft"}:
             raise ValueError("only frozen-feature heads allowed")
         checkpoint_path = Path(selected["directory"]) / "best.pt"
         checkpoint_id = checksum(checkpoint_path)
@@ -314,7 +314,7 @@ def run_study(root, datasets, settings, device, *, recover=False):
         ),
         primary=dict(
             dataset="sentineg" if "sentineg" in datasets else next(iter(datasets)),
-            comparison="adapter minus linear",
+            comparison="LoReFT minus linear",
             metric="test_accuracy",
             nominal_fraction=settings["fractions"][0],
         ),
@@ -508,7 +508,7 @@ def run_study(root, datasets, settings, device, *, recover=False):
                 ]
                 b = [
                     row
-                    for row in results[dataset]["adapter"]
+                    for row in results[dataset]["loreft"]
                     if row["fraction"] == fraction
                 ]
                 for rows in a + b:
@@ -528,7 +528,7 @@ def run_study(root, datasets, settings, device, *, recover=False):
                     ],
                     replicates=settings["bootstrap_replicates"],
                 )
-            atomic_json(root / dataset / "adapter_minus_linear.json", intervals)
+            atomic_json(root / dataset / "loreft_minus_linear.json", intervals)
             del fit_cache, final_cache
             gc.collect()
         atomic_json(root / "final_results.json", results)

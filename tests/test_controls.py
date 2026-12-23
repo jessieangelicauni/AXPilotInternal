@@ -1,7 +1,7 @@
 import pytest
 import torch
 from korean_decision import ModelConfig
-from korean_decision.controls import SimpleAdapter, LoReFTControl
+from korean_decision.controls import LoReFTControl
 from korean_decision.feature_update import GatedAdapter
 from test_qwen import small_model
 
@@ -29,7 +29,6 @@ def test_budget_counts():
         future=GatedAdapter(config, 8, "future"),
         past=GatedAdapter(config, 8, "past"),
         local=GatedAdapter(config, 8, "local"),
-        adapter=SimpleAdapter(config, 16),
         loreft=LoReFTControl(config, 16),
     )
     counts = {
@@ -37,7 +36,7 @@ def test_budget_counts():
         for name, module in modules.items()
     }
     assert counts == dict(
-        future=32785, past=32785, local=32777, adapter=32768, loreft=32784
+        future=32785, past=32785, local=32777, loreft=32784
     )
 
 

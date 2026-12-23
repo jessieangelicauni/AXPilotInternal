@@ -2,7 +2,7 @@
   "version": "screening-v1",
   "fractions": [0.1, 1.0],
   "seeds": [42, 43, 44],
-  "methods": ["linear", "adapter"],
+  "methods": ["linear"],
   "learning_rate": 0.001,
   "epochs": 10,
   "patience": 3,

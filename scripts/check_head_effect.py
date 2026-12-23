@@ -98,7 +98,7 @@ def main():
     folder = Path(arguments.run_dir)
     rows = read_records(folder / "selection.jsonl", split="selection")
     report = dict(selection_only=True, research_conclusions=False, variants={})
-    for variant in ["adapter", "local", "past", "future", "loreft"]:
+    for variant in ["local", "past", "future", "loreft"]:
         print("Checking trained head effect: " + variant, flush=True)
         result = check_one(folder, variant, rows)
         report["variants"][variant] = result

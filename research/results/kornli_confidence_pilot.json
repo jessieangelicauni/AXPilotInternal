@@ -1,0 +1,70 @@
+{
+  "scope": "exploratory only; KLUE selection previously used for checkpoint selection; KorNLI dev only",
+  "kornli_dev_excluded_conflicting_label_rows": 2,
+  "seed": 42,
+  "kornli_dev_revision": "0df0fe7d496eb61b092e022e238c2230b29f1cbc",
+  "kornli_dev_sha256": "821fb1c1c2e538ac2724a6132da36ffa379eb9a542ceb89243b3cf711377382c",
+  "checkpoint_sha256": "ba64b37775950a57fbd82988483610540817cbc9f7b13904889983a529be7ecb",
+  "temperature": 1.5631036022113352,
+  "threshold_for_50_percent_source_calibration_coverage": 0.5649127960205078,
+  "klue_raw": {
+    "n": 300,
+    "accuracy": 0.57,
+    "nll": 0.9667047285067336,
+    "ece": 0.14092086116209898,
+    "answered": 300,
+    "coverage": 1.0,
+    "answered_accuracy": 0.5699999928474426
+  },
+  "klue_calibrated": {
+    "n": 300,
+    "accuracy": 0.57,
+    "nll": 0.9146652430651226,
+    "ece": 0.05817580214388681,
+    "answered": 163,
+    "coverage": 0.5433333516120911,
+    "answered_accuracy": 0.6319018602371216
+  },
+  "kornli_raw": {
+    "n": 300,
+    "accuracy": 0.46,
+    "nll": 1.2856762868883174,
+    "ece": 0.2785549501562762,
+    "answered": 300,
+    "coverage": 1.0,
+    "answered_accuracy": 0.46000000834465027
+  },
+  "kornli_transferred": {
+    "n": 300,
+    "accuracy": 0.46,
+    "nll": 1.0970741230249124,
+    "ece": 0.16957585011789827,
+    "answered": 194,
+    "coverage": 0.6466666460037231,
+    "answered_accuracy": 0.4793814420700073
+  },
+  "kornli_local_calibration_reference": {
+    "n": 300,
+    "accuracy": 0.46,
+    "nll": 1.0277329398883268,
+    "ece": 0.03502316272394054,
+    "answered": 32,
+    "coverage": 0.1066666692495346,
+    "answered_accuracy": 0.65625
+  },
+  "kornli_local_temperature": 3.489804708943952,
+  "matched_50_percent_coverage": {
+    "klue": {
+      "answered": 150,
+      "accuracy": 0.6266666666666667
+    },
+    "kornli": {
+      "answered": 150,
+      "accuracy": 0.5
+    },
+    "kornli_local_temperature": {
+      "answered": 150,
+      "accuracy": 0.5133333333333333
+    }
+  }
+}

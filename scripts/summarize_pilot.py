@@ -40,7 +40,7 @@ def main():
     report = json.loads((folder / "pilot_report.json").read_text(encoding="utf-8"))
     if report["status"] != "completed":
         raise ValueError("the pilot must finish before summarizing")
-    variants = ["baseline", "adapter", "local", "past", "future", "loreft"]
+    variants = ["baseline", "local", "past", "future", "loreft"]
     rows = []
     predictions = {}
     for name in variants:
@@ -72,9 +72,6 @@ def main():
         ),
         "future_vs_past": paired_counts(predictions["future"], predictions["past"]),
         "future_vs_local": paired_counts(predictions["future"], predictions["local"]),
-        "future_vs_adapter": paired_counts(
-            predictions["future"], predictions["adapter"]
-        ),
         "future_vs_loreft": paired_counts(predictions["future"], predictions["loreft"]),
     }
     (folder / "paired_counts.json").write_text(

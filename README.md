@@ -1,6 +1,8 @@
 # Korean classification: screening dahulu
 
-Mulai dari **[SCREENING.md](docs/SCREENING.md)** dan **notebooks/Screening.ipynb**. Mode screening hanya menggunakan train/selection: linear versus adapter, train 10%/100%, seed 42–44, dua task. Tidak ada temperature fitting atau akses prepared calibration/test.
+Hasil eksperimen dan alasan tiap kandidat belum cukup kuat untuk target Q1 dirangkum dalam [Evaluasi arah riset](docs/Q1_RESEARCH_ASSESSMENT.md).
+
+Mulai dari **[SCREENING.md](docs/SCREENING.md)** dan **notebooks/Screening.ipynb**. Mode screening hanya menggunakan train/selection: classifier linear, train 10%/100%, seed 42–44, dua task. Tidak ada temperature fitting atau akses prepared calibration/test.
 
     python -m pip install -e ".[data,test]"
     python scripts/download_qwen.py
@@ -17,7 +19,7 @@ Qwen3-0.6B asli sepenuhnya dibekukan. Cache fitur dipakai bersama; hanya classif
 
 ## Benchmark final terpisah
 
-Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb adalah benchmark lengkap, bukan screening. Keduanya baru dipakai setelah keputusan/protokol konfirmasi ditetapkan. Benchmark mencakup readout, linear, adapter dan kontrol LoReFT, train 10/25/50/100%, lima seed, calibration dan test setelah seal. Jangan memakai runner itu untuk screening.
+Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb adalah benchmark lengkap, bukan screening. Keduanya baru dipakai setelah keputusan/protokol konfirmasi ditetapkan. Benchmark mencakup readout, linear dan kontrol LoReFT, train 10/25/50/100%, lima seed, calibration dan test setelah seal. Jangan memakai runner itu untuk screening.
 
 Protokol: [EMPIRICAL_STUDY.md](docs/EMPIRICAL_STUDY.md). Kebutuhan: [PRD.md](docs/PRD.md). Panduan benchmark: [FULL_DATA_RUN.md](docs/FULL_DATA_RUN.md). Langkah berikutnya: [NEXT_STEPS.md](docs/NEXT_STEPS.md). Bukti eksekusi: [VERIFICATION.md](VERIFICATION.md).
 

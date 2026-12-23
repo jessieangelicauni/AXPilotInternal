@@ -4,13 +4,13 @@
 
 ## Pertanyaan dan batas kontribusi
 
-Apakah classifier linear sudah cukup untuk keputusan bahasa Korea, dan apakah ordinary adapter atau kontrol LoReFT membantu ketika ukuran training berubah? Qwen3-0.6B asli sepenuhnya dibekukan. Kontribusi yang dituju adalah temuan empiris terkontrol, bukan arsitektur baru atau keunggulan atas fine-tuning yang tidak diuji.
+Apakah classifier linear sudah cukup untuk keputusan bahasa Korea, dan apakah kontrol LoReFT membantu ketika ukuran training berubah? Qwen3-0.6B asli sepenuhnya dibekukan. Kontribusi yang dituju adalah temuan empiris terkontrol, bukan arsitektur baru atau keunggulan atas fine-tuning yang tidak diuji.
 
 LoRA tidak menjadi metode dalam runner aktif. Runner sebelumnya diarsipkan pada research/archive/run_lora_comparison.py; proses CPU lama telah dihentikan pengguna. Cache lama tidak dihapus, tetapi studi aktif memakai folder baru agar protokol tidak tercampur.
 
 ## Metode dan data
 
-Empat metode: original readout tanpa training, linear classifier, ordinary residual MLP adapter rank 16, dan kontrol operator LoReFT rank 16. Linear mulai dari salinan label embedding Qwen dengan bias nol. Adapter/LoReFT mulai sebagai identity. Readout adapter/LoReFT tetap beku. Tidak ada backward ke Qwen. Jumlah parameter head berbeda dan dilaporkan, bukan dianggap sama.
+Tiga metode: original readout tanpa training, linear classifier, dan kontrol operator LoReFT rank 16. Linear mulai dari salinan label embedding Qwen dengan bias nol. LoReFT mulai sebagai identity. Readout LoReFT tetap beku. Tidak ada backward ke Qwen. Jumlah parameter head berbeda dan dilaporkan, bukan dianggap sama.
 
 SentiNeg origin-clean menjadi task utama: 2.928 train, 400 selection, 325 calibration, 397 test. KLUE-NLI menjadi replikasi task terpisah: 20.000 train, 2.502 selection, 2.496 calibration, 3.000 test. Kedua label tidak digabungkan. Semua data train yang boleh dipakai masuk kondisi 100%; 396 source originals SentiNeg yang dikeluarkan untuk origin-clean tetap dicatat sebagai unused.
 
@@ -28,13 +28,13 @@ Untuk setiap task dan head, tiga learning rate (0.0001/0.0003/0.001) diuji hanya
 
 Default: AdamW, batch delapan, clipping satu, cap 10 epoch, patience tiga, checkpoint tiap 20 update, FP32. Best dipilih selection NLL, last/partial menyimpan optimizer, RNG, dan urutan batch. Folder/trial identity menolak resume dengan konfigurasi, subset, cache, atau metode berbeda.
 
-Matriks utama mempunyai 2 task × 3 head trainable × 4 fraksi × 5 seed = 120 fitting terpilih. Dua trial tuning tambahan per task/head menambah 12, sehingga ada 132 trial head unik. Ini bukan 132 training backbone. Original readout dievaluasi sekali per task dan menjadi garis pembanding tetap di semua fraksi.
+Matriks utama mempunyai 2 task × 2 head trainable × 4 fraksi × 5 seed = 80 fitting terpilih. Dua trial tuning tambahan per task/head menambah 8, sehingga ada 88 trial head unik. Ini bukan 88 training backbone. Original readout dievaluasi sekali per task dan menjadi garis pembanding tetap di semua fraksi.
 
 ## Evaluasi final dan statistik
 
 Seluruh fitting/tuning selesai sebelum selected_models.json menyegel pilihan. Cache calibration/test dibuat setelah seal. Temperature scalar positif dipasang hanya pada calibration, terpisah per checkpoint. Test mengevaluasi semua kondisi yang telah ditetapkan tanpa memilih ulang metode, fraksi, epoch, atau learning rate.
 
-Primary comparison adalah ordinary adapter minus linear pada test accuracy SentiNeg di nominal 10% train. Resampling pasangan seed dan grup menghasilkan interval 95%. Fraksi lain, kontrol LoReFT, dan KLUE adalah analisis sekunder deskriptif; tidak ada klaim p-value atau multiplicity-adjusted significance. Lima seed dan test kecil membatasi presisi. Tidak ada hipotesis equivalence dengan LoRA atau margin non-inferiority lama.
+Primary comparison adalah LoReFT minus linear pada test accuracy SentiNeg di nominal 10% train. Resampling pasangan seed dan grup menghasilkan interval 95%. Fraksi lain dan KLUE adalah analisis sekunder deskriptif; tidak ada klaim p-value atau multiplicity-adjusted significance. Lima seed dan test kecil membatasi presisi. Tidak ada hipotesis equivalence dengan LoRA atau margin non-inferiority lama.
 
 Laporan mencakup accuracy, macro-F1, raw/calibrated NLL, Brier, ECE, SD antar-seed, serta learning curve. Tidak mengklaim pemulihan scope gramatikal tanpa anotasi manusia. Subset test tidak digunakan sebagai dasar tuning atau penambahan mekanisme baru setelah hasil dilihat.
 

@@ -4,7 +4,7 @@
 
 Screening menilai apakah perbandingan head layak dikembangkan menjadi calon paper. Hasilnya bukan konfirmasi independen, bukti novelty, atau jaminan jurnal. Hanya train dan selection yang dibuka runner. Tidak ada temperature fitting, calibration/test evaluation, atau automatic promotion ke benchmark final.
 
-Default: Qwen3-0.6B asli beku; linear versus ordinary adapter; fraksi training nominal 10% dan 100%; seed 42,43,44; SentiNeg dan KLUE-NLI terpisah. Total 24 fitting head, bukan 24 training backbone. Original backbone tidak memperoleh gradien. Linear mulai dari salinan readout yang sama pada setiap seed; adapter juga memiliki variasi inisialisasi. Subset dan urutan batch mengikuti seed, sama antar-metode.
+Default: Qwen3-0.6B asli beku; classifier linear; fraksi training nominal 10% dan 100%; seed 42,43,44; SentiNeg dan KLUE-NLI terpisah. Total 12 fitting head, bukan 12 training backbone. Original backbone tidak memperoleh gradien. Linear mulai dari salinan readout yang sama pada setiap seed. Subset dan urutan batch mengikuti seed.
 
 Konfigurasi configs/screening.json menetapkan learning rate tunggal 0.001, cap 10 epoch, patience tiga berdasarkan selection NLL, batch delapan, FP32. Ini screening satu konfigurasi optimizer, bukan pencarian optimal lengkap. Tidak ada tuning otomatis untuk mengejar pola selection.
 
@@ -33,7 +33,6 @@ Cache mempunyai ledger wall time yang mencakup pemanggilan cache penuh, termasuk
 ## Hasil selection
 
 - SELECTION_SUMMARY.csv dan SELECTION_SUMMARY.md: mean/SD selection accuracy, macro-F1, raw NLL/Brier/ECE, parameter, dan waktu head.
-- SELECTION_PAIRED_DIFFERENCES.json: adapter minus linear per seed dan jumlah seed positif/tie/negatif.
 - SCREENING_COSTS.json: biaya cache dan sesi head dengan batas pencatatan.
 - selection_report.json per trial: prediksi yang dapat diaudit, checkpoint identity, serta penanda selection-only.
 

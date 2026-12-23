@@ -1,0 +1,26 @@
+{
+  "qwen": {
+    "literal": {
+      "correct_at_50_percent_coverage": 27,
+      "answered_at_50_percent_coverage": 36,
+      "coverage_without_residence": 0.65
+    },
+    "natural": {
+      "correct_at_50_percent_coverage": 23,
+      "answered_at_50_percent_coverage": 36,
+      "coverage_without_residence": 0.5166666666666667
+    }
+  },
+  "roberta": {
+    "literal": {
+      "correct_at_50_percent_coverage": 21,
+      "answered_at_50_percent_coverage": 36,
+      "coverage_without_residence": 0.31666666666666665
+    },
+    "natural": {
+      "correct_at_50_percent_coverage": 14,
+      "answered_at_50_percent_coverage": 36,
+      "coverage_without_residence": 0.36666666666666664
+    }
+  }
+}

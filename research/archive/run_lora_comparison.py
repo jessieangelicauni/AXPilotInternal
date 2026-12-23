@@ -334,11 +334,11 @@ def main():
         lora_rates=[0.00003, 0.0001, 0.0003],
         epochs=10,
         patience=3,
-        methods=["readout", "linear", "adapter", "loreft", "lora"],
+        methods=["readout", "linear", "loreft", "lora"],
         max_length=4096,
         precision="FP32",
         device=arguments.device,
-        primary="sentineg adapter minus lora test accuracy",
+        primary="sentineg linear minus lora test accuracy",
         operational_margin=-0.02,
     )
     plan = root / "protocol.json"
@@ -357,7 +357,7 @@ def main():
             build_cache(root / dataset / "fit_cache", parts, device=arguments.device)
             cache = read_cache(root / dataset / "fit_cache", parts)
             choices[dataset] = {}
-            for variant in ["linear", "adapter", "loreft", "lora"]:
+            for variant in ["linear", "loreft", "lora"]:
                 rates = (
                     protocol["lora_rates"]
                     if variant == "lora"
@@ -476,7 +476,7 @@ def main():
                     for row in choice["runs"]
                 ]
             a = [r["test"]["predictions"] for r in final_results[dataset]["lora"]]
-            b = [r["test"]["predictions"] for r in final_results[dataset]["adapter"]]
+            b = [r["test"]["predictions"] for r in final_results[dataset]["linear"]]
             aligned_ids = [row["id"] for row in parts["test"]]
             if any([r["id"] for r in rows] != aligned_ids for rows in a + b):
                 raise ValueError("unaligned final predictions")
@@ -485,7 +485,7 @@ def main():
                 [[r["prediction"] for r in rows] for rows in a],
                 [[r["prediction"] for r in rows] for rows in b],
             )
-            atomic_json(root / dataset / "adapter_minus_lora.json", interval)
+            atomic_json(root / dataset / "linear_minus_lora.json", interval)
             atomic_json(root / "final_results.json", final_results)
         status.update(
             status="comparison_completed_on_selected_device",

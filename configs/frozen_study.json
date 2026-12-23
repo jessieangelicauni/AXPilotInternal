@@ -2,7 +2,7 @@
   "version": "frozen-data-v1",
   "fractions": [0.1, 0.25, 0.5, 1.0],
   "seeds": [42, 43, 44, 45, 46],
-  "methods": ["linear", "adapter", "loreft"],
+  "methods": ["linear", "loreft"],
   "learning_rates": [0.0001, 0.0003, 0.001],
   "epochs": 10,
   "patience": 3,

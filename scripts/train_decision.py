@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--amp", choices=["none", "bf16", "fp16"])
     parser.add_argument(
         "--variant",
-        choices=["baseline", "adapter", "local", "past", "future", "loreft"],
+        choices=["baseline", "local", "past", "future", "loreft"],
     )
     parser.add_argument("--head-rank", type=int)
     parser.add_argument("--seed", type=int)

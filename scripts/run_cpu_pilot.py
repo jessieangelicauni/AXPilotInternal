@@ -92,7 +92,7 @@ def main():
         variants={},
     )
     atomic_json(output / "pilot_report.json", report)
-    for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+    for variant in ["baseline", "local", "past", "future", "loreft"]:
         started = time.perf_counter()
         spec = copy.deepcopy(settings)
         spec["model"]["variant"] = variant

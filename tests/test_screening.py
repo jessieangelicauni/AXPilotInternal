@@ -18,7 +18,7 @@ from korean_decision.screening_report import summarize
     "key,value",
     [
         ("methods", ["linear", "lora"]),
-        ("methods", ["linear", "adapter", "loreft"]),
+        ("methods", ["linear", "loreft"]),
         ("fractions", [0.1, 0.5, 1.0]),
         ("seeds", [42, 43]),
         ("learning_rate", float("nan")),
@@ -48,7 +48,7 @@ def test_reject_non_screening_summary(tmp_path, status):
         summarize(tmp_path)
 
 
-# Menjalankan semua 24 kondisi kecil dengan jebakan akses held-out dan fungsi calibration/final.
+# Menjalankan semua 12 kondisi kecil dengan jebakan akses held-out dan fungsi calibration/final.
 def test_screening_never_opens_heldout(tmp_path, monkeypatch, choice_tokenizer):
     settings = screening.read_settings()
     settings.update(
@@ -148,7 +148,7 @@ def test_screening_never_opens_heldout(tmp_path, monkeypatch, choice_tokenizer):
     output = tmp_path / "screening"
     status = screening.run_screening(output, datasets, settings, "cpu")
     assert status["status"] == "screening_completed"
-    assert status["completed_trials"] == 24
+    assert status["completed_trials"] == 12
     assert status["test_read"] is False and status["calibration_read"] is False
     assert len(loads) == 2
     assert not (output / "selected_models.json").exists()
@@ -160,17 +160,10 @@ def test_screening_never_opens_heldout(tmp_path, monkeypatch, choice_tokenizer):
         for r in records
     )
     rows = summarize(output)
-    assert len(rows) == 8
+    assert len(rows) == 4
     assert all(r["metric_scope"] == "selection_only_uncalibrated" for r in rows)
-    pairs = json.loads((output / "SELECTION_PAIRED_DIFFERENCES.json").read_text())[
-        "comparisons"
-    ]
-    assert len(pairs) == 4
-    assert all(
-        r["positive_seeds"] + r["tied_seeds"] + r["negative_seeds"] == 3 for r in pairs
-    )
     points = list(output.glob("*/fraction_*/*/lr_*/best.pt"))
-    assert len(points) == 24
+    assert len(points) == 12
     before = {str(path): path.stat().st_mtime_ns for path in points}
     screening.run_screening(output, datasets, settings, "cpu")
     assert len(loads) == 2

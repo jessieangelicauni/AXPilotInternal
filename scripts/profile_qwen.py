@@ -20,7 +20,7 @@ def main():
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     parser.add_argument(
         "--variant",
-        choices=["baseline", "adapter", "local", "past", "future", "loreft"],
+        choices=["baseline", "local", "past", "future", "loreft"],
         default="future",
     )
     parser.add_argument("--run-dir", default="artifacts/qwen_memory_probe")

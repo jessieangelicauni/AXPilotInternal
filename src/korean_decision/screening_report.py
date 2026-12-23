@@ -8,7 +8,7 @@ from .empirical import checksum
 from .training import atomic_json
 
 
-# Menyusun tabel selection dan selisih pasangan tanpa memilih pemenang penelitian otomatis.
+# Menyusun tabel selection tanpa memilih pemenang penelitian otomatis.
 def summarize(root):
     root = Path(root)
     status = json.loads((root / "status.json").read_text())
@@ -40,7 +40,6 @@ def summarize(root):
     actual = {(r["dataset"], r["fraction"], r["seed"], r["method"]) for r in records}
     if actual != expected or len(records) != len(expected):
         raise ValueError("missing or duplicate screening condition")
-    by_key = {}
     for record in records:
         if record["scope"] != "screening_selection_only":
             raise ValueError("mixed metric scope")
@@ -63,11 +62,7 @@ def summarize(root):
             or report["raw_selection"] != record["raw_selection"]
         ):
             raise ValueError("screening report or checkpoint changed")
-        by_key[
-            (record["dataset"], record["fraction"], record["seed"], record["method"])
-        ] = report
     rows = []
-    pairs = []
     costs = {}
     for dataset in protocol["datasets"]:
         ledger = json.loads(
@@ -87,34 +82,6 @@ def summarize(root):
             note="Includes recorded retries. RAM is process-lifetime peak where available; cached scoring is not deployment latency.",
         )
         for fraction in settings["fractions"]:
-            differences = []
-            for seed in settings["seeds"]:
-                left = by_key[(dataset, fraction, seed, "linear")]["predictions"]
-                right = by_key[(dataset, fraction, seed, "adapter")]["predictions"]
-                if [(r["id"], r["target"]) for r in left] != [
-                    (r["id"], r["target"]) for r in right
-                ]:
-                    raise ValueError("paired selection examples differ")
-                differences.append(
-                    sum(
-                        int(b["prediction"] == b["target"])
-                        - int(a["prediction"] == a["target"])
-                        for a, b in zip(left, right)
-                    )
-                    / len(left)
-                )
-            pairs.append(
-                dict(
-                    dataset=dataset,
-                    fraction=fraction,
-                    accuracy_adapter_minus_linear_mean=statistics.mean(differences),
-                    per_seed_differences=differences,
-                    positive_seeds=sum(x > 0 for x in differences),
-                    tied_seeds=sum(x == 0 for x in differences),
-                    negative_seeds=sum(x < 0 for x in differences),
-                    note="Descriptive selection difference, no p-value, confidence interval, automatic go/no-go or test claim.",
-                )
-            )
             for method in settings["methods"]:
                 selected = [
                     r
@@ -179,7 +146,7 @@ def summarize(root):
         )
     lines += [
         "",
-        "Three seeds mix subset sampling and training-order variation; this SD is not a confidence interval. A single fixed learning rate does not establish an exhaustive comparison of either head.",
+        "Three seeds mix subset sampling and training-order variation; this SD is not a confidence interval. A single fixed learning rate does not establish an exhaustive assessment of the linear head.",
         "",
         "Head time excludes shared feature extraction. See SCREENING_COSTS.json for the cache ledger; count it once, or in full for a cold-start configuration. Recorded phase costs are not a guarantee of complete wall-time accounting across hard kills.",
         "",
@@ -187,10 +154,6 @@ def summarize(root):
     ]
     (root / "SELECTION_SUMMARY.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
-    )
-    atomic_json(
-        root / "SELECTION_PAIRED_DIFFERENCES.json",
-        dict(scope="selection_only_uncalibrated", comparisons=pairs),
     )
     atomic_json(
         root / "SCREENING_COSTS.json",

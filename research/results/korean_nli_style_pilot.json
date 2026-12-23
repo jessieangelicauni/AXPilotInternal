@@ -1,0 +1,74 @@
+{
+  "scope": "exploratory synthetic draft; independent native review pending; no recalibration on these records",
+  "scenarios": 24,
+  "paired_examples": 72,
+  "families": 6,
+  "qwen": {
+    "literal": {
+      "n": 72,
+      "accuracy": 0.4305555555555556,
+      "coverage": 0.6666666666666666,
+      "answered_accuracy": 0.6041666666666666,
+      "accepted_errors": 19
+    },
+    "natural": {
+      "n": 72,
+      "accuracy": 0.5,
+      "coverage": 0.4305555555555556,
+      "answered_accuracy": 0.6451612903225806,
+      "accepted_errors": 11
+    },
+    "prediction_flips": 14,
+    "abstention_flips": 23,
+    "natural_minus_literal": {
+      "correct": {
+        "delta_pp": 6.944444444444444,
+        "descriptive_ci95_pp": [
+          1.3888888888888888,
+          12.5
+        ]
+      },
+      "accepted": {
+        "delta_pp": -23.611111111111114,
+        "descriptive_ci95_pp": [
+          -40.27777777777777,
+          -8.333333333333332
+        ]
+      }
+    }
+  },
+  "roberta": {
+    "literal": {
+      "n": 72,
+      "accuracy": 0.4583333333333333,
+      "coverage": 0.2638888888888889,
+      "answered_accuracy": 0.631578947368421,
+      "accepted_errors": 7
+    },
+    "natural": {
+      "n": 72,
+      "accuracy": 0.4444444444444444,
+      "coverage": 0.4722222222222222,
+      "answered_accuracy": 0.38235294117647056,
+      "accepted_errors": 21
+    },
+    "prediction_flips": 26,
+    "abstention_flips": 31,
+    "natural_minus_literal": {
+      "correct": {
+        "delta_pp": -1.3888888888888888,
+        "descriptive_ci95_pp": [
+          -8.333333333333332,
+          5.555555555555555
+        ]
+      },
+      "accepted": {
+        "delta_pp": 20.833333333333336,
+        "descriptive_ci95_pp": [
+          1.3888888888888895,
+          40.277777777777786
+        ]
+      }
+    }
+  }
+}

@@ -42,7 +42,7 @@ def train_trial(
     settings = settings or json.loads(
         Path("configs/frozen_study.json").read_text(encoding="utf-8-sig")
     )
-    if variant not in {"linear", "adapter", "loreft"}:
+    if variant not in {"linear", "loreft"}:
         raise ValueError("backbone adaptation is excluded from this study")
     index, table, weights = cache
     source_data = index["source"]["data"]

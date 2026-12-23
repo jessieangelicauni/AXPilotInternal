@@ -1,0 +1,71 @@
+AXPilotInternalProject/
+|-- configs/
+|   |-- cpu_qwen_smoke.json
+|   |-- data_sources.json
+|   `-- rtx5050_qwen.json
+|-- docs/
+|   |-- CODING_STYLE.md
+|   |-- COVERAGE.md
+|   |-- DATASETS.md
+|   |-- EXPERIMENT_RUNNER.md
+|   |-- PRD.md
+|   |-- PROJECT_TREE.txt
+|   `-- QWEN.md
+|-- examples/
+|   `-- qwen_synthetic.py
+|-- manuscript/
+|   |-- main.log
+|   |-- main.pdf
+|   |-- main.tex
+|   |-- overleaf_upload.zip
+|   |-- README.md
+|   |-- references.bib
+|   `-- references.tex
+|-- notebooks/
+|   `-- RTX5050_Research.ipynb
+|-- research/
+|   |-- source_audit/
+|   `-- SOURCES.md
+|-- scripts/
+|   |-- build_references.py
+|   |-- build_research_notebook.py
+|   |-- check_data_lengths.py
+|   |-- check_manuscript.py
+|   |-- compare_runs.py
+|   |-- evaluate_decision.py
+|   |-- prepare_data.py
+|   |-- profile_qwen.py
+|   |-- project_tree.py
+|   `-- train_decision.py
+|-- src/
+|   `-- korean_decision/
+|       |-- __init__.py
+|       |-- config.py
+|       |-- controls.py
+|       |-- data.py
+|       |-- evaluation.py
+|       |-- feature_update.py
+|       |-- lora.py
+|       |-- model.py
+|       |-- prompts.py
+|       |-- qwen.py
+|       |-- records.py
+|       |-- resources.py
+|       |-- runner.py
+|       |-- training.py
+|       `-- validation.py
+|-- tests/
+|   |-- conftest.py
+|   |-- test_compare_runs.py
+|   |-- test_data.py
+|   |-- test_evaluation.py
+|   |-- test_feature_update.py
+|   |-- test_qwen.py
+|   |-- test_training.py
+|   `-- test_validation.py
+|-- .gitignore
+|-- pyproject.toml
+|-- README.md
+|-- requirements-data.txt
+|-- requirements.txt
+`-- VERIFICATION.md

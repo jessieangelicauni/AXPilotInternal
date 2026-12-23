@@ -1,0 +1,2 @@
+# Optional readers for the pinned public Parquet dataset files.
+pyarrow>=14,<25

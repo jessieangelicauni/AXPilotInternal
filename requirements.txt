@@ -1,0 +1,4 @@
+# Install a CUDA-enabled torch build appropriate for the RTX 5050 separately.
+torch>=2.6,<3
+transformers>=4.46,<6
+pytest>=8,<10

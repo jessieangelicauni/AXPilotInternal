@@ -1,0 +1,22 @@
+data/
+runs/
+.smoke/
+.ipynb_checkpoints/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.egg-info/
+build/
+dist/
+artifacts/
+
+# Generated LaTeX outputs; retain manuscript sources.
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.log
+manuscript/*.out
+manuscript/*.fls
+manuscript/*.fdb_latexmk
+manuscript/*.synctex.gz

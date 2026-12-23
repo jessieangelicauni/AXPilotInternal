@@ -1,0 +1,35 @@
+{
+  "klue": {
+    "folder": "klue_nli",
+    "repo": "klue/klue",
+    "revision": "349481ec73fff722f88e0453ca05c77a447d967c",
+    "license": "cc-by-sa-4.0",
+    "files": {
+      "train": "nli/train-00000-of-00001.parquet",
+      "validation": "nli/validation-00000-of-00001.parquet"
+    }
+  },
+  "thunder": {
+    "folder": "thunder_konubench",
+    "repo": "thunder-research-group/SNU_Thunder-KoNUBench",
+    "revision": "b1cca77b2a2f0bcdb79fbe90e37de12dd5a61141",
+    "license": "cc-by-nc-sa-4.0",
+    "files": {
+      "train": "data/train-00000-of-00001.parquet",
+      "validation": "data/validation-00000-of-00001.parquet",
+      "test": "data/test-00000-of-00001.parquet"
+    }
+  },
+  "sentineg": {
+    "folder": "kobest_sentineg",
+    "repo": "skt/kobest_v1",
+    "revision": "a5ea15e3ac77ed694b79f6204eb31889a2ba989f",
+    "license": "cc-by-sa-4.0",
+    "files": {
+      "train": "sentineg/train.jsonl",
+      "validation": "sentineg/validation.jsonl",
+      "test": "sentineg/test.jsonl",
+      "test_originated": "sentineg/test_originated.jsonl"
+    }
+  }
+}

@@ -1,3 +1,5 @@
+> Sebelum benchmark final ini, gunakan mode screening train/selection pada SCREENING.md dan notebooks/Screening.ipynb. Runner benchmark lengkap tetap membuka calibration/test setelah seal; bukan entry point screening.
+
 # Menjalankan studi frozen-feature
 
 Notebook aktif: notebooks/Empirical_Efficiency.ipynb. Panduan instalasi dan pengunduhan ada di NEW_LAPTOP.md. Protokol ilmiah ada di EMPIRICAL_STUDY.md.

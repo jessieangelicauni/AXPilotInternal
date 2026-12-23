@@ -1,3 +1,5 @@
+> Langkah pertama: screening train/selection pada SCREENING.md. Benchmark final pada tabel berikut tetap terpisah.
+
 # Cakupan studi aktif
 
 | Komponen | Implementasi |
@@ -13,3 +15,7 @@
 | Runtime/GPU fit/hasil full benchmark | Belum diverifikasi |
 
 Catatan studi gate dan LoRA terdahulu ada pada dokumen hasil pilot serta research/archive. Itu bukan hipotesis atau protokol aktif. Klaim kontribusi empiris menunggu benchmark baru.
+
+## Screening yang sudah diimplementasikan
+
+Runner/config terpisah, hanya linear/adapter dan 10/100% train dengan tiga seed. Tidak ada temperature fitting atau evaluator final. Shared head training dipindah ke src/korean_decision/head_training.py; checkpoint/resume tetap sama. Tes screening memasang jebakan pada prepared calibration/test dan fungsi evaluator final. Screening data asli/GPU belum dijalankan.

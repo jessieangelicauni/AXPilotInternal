@@ -1,3 +1,5 @@
+> Sebelum benchmark final ini, gunakan mode screening train/selection pada SCREENING.md dan notebooks/Screening.ipynb. Runner benchmark lengkap tetap membuka calibration/test setelah seal; bukan entry point screening.
+
 # Studi ukuran data dan kompleksitas classifier pada Qwen beku
 
 ## Pertanyaan dan batas kontribusi

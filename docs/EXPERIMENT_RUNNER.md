@@ -1,3 +1,5 @@
+> Entry point pertama adalah scripts/run_screening.py dan notebooks/Screening.ipynb; lihat SCREENING.md. Panduan di bawah khusus benchmark final, bukan screening.
+
 # Runner aktif
 
 Gunakan panduan FULL_DATA_RUN.md dan konfigurasi configs/frozen_study.json. CLI utama scripts/run_efficiency_study.py melatih head pada fitur Qwen asli yang dibekukan, dengan empat fraksi train dan lima seed. Tuning pada fraksi terkecil; test dikunci sampai pilihan disegel.

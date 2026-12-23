@@ -131,6 +131,11 @@ Within each seed, smaller subsets are contained in larger ones and all methods r
 
 All training inputs may be encoded once without supervised fitting. Only labels within the chosen subset enter its training loss. Selection and calibration stay full-sized for every fraction. Therefore, a 10-percent training fraction does not imply a 90-percent reduction in total annotation cost. This fixed validation-label overhead must accompany any data-efficiency interpretation.
 
+\subsection{Preliminary selection-only screening}
+Before the confirmatory benchmark, a separate runner compares linear and ordinary-adapter heads at nominal 10 and 100 percent training, with seeds 42--44. It uses a fixed learning rate of 0.001, a ten-epoch cap, and patience three. Only train and selection files are opened. No temperature is fitted and calibration/test files remain reserved.
+
+Screening reports raw selection accuracy, NLL, Brier, ECE, seed variation, and cache/head cost. Because selection also chooses checkpoints, these metrics are diagnostic and potentially optimistic. A single rate is not an exhaustive optimizer comparison. The screening does not automatically select a publishable method or trigger final evaluation. Its implementation is tested, but the real-data GPU screening has not yet been run.
+
 \subsection{Tuning, checkpoints, and final evaluation}
 For each task and trainable head, learning rates 0.0001, 0.0003, and 0.001 are compared using the smallest fraction and seed 42. Selection NLL chooses the rate. It is then fixed across all other fractions and seeds. The 100-percent condition never configures the low-training-size condition.
 

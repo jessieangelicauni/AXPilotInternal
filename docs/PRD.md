@@ -9,3 +9,7 @@ Tuning hanya pada 10% train seed 42, tiga learning rate, lalu rate tetap untuk s
 Keluaran: learning curve kualitas/kalibrasi, SD, CI primer, jumlah parameter, cache/training cost, latency prompt baru, serta batas resource. Target runtime singkat perlu diukur; RTX5050 belum diuji.
 
 Runner, notebook, subset, evaluator, summary dan unit/integration test diimplementasikan. Benchmark baru belum dijalankan. Run LoRA lama dihentikan dan hanya menjadi arsip. Protokol lengkap: EMPIRICAL_STUDY.md.
+
+## Tahap screening lebih dahulu
+
+Mode screening terpisah telah dibuat: linear versus adapter, 10/100% train, tiga seed, dua task, learning rate tetap 0.001, selection saja. Tidak ada temperature fitting atau akses prepared calibration/test. Ringkasan dipakai untuk memutuskan kelayakan arah sebelum benchmark final. Detail SCREENING.md; screening nyata GPU belum dijalankan.

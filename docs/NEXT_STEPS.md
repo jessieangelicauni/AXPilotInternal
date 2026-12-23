@@ -6,11 +6,11 @@ Fokus aktif adalah classifier kecil pada Qwen3-0.6B yang sepenuhnya dibekukan. S
 
 Laptop target: Lenovo LOQ Essential 15 dengan RTX 5050. GPU dan durasi studi belum diuji. Run CPU LoRA lama sudah dihentikan; jangan dijalankan kembali.
 
-## Peringatan implementasi saat ini
+## Status implementasi saat ini
 
-**Mode screening khusus BELUM diimplementasikan.** Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb saat ini menjalankan protokol lengkap dan akhirnya mengevaluasi calibration/test. Jangan menjalankan sel benchmark penuh untuk screening.
+Mode screening khusus sudah diimplementasikan: scripts/run_screening.py, configs/screening.json, notebooks/Screening.ipynb. Runner hanya membuka train/selection dan tidak memanggil evaluator final atau temperature fitting. Panduan lengkap: SCREENING.md. Pengujian menggunakan data/bobot kecil; screening dataset asli di RTX5050 belum dijalankan.
 
-Tugas kode berikutnya adalah membuat entry point screening yang hanya menerima train/selection, mempunyai folder hasil terpisah, dan berhenti sebelum membuka calibration/test. Mengubah fraksi atau seed dalam config runner penuh saja tidak memenuhi pembatasan ini.
+Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb tetap benchmark final terpisah. Jangan menjalankannya untuk screening.
 
 ## Persiapan di laptop lain
 
@@ -18,7 +18,7 @@ Tugas kode berikutnya adalah membuat entry point screening yang hanya menerima t
 - [ ] Ikuti NEW_LAPTOP.md untuk environment Python dan PyTorch CUDA.
 - [ ] Pastikan CUDA dan operasi tensor GPU berhasil.
 - [ ] Unduh bobot Qwen pinned dan siapkan SentiNeg/KLUE dari sumber resmi.
-- [ ] Jangan menjalankan benchmark penuh sebelum mode screening tersedia.
+- [ ] Jalankan notebooks/Screening.ipynb atau scripts/run_screening.py; jangan mulai benchmark final dahulu.
 
 ## Protokol screening yang disepakati
 
@@ -37,15 +37,15 @@ Tugas kode berikutnya adalah membuat entry point screening yang hanya menerima t
 
 Cache fitur bersama menghindari encoding backbone berulang pada setiap epoch. Selection tetap penuh. Persentase hanya merujuk data training, bukan seluruh biaya anotasi. Anggaran training, learning rate, dan early stopping ditetapkan dan dicatat sebelum screening; jangan mengubahnya terus-menerus untuk mengejar hasil selection yang menguntungkan.
 
-## Pekerjaan implementasi berikutnya
+## Implementasi dan tugas yang tersisa
 
-- [ ] Buat runner/config screening dengan validasi train/selection saja.
-- [ ] Pastikan runner tidak membaca file calibration/test atau memanggil evaluator final.
-- [ ] Catat protokol, manifest subset, status, hasil selection, dan biaya pada folder screening terpisah.
-- [ ] Pertahankan checkpoint/resume dan pengecekan cache/bobot beku.
-- [ ] Tambahkan tes yang sengaja menggagalkan akses calibration/test untuk membuktikan keduanya tidak dibuka.
-- [ ] Tambahkan ringkasan selection-only yang tidak dapat disalahartikan sebagai hasil test.
-- [ ] Tambahkan notebook/sel screening dan tandai jelas perbedaan dengan benchmark lengkap.
+- [x] Buat runner/config screening dengan validasi train/selection saja.
+- [x] Pastikan runner tidak membaca file calibration/test atau memanggil evaluator final.
+- [x] Catat protokol, manifest subset, status, hasil selection, dan biaya pada folder screening terpisah.
+- [x] Pertahankan checkpoint/resume dan pengecekan cache/bobot beku.
+- [x] Tambahkan tes yang sengaja menggagalkan akses calibration/test untuk membuktikan keduanya tidak dibuka.
+- [x] Tambahkan ringkasan selection-only yang tidak dapat disalahartikan sebagai hasil test.
+- [x] Tambahkan notebook/sel screening dan tandai jelas perbedaan dengan benchmark lengkap.
 - [ ] Jalankan screening di laptop GPU setelah implementasi diuji.
 
 ## Keputusan setelah screening
@@ -62,6 +62,7 @@ Sebelum implementasi mekanisme baru, periksa penelitian terdekat dan jelaskan pe
 - NEW_LAPTOP.md: persiapan laptop lain.
 - EMPIRICAL_STUDY.md: protokol benchmark lengkap yang sudah diimplementasikan.
 - FULL_DATA_RUN.md: cara menjalankan/resume benchmark lengkap, bukan screening.
-- VERIFICATION.md: apa yang benar-benar sudah diuji; suite terakhir 109 passed.
+- SCREENING.md: perintah runner/notebook screening dan batas interpretasi.
+- VERIFICATION.md: hasil tes yang benar-benar dieksekusi; jangan menyamakan tes kode dengan hasil penelitian.
 
-Catatan ini menyimpan keputusan percakapan; tidak mengklaim screening atau benchmark baru sudah dijalankan.
+Catatan ini menyimpan keputusan dan status implementasi; screening data asli/GPU dan benchmark baru belum dijalankan.

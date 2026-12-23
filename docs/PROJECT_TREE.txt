@@ -4,7 +4,8 @@ AXPilotInternal/
 |   |-- data_sources.json
 |   |-- frozen_study.json
 |   |-- rtx5050_efficiency_lora.json
-|   `-- rtx5050_qwen.json
+|   |-- rtx5050_qwen.json
+|   `-- screening.json
 |-- docs/
 |   |-- CODING_STYLE.md
 |   |-- COVERAGE.md
@@ -19,7 +20,8 @@ AXPilotInternal/
 |   |-- PILOT_RESULTS.md
 |   |-- PRD.md
 |   |-- PROJECT_TREE.txt
-|   `-- QWEN.md
+|   |-- QWEN.md
+|   `-- SCREENING.md
 |-- examples/
 |   `-- qwen_synthetic.py
 |-- manuscript/
@@ -32,7 +34,8 @@ AXPilotInternal/
 |   `-- references.tex
 |-- notebooks/
 |   |-- Empirical_Efficiency.ipynb
-|   `-- RTX5050_Research.ipynb
+|   |-- RTX5050_Research.ipynb
+|   `-- Screening.ipynb
 |-- research/
 |   |-- archive/
 |   |   |-- lora_study_status.py
@@ -59,10 +62,13 @@ AXPilotInternal/
 |   |-- run_efficiency_pilot.py
 |   |-- run_efficiency_study.py
 |   |-- run_frozen_heads.py
+|   |-- run_screening.py
+|   |-- screening_status.py
 |   |-- study_status.py
 |   |-- summarize_efficiency_study.py
 |   |-- summarize_frozen_heads.py
 |   |-- summarize_pilot.py
+|   |-- summarize_screening.py
 |   |-- train_decision.py
 |   `-- verify_frozen_heads.py
 |-- src/
@@ -77,6 +83,7 @@ AXPilotInternal/
 |       |-- feature_update.py
 |       |-- files.py
 |       |-- frozen.py
+|       |-- head_training.py
 |       |-- lora.py
 |       |-- model.py
 |       |-- pilot.py
@@ -86,6 +93,8 @@ AXPilotInternal/
 |       |-- records.py
 |       |-- resources.py
 |       |-- runner.py
+|       |-- screening.py
+|       |-- screening_report.py
 |       |-- subsets.py
 |       |-- training.py
 |       `-- validation.py
@@ -105,6 +114,7 @@ AXPilotInternal/
 |   |-- test_pilot.py
 |   |-- test_profiling.py
 |   |-- test_qwen.py
+|   |-- test_screening.py
 |   |-- test_training.py
 |   `-- test_validation.py
 |-- third_party/

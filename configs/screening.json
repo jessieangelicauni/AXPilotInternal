@@ -1,0 +1,14 @@
+{
+  "version": "screening-v1",
+  "fractions": [0.1, 1.0],
+  "seeds": [42, 43, 44],
+  "methods": ["linear", "adapter"],
+  "learning_rate": 0.001,
+  "epochs": 10,
+  "patience": 3,
+  "batch_size": 8,
+  "checkpoint_every": 20,
+  "max_length": 4096,
+  "cache_batch_size": 4,
+  "precision": "float32"
+}

@@ -1,27 +1,24 @@
-# Korean classification with frozen Qwen features
+# Korean classification: screening dahulu
 
-> Langkah berikutnya: [screening train/selection terlebih dahulu](docs/NEXT_STEPS.md). Mode screening khusus belum dibuat. Runner/notebook di bawah menjalankan benchmark lengkap hingga calibration/test; jangan dipakai untuk screening.
-
-Fokus aktif: ukuran data training dan kompleksitas classifier kecil pada Qwen3-0.6B yang sepenuhnya dibekukan. Metode: original readout, linear classifier, ordinary adapter, dan kontrol operator LoReFT. Tidak ada training LoRA pada runner aktif.
-
-KoBEST-SentiNeg dan KLUE-NLI diuji terpisah pada 10%, 25%, 50%, 100% train serta lima seed. Subset menjaga grup dan bertingkat. Label selection/calibration tetap penuh, sehingga persentase bukan seluruh anggaran anotasi. Tuning memakai fraksi terkecil saja sebelum test disegel.
+Mulai dari **[SCREENING.md](docs/SCREENING.md)** dan **notebooks/Screening.ipynb**. Mode screening hanya menggunakan train/selection: linear versus adapter, train 10%/100%, seed 42–44, dua task. Tidak ada temperature fitting atau akses prepared calibration/test.
 
     python -m pip install -e ".[data,test]"
     python scripts/download_qwen.py
     python scripts/prepare_data.py --dataset sentineg
     python scripts/prepare_data.py --dataset klue
     python -m pytest -q
-    python scripts/run_efficiency_study.py --run-dir runs/frozen_data_gpu --device cuda --threads 4
+    python scripts/run_screening.py --run-dir runs/screening_gpu --device cuda --threads 4
+    python scripts/screening_status.py --run-dir runs/screening_gpu
+    python scripts/summarize_screening.py --run-dir runs/screening_gpu
 
-Perintah CUDA membutuhkan PyTorch CUDA dan tidak fallback ke CPU. Untuk CPU, gunakan --device cpu dan folder runs/frozen_data_cpu. Source weights dan data memerlukan cache lokal yang disiapkan oleh perintah sebelumnya. Notebook aktif: notebooks/Empirical_Efficiency.ipynb.
+CUDA harus tersedia; tidak ada fallback ke CPU. CPU dipilih eksplisit dengan --device cpu dan folder runs/screening_cpu. Panduan instalasi: [NEW_LAPTOP.md](docs/NEW_LAPTOP.md). Notebook tidak otomatis dijalankan oleh perubahan kode ini.
 
-    python scripts/study_status.py --run-dir runs/frozen_data_gpu
-    python scripts/summarize_efficiency_study.py --run-dir runs/frozen_data_gpu
+Qwen3-0.6B asli sepenuhnya dibekukan. Cache fitur dipakai bersama; hanya classifier kecil dilatih. Checkpoint/resume dan identitas cache/data dijaga. Probabilitas mentah pada selection yang memilih checkpoint adalah diagnostik, bukan hasil kalibrasi/test independen. Learning rate screening tetap 0.001, bukan pencarian optimizer lengkap. Detail dan batas waktu/memori ada pada panduan screening.
 
-Ringkasan menolak studi yang belum selesai. Semua fitting/tuning selesai sebelum calibration/test dievaluasi. Grafik SVG/PNG dan comparison.csv memakai hasil test aktual, bukan pilot.
+## Benchmark final terpisah
 
-Panduan laptop baru: [NEW_LAPTOP.md](docs/NEW_LAPTOP.md). Protokol: [EMPIRICAL_STUDY.md](docs/EMPIRICAL_STUDY.md). PRD: [PRD.md](docs/PRD.md). Cara run/resume: [FULL_DATA_RUN.md](docs/FULL_DATA_RUN.md). Status verifikasi: [VERIFICATION.md](VERIFICATION.md).
+Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb adalah benchmark lengkap, bukan screening. Keduanya baru dipakai setelah keputusan/protokol konfirmasi ditetapkan. Benchmark mencakup readout, linear, adapter dan kontrol LoReFT, train 10/25/50/100%, lima seed, calibration dan test setelah seal. Jangan memakai runner itu untuk screening.
 
-Run CPU LoRA lama telah dihentikan pengguna; data/cache tetap disimpan lokal. Runner lama ada di research/archive. Hasil pilot sebelumnya tetap menjadi catatan historis dan tidak membuktikan manfaat metode pada studi baru. Tidak ada benchmark baru atau pengukuran RTX5050 yang sudah selesai. Tidak ada klaim arsitektur baru, runtime terjamin, atau penerimaan jurnal.
+Protokol: [EMPIRICAL_STUDY.md](docs/EMPIRICAL_STUDY.md). Kebutuhan: [PRD.md](docs/PRD.md). Panduan benchmark: [FULL_DATA_RUN.md](docs/FULL_DATA_RUN.md). Langkah berikutnya: [NEXT_STEPS.md](docs/NEXT_STEPS.md). Bukti eksekusi: [VERIFICATION.md](VERIFICATION.md).
 
-Kode/dokumen disimpan Git; data/, artifacts/, runs/ dan checkpoint besar tidak ikut Git. Di laptop lain, unduh sumber resmi kembali. Naskah manuscript/main.tex dan PDF memakai format IEEE dua kolom; hasil ilmiah tetap pending.
+Run CPU LoRA lama tetap dihentikan. Kode arsip berada di research/archive. Pilot lama bukan hasil screening baru. Tidak ada klaim arsitektur baru, runtime GPU terjamin, atau penerimaan jurnal. Data, bobot, cache, dan checkpoint besar tidak ikut Git; laptop lain menyiapkan sumber resmi kembali. Naskah IEEE memakai hasil pending sampai eksperimen nyata selesai.

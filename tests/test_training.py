@@ -56,6 +56,7 @@ def collate(config):
         return dict(
             input_ids=ids,
             attention_mask=torch.ones_like(ids, dtype=torch.bool),
+            segment_ids=torch.ones_like(ids),
             candidate_mask=torch.ones(len(records), 2, dtype=torch.bool),
             label_ids=torch.tensor([4, 5]),
         )
@@ -294,3 +295,11 @@ def test_interrupted_optimizer_never_overwrites_last_safe_state(
     assert saved["state"]["global_step"] == 0
     for key, value in before.items():
         torch.testing.assert_close(value, saved["model"][key], atol=0, rtol=0)
+
+
+# Menolak checkpoint desain sebelumnya agar kontrol eksperimen yang berbeda tidak tercampur.
+def test_previous_checkpoint_format_is_rejected(tmp_path):
+    path = tmp_path / "previous.pt"
+    torch.save(dict(format_version=2), path)
+    with pytest.raises(ValueError, match="unsupported checkpoint"):
+        load_checkpoint(path)

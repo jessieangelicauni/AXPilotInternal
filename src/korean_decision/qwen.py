@@ -10,8 +10,8 @@ from torch.nn import functional as functions
 from transformers import AutoTokenizer, Qwen3Model
 from huggingface_hub import snapshot_download
 from .config import ModelConfig
-from .controls import MatchedMLP
-from .feature_update import GatedFeatureUpdate
+from .controls import SimpleAdapter, LoReFTControl
+from .feature_update import GatedAdapter, validate_inputs
 from .lora import LoRALinear, add_lora
 from .model import DecisionOutput
 from .validation import tokens, shape, finite, masked_softmax
@@ -173,30 +173,42 @@ class QwenDecisionModel(nn.Module):
         self,
         encoder,
         *,
-        variant="gated",
-        update_type="projection",
+        variant="future",
+        head_rank=8,
         lora_rank=8,
         lora_alpha=16,
     ):
         super().__init__()
         if not isinstance(encoder, QwenBackbone):
             raise TypeError("QwenBackbone required")
-        if variant not in ("baseline", "gated", "mlp"):
-            raise ValueError("Qwen supports baseline, gated, or mlp")
+        if variant not in ("baseline", "adapter", "local", "past", "future", "loreft"):
+            raise ValueError("unknown study variant")
+        if (
+            type(head_rank) is not int
+            or not 1 <= head_rank <= encoder.config.hidden_size // 2
+        ):
+            raise ValueError("invalid head rank")
         self.encoder = encoder
         self.config = encoder.config
         self.variant = variant
+        self.design = dict(
+            version=3,
+            prompt="joint-choice-v2-segments",
+            head_rank=head_rank,
+            output_normalization="none",
+        )
         self.lora_rank = lora_rank
-        add_lora(self.encoder.backbone, lora_rank, lora_alpha)
+        if type(lora_rank) is not int or lora_rank < 0:
+            raise ValueError("LoRA rank must be a nonnegative integer")
+        if lora_rank > 0:
+            add_lora(self.encoder.backbone, lora_rank, lora_alpha)
         self.feature_update = None
-        self.control = None
-        # Semua pembanding memakai skor embedding yang sama; hanya update fitur yang berbeda.
-        if variant == "gated":
-            self.feature_update = GatedFeatureUpdate(self.config, mode=update_type)
-        if variant == "mlp":
-            reference = GatedFeatureUpdate(self.config, mode="projection")
-            target = sum(parameter.numel() for parameter in reference.parameters())
-            self.control = MatchedMLP(self.config, target)
+        if variant in ("local", "past", "future"):
+            self.feature_update = GatedAdapter(self.config, head_rank, variant)
+        elif variant == "adapter":
+            self.feature_update = SimpleAdapter(self.config, 2 * head_rank)
+        elif variant == "loreft":
+            self.feature_update = LoReFTControl(self.config, 2 * head_rank)
         self.register_buffer("temperature", torch.tensor(1.0))
         self.configure_training()
         self.evaluation_precision = (
@@ -249,6 +261,7 @@ class QwenDecisionModel(nn.Module):
         self,
         input_ids,
         attention_mask,
+        segment_ids,
         candidate_mask,
         label_ids,
         *,
@@ -290,15 +303,15 @@ class QwenDecisionModel(nn.Module):
             torch.arange(batch_size, device=input_ids.device), last_positions
         ]
         features = last_hidden.float().unsqueeze(1)
+        validate_inputs(
+            features, hidden.float(), attention_mask, segment_ids, self.config
+        )
         update = None
         if self.feature_update is not None:
-            update = self.feature_update(features, hidden.float(), attention_mask)
-            features = update.features
-        if self.control is not None:
-            features = self.control(
-                features,
-                torch.ones(batch_size, 1, dtype=torch.bool, device=input_ids.device),
+            update = self.feature_update(
+                features, hidden.float(), attention_mask, segment_ids
             )
+            features = update.features
         answer_weights = (
             self.encoder.backbone.get_input_embeddings().weight.index_select(
                 0, label_ids

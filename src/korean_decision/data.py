@@ -35,7 +35,7 @@ def load_sources(path="configs/data_sources.json"):
     sources = json.loads(Path(path).read_text(encoding="utf-8"))
     for source in sources.values():
         if not re.fullmatch("[0-9a-f]{40}", source["revision"]):
-            raise ValueError("Each dataset needs a combined_model pinned revision.")
+            raise ValueError("Each dataset needs a full pinned revision.")
     return sources
 
 

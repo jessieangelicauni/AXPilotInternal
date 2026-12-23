@@ -17,6 +17,7 @@ from korean_decision.training import (
     predict,
 )
 from korean_decision.evaluation import metrics, fit_temperature
+from korean_decision.answer_order import check_answer_order
 
 
 # Memasang temperature pada calibration saja atau mengevaluasi test dengan artifact yang dibekukan.
@@ -29,6 +30,7 @@ def main():
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--output", required=True)
+    parser.add_argument("--check-answer-order", action="store_true")
     arguments = parser.parse_args()
     torch.set_num_threads(2)
     if arguments.device == "cuda" and not torch.cuda.is_available():
@@ -37,6 +39,8 @@ def main():
         parser.error("calibration fitting does not accept a previous artifact")
     if arguments.split == "test" and not arguments.calibration_artifact:
         parser.error("test requires a frozen calibration artifact")
+    if arguments.check_answer_order and arguments.split != "test":
+        parser.error("answer-order diagnostics require frozen test evaluation")
     checkpoint = load_checkpoint(arguments.checkpoint)
     settings = copy.deepcopy(checkpoint["experiment"]["spec"])
     settings["training"].update(device=arguments.device, amp="none")
@@ -93,6 +97,12 @@ def main():
         predictions=predictions,
         data=manifest({arguments.split: rows}),
     )
+    if arguments.check_answer_order:
+        # Menilai urutan alternatif tanpa mengubah checkpoint atau temperature.
+        def predict_changed(changed):
+            return predict(model, changed, make_batch, device=arguments.device)
+
+        report["answer_order"] = check_answer_order(rows, predict_changed, predictions)
     atomic_json(arguments.output, report)
     summary = {"split": arguments.split}
     for name in ["raw", "calibrated"]:

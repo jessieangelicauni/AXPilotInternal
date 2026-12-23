@@ -1,4 +1,4 @@
-% IEEE journal draft; empirical results remain pending.
+% IEEE two-column empirical study draft; independent-test findings remain pending.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -12,305 +12,176 @@
 \newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
 \newcommand{\TBD}{\textemdash}
 \renewcommand{\IEEEkeywordsname}{Keywords}
-\title{Single-Pass Korean Decisions with Qwen3 and Gated Feature Updates}
+\title{Frozen Features or LoRA? An Empirical Efficiency Study of Korean Decision Models}
 \author{Author names and affiliations to be supplied}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Compact language models can select an answer without generating a long response, but accurate handling of Korean negation still requires targeted evaluation. The objective of this research is to test whether a small gated feature update improves Korean decisions under a limited training budget. The implementation uses Qwen3-0.6B with a joint prompt containing the passage, question, and answer options. One forward pass produces scores for the option-label tokens. Low-rank adapters update selected attention projections while pretrained weights remain frozen. A proposed sigmoid-gated update changes the final prompt representation before answer scoring. Comparisons use the same backbone and adapters, including an ordinary MLP with nearly identical parameter count. KLUE-NLI, Thunder-KoNUBench, and KoBEST-SentiNeg provide complementary tasks. Model selection, calibration, and testing use separate data. Architecture checks and data preparation are completed for accessible inputs, while independent benchmark training and GPU measurements remain pending. Accuracy gains, memory fit, and final conclusions will be reported only after those experiments.
+Adapting a language model on a laptop requires balancing prediction quality with training cost. This study asks when a small trainable head on a frozen Korean decision backbone is sufficient compared with LoRA. Qwen3-0.6B reads a passage, a question, and answer options in one causal forward pass. We compare its original readout, a linear classifier, an ordinary residual adapter, a LoReFT operator control, and LoRA. Frozen-head methods start from the original pretrained checkpoint without fitted LoRA weights. KoBEST-SentiNeg is the primary task and KLUE-NLI provides a second task. Separate training, selection, calibration, and test partitions protect final evaluation. Five matched seeds and an equal number of tuning trials support controlled comparisons. Cost accounting separates model loading, feature extraction, cache storage, fitting, and full-input inference. Both cold-start and explicitly amortized costs are reported. Small CPU diagnostics verify implementation, but full-data benchmark results and RTX 5050 measurements remain pending. The intended contribution is reproducible empirical evidence, not a new architecture or an assumed efficiency advantage.
 \end{abstract}
 \begin{IEEEkeywords}
-Korean language understanding, gated feature updates, single-pass classification, low-rank adaptation, probability calibration
+Korean language processing, frozen features, parameter-efficient adaptation, decision models, computational efficiency
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
-Many language tasks need one answer from a small set. For example, a system may need to decide whether a statement follows from a passage. A decision model scores the allowed answers and returns their probabilities. It does not need to generate an explanation token by token. This can simplify inference because the answer space is known in advance.
+A language model can select one answer without generating a long explanation. System One and Xevn provide software examples of this decision interface~\cite{systemone,xevn}. These projects motivate a single-pass interface; they do not establish a new Transformer architecture or access to proprietary Jev internals.
 
-In this paper, \emph{System One} describes this direct decision interface. It does not mean that the model reproduces human thinking. Jev-inspired software, including System One and Xevn, motivates this interface~\cite{systemone,xevn}. We use that inspiration without claiming access to unpublished Jev internals.
+On a small GPU, the practical question is how much adaptation is needed. Training only a small head can reuse frozen features. LoRA instead updates low-rank weights inside the backbone~\cite{hu2022lora}. The first choice avoids repeated backbone backward passes, but computing and storing features still costs time and memory. A small number of trainable parameters alone does not prove that a method is cheaper overall~\cite{bartoldson2023efficient}.
 
-Negation is a useful test because one short expression can change an answer. Its \emph{scope} is the part of a sentence affected by that expression. For example, \emph{Mina did not send the letter} changes the sending event. A negative expression elsewhere in a passage should not automatically change that event. Korean scope interpretation has already been studied~\cite{yoo2025koreanscope}. Studying Korean negation alone is therefore not a new architectural contribution.
+This research objective is to measure the quality--cost trade-off of these choices for Korean answer selection. Korean negation and inference supply concrete tasks, but the methods remain generic. We compare simple established methods before adding neural mechanisms. Earlier context-gate diagnostics motivate retaining strong simple controls; they do not establish a directional advantage or final benchmark finding.
 
-The objective of this research is to test a small gated feature update using Qwen3-0.6B as the main backbone~\cite{qwen3model}. System One already provides a decision implementation using this model family~\cite{systemone}. We port the joint-prompt, restricted-score approach to PyTorch. Xevn supplies a Korean decision-model reference, but uses a different Qwen version and size~\cite{xevn}. We do not claim to reproduce proprietary Jev internals.
+1) The first intended contribution is a controlled empirical comparison of frozen original-Qwen features and LoRA. Linear, ordinary-adapter, and LoReFT controls test how much representation adaptation is actually needed. No architecture novelty is claimed.
 
-The first reason is a specific language problem, rather than the absence of a paper with a particular model name. Tang et al.~\cite{tang2021negation} found that translation models can encode negation information well and still make negation-related output errors. This motivates testing how existing features are used in a decision. It does not prove that our feature update fixes those errors. Korean evidence is also construction-dependent: Yoo and Song~\cite{yoo2025koreanscope} report effects of phrase position and negation form, with some model judgments differing from human judgments.
+2) The second intended contribution is complete adaptation-cost accounting. Model loading, feature extraction, cache storage, fitting, selection, and full-model inference are distinguished. Single-run cost and reuse across multiple heads are reported separately.
 
-The second reason is experimental control. ScoNe shows that appropriately fine-tuned encoder models can solve its negation task~\cite{she2023scone}. Therefore, a new module must be compared against ordinary supervised adaptation, not only an untuned model. Our main comparison keeps Qwen weights, prompts, LoRA adapters, data, and training budgets the same. It changes only the additional feature-update mechanism.
+3) The third intended contribution is a reproducible Korean evaluation with independent calibration and test partitions, matched seeds, an explicit primary contrast, and failure analysis. Positive and null findings must both be reported.
 
-The third reason is feasibility. System One provides an open decision interface and Qwen-based reference~\cite{systemone}. Reusing pretrained weights avoids training a language model from scratch. Training small adapters limits optimizer storage, while a single learned update direction offers a restricted alternative to a general dense transformation. Actual speed and memory still require measurement, as efficiency comparisons depend on the full workload~\cite{bartoldson2023efficient}.
-
-The architectural hypothesis is that a sigmoid gate and a feature update along one learned direction may improve generalization with limited task data. This is a hypothesis about model behavior, not an established property of Korean grammar. Direction-based representation updates already have prior research~\cite{li2022embedding}; neither the underlying operation nor a sigmoid gate is claimed as a new mathematical invention. No cited study directly proves that our proposed update outperforms the matched MLP.
-
-\begin{table*}[t]
-\caption{Evidence supporting the research motivation and evidence still required for the proposed contribution.}
-\label{tab:rationale}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}p{0.34\textwidth}Y@{}}
-\toprule
-Source & Established finding or resource & What it does not establish \\
-\midrule
-Tang et al.~\cite{tang2021negation} & Negation information can be present in representations while output errors remain. & That our update solves Korean classification errors. \\
-Yoo and Song~\cite{yoo2025koreanscope} & Korean scope interpretation depends on linguistic configuration. & That a learned gate identifies correct scope. \\
-ScoNe~\cite{she2023scone} & Supervised adaptation can solve a controlled negation benchmark. & That an extra architecture module is necessary. \\
-System One and Xevn~\cite{systemone,xevn} & Open references for bounded decision interfaces. & Journal-level proof of novelty or superiority of this implementation. \\
-Li et al.~\cite{li2022embedding} & Existing direction-based updates in representation learning. & A new mathematical operation or transfer benefit for Korean decisions. \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-This study will evaluate three contributions.
-
-1) The first contribution is a PyTorch gated feature update applied to the final Qwen prompt representation. It changes the features along one learned direction while keeping the answer scorer fixed, so the experiment can isolate the proposed change.
-
-2) The second contribution is a controlled comparison with direct option scoring, a parameter-matched multilayer perceptron (MLP), and alternative update rules. These comparisons test whether the update helps beyond simply adding more trainable parameters.
-
-3) The third contribution is a Korean evaluation protocol with separate model-selection, calibration, and test data. This separation prevents test answers from guiding training or confidence calibration.
-
-These contributions remain hypotheses to be tested. No accuracy gain or acceptance outcome is claimed.
-
-Section~\ref{sec:literature} reviews related studies and the research gap. Section~\ref{sec:methods} describes the architecture, data, and experiments. Section~\ref{sec:results} reserves the results and discussion. Section~\ref{sec:conclusion} reserves the conclusion and future work.
+These contributions remain proposed until the benchmark is complete. Section~\ref{sec:literature} reviews the closest work. Section~\ref{sec:methods} specifies the study, while Sections~\ref{sec:results} and~\ref{sec:conclusion} reserve results and conclusions.
 
 \section{Literature Review}\label{sec:literature}
-\subsection{Negation and scope understanding}
-Tang et al.~\cite{tang2021negation} studied negation in neural machine translation. Their work motivates targeted testing because an overall task score can hide meaning-changing negation errors. Translation differs from bounded answer selection, so this work motivates our evaluation rather than establishes that the proposed model will work.
+\subsection{Adaptation and representation learning}
+LoRA trains low-rank changes inside pretrained layers~\cite{hu2022lora}. ReFT and LoReFT learn changes to hidden representations on a frozen base model~\cite{wu2024reft}. Therefore, neither freezing a backbone nor adding a low-rank representation update is new. Our LoReFT control follows its published operator with QR-based orthonormal columns and identity initialization. Final-vector placement and the shared study protocol differ from the original experiments; this is an operator control, not a complete reproduction.
 
-Kamath et al.~\cite{kamath2024scope} studied scope ambiguities in large language models. This motivates tests with different plausible interpretations. It does not directly evaluate our small Qwen decision model or update module. Yoo and Song~\cite{yoo2025koreanscope} compared human and model performance on Korean scope ambiguities. Their study is particularly relevant because Korean interpretation needs Korean evidence. It also establishes that Korean scope evaluation already exists.
+LLM2Vec studies decoder-based text encoding with attention and training changes~\cite{behnamghader2024llm2vec}. Our study retains causal attention, a fixed prompt, and the final valid token for all methods. It does not establish superiority over bidirectional encoders. Keeping the backbone fixed isolates adaptation choices but limits the scope of any finding.
 
-ScoNe evaluates negation reasoning~\cite{she2023scone}. Negation Scope Refinement via Boundary Shift Loss addresses scope boundaries~\cite{wu2023scope}. These conference studies are closer task and method comparisons. The proposed model does not predict supervised scope boundaries by default. Its gate is a learned weight, so independent annotation is needed before interpreting that weight as linguistic scope.
+\subsection{Korean tasks and probability quality}
+Tang et al.~\cite{tang2021negation} distinguish representing negation from using it correctly. Kamath et al.~\cite{kamath2024scope} study scope ambiguity. ScoNe~\cite{she2023scone} and explicit scope-boundary methods~\cite{wu2023scope} show why aggregate accuracy and linguistic understanding should not be treated as equivalent.
 
-Thunder-KoNUBench directly evaluates Korean negation understanding~\cite{jung2026thunder}. It is relevant because it distinguishes negation-related alternatives. A new Korean negation classifier alone is therefore insufficient as our contribution. The feature-update mechanism must survive controlled comparisons.
+Yoo and Song~\cite{yoo2025koreanscope} study Korean scope configurations, while Lee et al.~\cite{lee2025postverbal} examine human processing of Korean postverbal negation. These findings motivate construction-level error analysis. They do not demonstrate that our classifier recovers grammatical scope. Thunder-KoNUBench already studies Korean negation alternatives~\cite{jung2026thunder}; its real files remain access-restricted in our environment and are outside the required core benchmark.
 
-\subsection{Fixed Korean decision representation}
-The primary backbone is Qwen3-0.6B~\cite{qwen3model}. All comparisons keep the tokenizer, prompt, adapters, and scorer fixed. This isolates the feature update from changes in input representation or pretrained model family.
-
-\subsection{Decision interfaces and structured updates}
-The journal article \emph{Jev Meets World Models} discusses grounded decision making for embodied intelligence~\cite{lu2027jevworld}. It appeared online in November 2026; its journal issue is dated 2027. It provides conceptual context rather than a verified Korean implementation or benchmark evidence for the proposed model. System One and Xevn are software references~\cite{systemone,xevn}, not journal articles.
-
-Direction-based feature updates already have prior use in knowledge graph embeddings~\cite{li2022embedding}. The underlying operation by itself is therefore not novel. Our narrower question is whether a gated update to Korean evidence provides a useful \emph{inductive bias}: a restriction that guides what the model can learn. Here, the update is restricted to one learned direction.
-
-\subsection{Probability quality and efficiency}
-H\"ullermeier and Waegeman distinguish uncertainty from ambiguous data and uncertainty from limited model knowledge~\cite{hullermeier2021uncertainty}. This matters because a high softmax score is not proof of correctness. T-Cal studies testing predictive calibration~\cite{lee2023tcal}. It motivates measuring probability quality separately from accuracy. Our evaluator does not implement the T-Cal statistical test itself.
-
-Bartoldson et al.~\cite{bartoldson2023efficient} review computational efficiency in deep learning. Their work motivates measuring actual costs because parameter count alone does not establish speed or memory use. We therefore plan GPU-memory, latency, and training-time measurements.
-
-Table~\ref{tab:journal} summarizes seven journal articles. Conference and software references remain separate because they provide different kinds of evidence.
+Confidence is not correctness. H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} distinguish uncertainty sources, and T-Cal~\cite{lee2023tcal} studies calibration assessment. We report conventional calibration metrics with an independent temperature-fitting split; we do not implement T-Cal.
 
 \begin{table*}[t]
-\caption{Journal studies informing the research question. The final column describes relevance to this project.}
+\caption{Journal studies informing the empirical question. Their findings do not establish a new Korean architecture.}
 \label{tab:journal}
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}p{0.27\textwidth}Y@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}YY@{}}
 \toprule
-Study & Main focus & Implication for this study \\
+Study & Relevant evidence & Question in this study \\
 \midrule
-Tang et al. (2021)~\cite{tang2021negation} & Negation in translation & Add targeted negation tests because overall scores can hide meaning errors. \\
-Kamath et al. (2024)~\cite{kamath2024scope} & Scope ambiguity in language models & Test different interpretations instead of treating all negative expressions alike. \\
-Yoo and Song (2025)~\cite{yoo2025koreanscope} & Korean scope interpretation & Validate Korean constructions; Korean scope analysis is already established. \\
-Lu et al. (online 2026)~\cite{lu2027jevworld} & Jev and grounded decisions & Supplies conceptual context, not Korean implementation evidence. \\
-H\"ullermeier and Waegeman (2021)~\cite{hullermeier2021uncertainty} & Predictive uncertainty & Avoid treating confidence as guaranteed correctness. \\
-Lee et al. (2023)~\cite{lee2023tcal} & Calibration testing & Evaluate probability quality separately from accuracy. \\
-Bartoldson et al. (2023)~\cite{bartoldson2023efficient} & Compute-efficient learning & Measure hardware costs under a recorded workload. \\
+Tang et al.~\cite{tang2021negation} & Negation encoding and task output can differ. & Does a small classifier use frozen features adequately? \\
+Kamath et al.~\cite{kamath2024scope} & Scope ambiguity challenges language models. & Which failures survive adaptation? \\
+Yoo and Song~\cite{yoo2025koreanscope} & Korean interpretation depends on construction. & Are errors concentrated in reviewed constructions? \\
+Lee et al.~\cite{lee2025postverbal} & Human postverbal processing provides linguistic context. & Which Korean cases need closer error analysis? \\
+H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} & Uncertainty has different sources. & Are predicted probabilities reliable? \\
+Lee et al.~\cite{lee2023tcal} & Calibration needs independent assessment. & How do held-out calibration metrics change? \\
+Bartoldson et al.~\cite{bartoldson2023efficient} & Efficiency depends on the workload. & Does cache-inclusive adaptation reduce actual cost? \\
+Lu et al.~\cite{lu2027jevworld} & Grounded decision interfaces supply broader context. & This does not validate the Korean implementation. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-\subsection{Gap analysis and research objectives}
-Existing work covers negation, Korean representations, decision interfaces, and structured linear representations. Combining these names does not establish novelty. Our hypothesis is narrower: a restricted feature update may generalize better than ordinary neural layers with almost the same parameter count.
+\subsection{Gap and research objectives}
+The question is empirical: under a documented small-GPU budget, when is a frozen-feature head sufficient relative to LoRA on Korean decisions? The intended contribution is evidence about this particular trade-off and its limits. An absence of one exact benchmark in a selected literature search is not proof of novelty.
 
-Table~\ref{tab:gap} links each question to related work and required evidence. Our objectives are to isolate the update rule, test Korean negation behavior, evaluate probabilities, and measure cost. A negative result must reduce the contribution claim.
-
-\begin{table*}[t]
-\caption{Research questions and the evidence required before claiming a contribution.}
-\label{tab:gap}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}p{0.28\textwidth}Y@{}}
-\toprule
-Question & Closest related work & Required evidence \\
-\midrule
-Does the update help Korean negation? & Korean scope and Thunder-KoNUBench~\cite{yoo2025koreanscope,jung2026thunder} & Compare the same Qwen backbone with and without the module on untouched tests and checked construction groups. \\
-Does the direction-based update matter? & Representation updates by Li et al.~\cite{li2022embedding} & Compare the proposed update with gated linear, residual MLP, and identity updates. \\
-Does extra capacity explain the gain? & Efficient deep learning~\cite{bartoldson2023efficient} & Use a parameter-matched MLP control with the same training budget. \\
-Does the gate represent linguistic scope? & Explicit scope refinement~\cite{wu2023scope} & No scope-identification claim is made without independent annotations. \\
-Are probabilities reliable? & Uncertainty and calibration testing~\cite{hullermeier2021uncertainty,lee2023tcal} & Fit calibration separately and evaluate independent test NLL, Brier score, and ECE. \\
-\bottomrule
-\end{tabularx}
-\end{table*}
+The Jev world-model article~\cite{lu2027jevworld} supplies broader decision-making context, not a mathematical specification for this model. It appeared online in 2026 with a 2027 issue date. Journal articles, proceedings, software, and dataset distributions are identified separately in the references.
 
 \section{Methods}\label{sec:methods}
-\subsection{Task and design rationale}
-Each example contains a passage, a question, an answer list, and the correct answer index. A joint prompt includes the passage and all options labelled A, B, C, and so on. The final prompt text ends with an answer cue; it does not contain the target label. The tokenizer must represent each label as one distinct token. This makes it possible to score all allowed labels from one final hidden state.
+\subsection{Shared input and backbone}
+Each example contains a passage, a question, answer options, and a target index. The target is never placed in the prompt. Options receive labels A, B, and so on. Qwen3-0.6B uses its pinned official checkpoint and tokenizer~\cite{qwen3model}. The prompt ends with an answer cue. One causal forward pass produces the final valid token vector.
 
-The backbone remains a causal language model. The decision procedure uses one full-prompt forward pass rather than repeated next-token generation. We call this single-pass classification, not a newly invented non-autoregressive backbone. The reference behavior follows the decision approach of System One~\cite{systemone}; prompt and training differences prevent claiming exact reproduction of its released model.
+The original readout scores the allowed label-token embedding rows. Restricted softmax is conditional on these answers, not a universal truth probability. All methods share the prompt, tokenization, final-token position, and split identities. Overlength examples are rejected rather than silently truncated.
 
-\subsection{Pretrained Qwen backbone}
-The primary checkpoint is Qwen3-0.6B at a pinned revision~\cite{qwen3model}. Its configuration has 28 layers, hidden size 1,024, and feed-forward size 3,072. Grouped-query attention uses 16 query heads and eight key/value heads, with head dimension 128. The implementation preserves the pretrained attention, normalization, rotary positions, and tied embeddings.
+\subsection{Core adaptation methods}
+The original readout changes no parameters. The linear classifier copies the original label embeddings into a trainable hidden-to-label matrix with zero bias. It starts with the same scores as the original readout. Its parameter count depends on the number of labels, and it is not presented as parameter-matched to the adapters.
 
-One Qwen call reads passage, question, and options together. Causal attention lets the last valid token use the preceding full prompt. A padding mask and position indices based on valid-token order support left or right padding. The scorer selects the last valid position, not the last physical array position. This avoids reading a padding vector when batch lengths differ.
+The ordinary adapter adds a rank-sixteen residual MLP with GELU to the final vector; its output projection starts at zero. The LoReFT operator control also uses rank sixteen, with an identity start. Both retain the fixed original answer scorer. The QR operator source was inspected in PyReFT, with attribution and license in the project.
 
-\subsection{Direct option scoring baseline}
-The baseline takes the final valid hidden vector and scores only the embedding rows for the option-label tokens. Qwen3-0.6B ties input embeddings and output-head weights, so these are the corresponding language-model output vectors. The implementation rejects configurations without tied embeddings rather than silently assuming equivalence.
+These three head methods use Qwen's original pretrained weights with no fitted LoRA and no backbone gradient. Features are extracted in evaluation mode and cached. Baseline cache scores are checked against a full-model forward before training. Fresh heads share exactly the same feature cache.
 
-Restricted softmax normalizes scores over valid answers only. It does not allocate a full vocabulary-logit tensor for every prompt position. Temperature scaling is applied after raw scores for calibration. No call to text generation is needed. Label probabilities are conditional on the allowed answer list and are not universal truth probabilities.
+The LoRA comparator starts separately from the same original Qwen checkpoint. Rank eight and alpha sixteen apply to query and value projections. Only these LoRA parameters are trained; the original scorer stays fixed. Each seed fits a new LoRA instance. A previously trained LoRA backbone followed by another head is not a primary frozen-feature method; any such supplementary analysis must include the earlier LoRA cost.
 
-\subsection{Gated feature update}
-The proposed module starts from the same final prompt vector as the baseline. Projected dot products between that vector and the prompt-token vectors produce sigmoid weights. A second linear layer and sigmoid produce token gate values. Their normalized weighted average gives one update strength for the final representation. The denominator is clamped away from zero for numerical stability.
+\begin{table}[t]
+\caption{Adaptation regimes. Parameter counts are reported per task and are not assumed equal.}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lYY@{}}
+\toprule
+Method & Trainable part & Backbone backward \\
+\midrule
+Original readout & None & No \\
+Linear classifier & Label matrix and bias & No \\
+Ordinary adapter & Residual MLP & No \\
+LoReFT control & Representation operator & No \\
+LoRA & Query/value low-rank updates & Yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-The shared update direction has 1,024 values. The implementation normalizes it, measures the feature component along that direction, and subtracts twice that component multiplied by the gate strength. This direction-based operation has prior use in representation learning~\cite{li2022embedding}. The proposed contribution must therefore come from its tested behavior in Korean decisions, not from renaming an existing operation.
+\subsection{Datasets and independent partitions}
+KoBEST-SentiNeg~\cite{kobestdata} is the primary task, measuring sentiment under negation rather than logical truth. KLUE-NLI~\cite{kluedata} supplies a secondary inference task. Their labels differ and scores are not pooled.
 
-At strength zero, the original vector is retained. At strength one, repeating the same full update restores the original vector. Intermediate strengths need not preserve vector length or reverse themselves. The gate learns from task loss and is not a supervised scope detector. It now reads joint-prompt features that include the question and options, rather than separately encoded passage features.
+\begin{table}[t]
+\caption{Prepared partitions, not prediction results.}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dataset & Train & Selection & Calibration & Test \\
+\midrule
+SentiNeg & 2,928 & 400 & 325 & 397 \\
+KLUE-NLI & 20,000 & 2,502 & 2,496 & 3,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-The updated vector is passed to the same restricted option scorer. The added mechanism is therefore isolated from a change in language-model family or vocabulary head.
+For SentiNeg, the origin-clean protocol excludes 396 source training originals associated with transformed held-out examples and records them as unused. All source records remain accounted for. This changes official training and must be labelled explicitly. KLUE public validation is our held-out test, not an official hidden test.
 
-\subsection{LoRA and capacity-matched controls}
-LoRA~\cite{hu2022lora} adds two small trainable matrices to each query and value projection. The default rank is eight and scaling alpha is 16. The added output is initially zero, preserving the loaded projection output at initialization. During LoRA training, pretrained base weights stay frozen; the trainer explicitly preserves this policy.
+Identifiers, groups, source revisions, and normalized input hashes are checked across splits. These checks do not rule out paraphrase overlap or pretraining contamination. The primary benchmark uses all prepared training records, not the small diagnostic subset.
 
-The main variants are direct scoring, gated feature update, and residual MLP. All use the same prompt format, pretrained revision, option scorer, and LoRA settings. The MLP width is chosen to match the added gate-module parameter budget as closely as possible. Alternative updates include identity, gated linear, and residual-MLP rules.
+\subsection{Training and selection}
+Five matched seeds, 42--46, are planned. Frozen-head seeds vary head initialization and minibatch order on one unchanged pretrained backbone. LoRA seeds vary the fitted backbone adapters. These sources of variability are reported explicitly.
 
-Parameter counts in Table~\ref{tab:parameters} were obtained by constructing model shapes from the official configuration on a storage-free meta device. The tokenizer was checked separately. These counts do not imply execution of the full pretrained model, task accuracy, or GPU fit.
+Each trainable method receives three learning-rate trials on selection data using seed 42. Head rates are 0.0001, 0.0003, and 0.001; LoRA rates are 0.00003, 0.0001, and 0.0003. Rank stays fixed. AdamW, effective batch eight, gradient clipping one, a ten-epoch cap, and patience three based on selection NLL define the planned benchmark. Equal trial counts do not imply equal runtime or capacity. All tuning trials and OOM attempts count toward cost.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-node distance=4mm,
-box/.style={draw,rounded corners,align=center,text width=0.84\columnwidth,inner sep=4pt,font=\footnotesize},
-flow/.style={-{Stealth},thick}]
-\node[box] (input) {One prompt\\Passage, question, and labelled options};
-\node[box,below=of input] (backbone) {Qwen3-0.6B with LoRA\\One causal forward pass};
-\node[box,below=of backbone] (last) {Select the final valid token vector\\Ignore padding positions};
-\node[box,below=of last] (update) {Gated feature update\\Baseline leaves the vector unchanged};
-\node[box,below=of update] (score) {Restricted linear scoring\\Use output vectors for A, B, C};
-\node[box,below=of score] (output) {Masked softmax and calibration\\Probability for each allowed answer};
-\draw[flow] (input)--(backbone);
-\draw[flow] (backbone)--(last);
-\draw[flow] (last)--(update);
-\draw[flow] (update)--(score);
-\draw[flow] (score)--(output);
-\end{tikzpicture}
-\caption{Primary Qwen decision path. The gate also reads prompt-token features. The baseline uses the same backbone and label scorer without the update.}
-\label{fig:model}
-\end{figure}
+The selected configuration is frozen for seeds 43--46. Seed 42 is identified as a tuning seed, with a separate summary of the four remaining seeds. Best and last checkpoints, partial saves, and resume state are required. Test data never choose configurations. The full-data frozen-head runner now uses the same early-stopping and resume logic as LoRA. A sequential CPU run has started, but its results are not yet available. Fixed-budget pilot scripts do not replace this protocol. Phase timing and process-lifetime memory are recorded; isolated phase peaks and target-GPU measurements remain unavailable.
+
+\subsection{Primary comparison and probability evaluation}
+The primary contrast is frozen ordinary adapter minus LoRA on SentiNeg test accuracy. Report the paired difference and a 95\% interval obtained by resampling matched seeds and example groups. A two-percentage-point loss is a prespecified operational tolerance, not a universal scientific threshold. Non-inferiority is supported only if the interval's lower bound exceeds minus two points. Otherwise the outcome may remain inconclusive; similar means do not establish equivalence. Five seeds and a small test set limit precision.
+
+Original readout, linear, LoReFT, and KLUE comparisons are secondary descriptive analyses. Accuracy, macro-F1, NLL, categorical Brier score, and ECE should accompany the primary comparison. A positive temperature is fitted only on calibration data and frozen before test. Report uncalibrated and calibrated probability metrics. These intervals are descriptive and are not presented as a universally valid formal non-inferiority test or multiplicity-adjusted inference.
+
+\subsection{Cost accounting and target hardware}
+Record model loading, tokenization, feature extraction, cache serialization, fitting, selection/checkpointing, calibration, and test inference separately. A cold-start run includes the full feature-cache cost. An amortized result states the number of heads sharing that cost. The original source backbone has no task adaptation cost; a supplementary fitted-LoRA source does.
+
+Report cache and checkpoint bytes, total and trainable parameters, process peak RAM where measurable, and GPU allocated/reserved peaks. Head fitting can use CPU, but zero GPU use during head fitting is not zero end-to-end GPU cost. Compare methods on the same hardware and precision. CPU head timings cannot establish a speedup over GPU LoRA.
+
+Deployment inference includes a fresh backbone forward for every new input and the selected head. Cached validation scoring is not deployment latency. Warm-up and synchronized CUDA repetitions precede median and p95 timing. Loading, tokenization, transfers, and model execution are reported separately. RTX 5050 fit near 8GB and hardware measurements remain unverified.
+
+\subsection{Diagnostics and reproducibility}
+The CPU diagnostic uses 64 group-preserving training and 64 selection examples, FP32, and a fixed twenty-epoch budget per head. It does not evaluate test or fit calibration. It verifies the original-Qwen route without LoRA, cache replay, finite gradients, and saved head restoration. Its fixed budget differs from the early-stopped benchmark and its scores are not final research results.
+
+Answer-order checks rotate and reverse options, mapping predictions back to the original indices. These checks do not exhaust all permutations. Construction-level Korean claims require a written guide, two proficient annotators, disagreement records, and adjudication. Annotation is pending; automatic cue matching is not grammatical ground truth.
+
+Record source and tokenizer revisions, split manifests, configurations, seeds, software versions, prediction files, timing definitions, and checkpoint identities. Hardware comparisons must not mix runs with unrelated competing processes. Code correctness, a formatted paper, or a positive pilot does not establish publication readiness.
+
+\section{Results and Discussion}\label{sec:results}
+\pending{Insert full-data independent-test results and complete hardware measurements.}
+Report the adapter-versus-LoRA contrast first. Show all simple controls, uncertainty intervals, probability metrics, failures, and both cost definitions. If cheaper methods lose quality, state the loss directly. If cache creation dominates, state that too.
 
 \begin{table*}[t]
-\caption{Configuration-derived parameter counts with LoRA rank eight. Full pretrained execution and GPU measurements remain pending.}
-\label{tab:parameters}
+\caption{Planned per-task results. No independent-test benchmark result is claimed.}
 \centering\footnotesize
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Variant & Total parameters & Trainable parameters \\
+Method & Accuracy & NLL & ECE & Cold-start time & Cache size & Peak memory \\
 \midrule
-Qwen direct option scoring & 597,196,800 & 1,146,880 \\
-Qwen with gated feature update & 599,296,001 & 3,246,081 \\
-Qwen with matched residual MLP & 599,295,999 & 3,246,079 \\
+Original readout & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
+Linear classifier & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
+Ordinary adapter & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
+LoReFT control & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
+LoRA & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{Datasets and split protection}
-The three datasets test different abilities. KLUE-NLI tests inference, Thunder-KoNUBench tests Korean negation alternatives, and KoBEST-SentiNeg tests sentiment under negation~\cite{kluedata,jung2026thunder,kobestdata}. Their labels differ. Direct leave-one-dataset-out classification would therefore need a separately justified task mapping.
-
-Adapters preserve identifiers, record source revisions and hashes, and group repeated inputs before splitting. This helps prevent similar inputs across training and testing from inflating results. Table~\ref{tab:data} reports the two accessible prepared datasets. Benchmark training and evaluation remain pending.
-
-For KLUE-NLI, source training is divided into training, selection, and calibration groups. Public validation is our held-out test. It is not the benchmark's hidden official test.
-
-For SentiNeg, 396 original test-reference texts also occur in source training. These originals are associated with the benchmark's transformed test construction; the overlap is not itself proof of invalid benchmark design. Our default stricter protocol places those training texts in an unused file. All rows are accounted for, but 396 are intentionally excluded from fitting. This changes official training, so results must be labelled \emph{origin-clean}. This study uses only the origin-clean protocol.
-
-Thunder-KoNUBench requires access approval. Its adapter is implemented, but downloading pinned data returned an authorization error locally. Real Thunder split sizes and experiments remain pending authorized access.
-
-Qwen configurations allow up to 512 tokens for the complete prompt and pad each batch to its longest prompt. Length audits use the pinned Qwen tokenizer, including instructions and all options. All audited KLUE-NLI and SentiNeg prompts fit this limit without removing or truncating rows. Training also rejects inputs above the configured length. This matters because truncation could remove a negative expression and change the intended label.
-
-\begin{table*}[t]
-\caption{Prepared partitions. Selection chooses checkpoints; calibration fits probability scaling. Counts are preparation metadata.}
-\label{tab:data}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}lrrrrY@{}}
-\toprule
-Dataset & Train & Selection & Calibration & Test & Protocol and status \\
-\midrule
-KLUE-NLI & 20,000 & 2,502 & 2,496 & 3,000 & Prepared; public validation is our test. \\
-KoBEST-SentiNeg & 2,928 & 400 & 325 & 397 & Origin-clean; 396 source training rows saved separately as unused. \\
-Thunder-KoNUBench & \TBD & \TBD & \TBD & \TBD & Access approval required; preparation pending. \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\subsection{Training and checkpoint selection}
-Training uses PyTorch, AdamW, and cross-entropy on raw answer scores. Cross-entropy encourages a higher probability for the correct answer. Initial LoRA settings use learning rate 0.0001, microbatch size one, eight-step gradient accumulation, clipping at one, and up to ten epochs. Early stopping uses three epochs without improved selection loss. Final reporting must state settings actually used.
-
-Accumulation limits how many examples occupy GPU memory at once. Gradient checkpointing reduces saved activations by recomputing them during backward passes. Mixed precision may further reduce memory when supported. A hardware probe must verify this workload; an eight-gigabyte fit has not been measured locally.
-
-The runner saves best, latest, and orderly partial checkpoints. For the pinned Qwen backbone, it saves trainable adapter and added-module weights rather than copying frozen base weights. Random diagnostic sources use full checkpoints. Adapter loading checks backbone identity and expected tensor names. It includes optimizer state, random states, data order, and progress because weights alone cannot reproduce interrupted training. Selection negative log-likelihood chooses checkpoints. Calibration and test data do not guide early stopping.
-
-\subsection{Essential baselines and ablations}
-The essential comparison uses direct Qwen option scoring, the gated update, and the parameter-matched MLP. It fixes pretrained revision, LoRA rank, tokenizer, prompt, scorer, splits, seeds, and training budget. The MLP tests whether extra capacity explains any gain. Identity and alternative gated updates test whether the projection rule matters.
-
-Each main comparison should use at least three matched seeds; the notebook provides a five-seed matrix. We will also permute option order and map predictions back to the original answers. Qwen prompt scoring has no structural guarantee of answer-order invariance. This sensitivity must be measured rather than assumed.
-
-Tests remain untouched until the protocol is fixed. Construction groups stay together when splitting because related examples are not independent. The gate has no independent linguistic scope supervision; this study therefore makes no claim that its weights identify grammatical scope.
-
-\subsection{Calibration and statistical analysis}
-A temperature is fitted on calibration data to rescale scores, then frozen for testing. This can improve confidence estimates. A positive temperature does not change the highest-scoring answer.
-
-We will report accuracy, negative log-likelihood, Brier score, expected calibration error, and calibration reliability diagrams. Accuracy measures correctness. The other scores assess probability quality. Reliability diagrams compare confidence with observed correctness.
-
-Effect estimates compare the same items and matched seeds. Bootstrap resampling should preserve related example groups because those observations are not independent. The primary endpoint is accuracy. The evaluator resamples matched seeds and example groups to estimate a confidence interval for the accuracy difference. It does not compute a significance-test p-value. Comparisons and the primary endpoint must be specified before testing; no multiplicity-adjusted significance claim is made.
-
-\subsection{Efficiency and reproducibility}
-Measurements will record peak allocated and reserved GPU memory, training time, and inference latency at fixed lengths and batch sizes. Warm-up and GPU synchronization are needed because asynchronous execution can distort timings. Full costs must include encoding the complete joint prompt.
-
-The Qwen3 backbone still uses full causal self-attention, with attention cost growing quadratically with token count. Restricted option scoring reduces output-head work; it does not turn the backbone into linear attention. Parameter count alone also cannot establish an eight-gigabyte fit.
-
-Release records should include source revisions, licenses, split identifiers, settings, seeds, software versions, checkpoints, and saved predictions. These allow reproduction of positive and negative results. CPU correctness checks use tiny Qwen models, including locally saved and reloaded model files. The official tokenizer and configuration were checked, but full Qwen3-0.6B pretrained execution, independent benchmark training, linguistic validation, and GPU measurements remain pending.
-
-\section{Results and Discussion}\label{sec:results}
-\subsection{Planned result presentation}
-\pending{Insert benchmark findings after executing the frozen protocol.}
-Table~\ref{tab:results} reserves the main comparison. Report each dataset and protocol separately, with uncertainty across seeds and sample counts. Unlike tasks should not be merged into one unexplained average.
-
-\begin{table*}[t]
-\caption{Planned benchmark comparison. All performance entries are pending; report each dataset separately.}
-\label{tab:results}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}Yrrrrr@{}}
-\toprule
-Model & Accuracy & NLL & Brier & ECE & Peak GPU memory \\
-\midrule
-Qwen direct option scoring & \TBD & \TBD & \TBD & \TBD & \TBD \\
-Qwen with gated feature update & \TBD & \TBD & \TBD & \TBD & \TBD \\
-Qwen with matched residual MLP & \TBD & \TBD & \TBD & \TBD & \TBD \\
-Qwen with identity update & \TBD & \TBD & \TBD & \TBD & \TBD \\
-Qwen with gated linear update & \TBD & \TBD & \TBD & \TBD & \TBD \\
-Qwen with residual-MLP update & \TBD & \TBD & \TBD & \TBD & \TBD \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{figure}[t]
-\centering
-\fbox{\parbox{0.9\columnwidth}{\centering
-\pending{Insert reliability plots from saved held-out predictions.}}}
-\caption{Reserved probability-quality plots. No experimental findings are plotted yet.}
-\label{fig:results}
-\end{figure}
-
-\subsection{Interpretation and comparison with previous research}
-\pending{Explain whether the update beats matched controls, where it fails, and whether any gain survives held-out constructions.}
-Beating only direct option scoring would not isolate the update rule. Stronger evidence requires matched MLP and alternative-operator comparisons. If gains require additional annotations or augmentation, baselines must receive the same inputs.
-
-\pending{Compare findings with the closest negation, Korean scope, and representation studies under compatible conditions.}
-Published scores from different splits, encoders, or SentiNeg protocols are not controlled comparisons. Gate explanations need annotations rather than selected attention pictures alone.
+\pending{Insert quality--cost plots, calibration plots, seed distributions, and reviewed error examples.}
+Compare prior studies only with their different data, placement, and adaptation protocols made explicit. The LoReFT control is not a reproduction of the complete original paper. Earlier gate diagnostics remain supplementary development evidence and cannot justify an architecture claim.
 
 \section{Conclusion}\label{sec:conclusion}
-\pending{Summarize only supported findings and state whether the feature-update hypothesis was supported.}
-
-\subsection{Limitations}
-The operator uses one shared direction and does not guarantee logical negation, nested scope, or grammatical-role grounding. The learned gate has no independent scope supervision. It receives joint-prompt features, which can also encode option order and label priors. Dataset access, independent annotation, and GPU-fit measurements are still incomplete.
-
-\subsection{Future work}
-\pending{Choose extensions from measured failures. Extensions should follow measured failures and remain outside the present implementation.}
+\pending{Conclude only from independent-test quality and measured end-to-end cost.}
+Limitations include one small backbone family, two tasks with different labels, limited seed precision, possible pretraining contamination, pending linguistic annotation, and currently unmeasured laptop GPU behavior. Further mechanisms should follow measured failures rather than an assumed need for architectural novelty.
 
 \section*{Declarations}
-\pending{Supply actual author contributions, funding, conflicts, data and code availability, annotation ethics, and journal-required AI-assistance disclosure.}
-
-% Ready-to-use references: no separate BibTeX step is required.
+\pending{Supply actual authorship, funding, conflicts, data availability, annotation ethics, and journal-required AI-assistance disclosure.}
 \input{references.tex}
 \end{document}

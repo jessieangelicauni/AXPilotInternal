@@ -15,7 +15,7 @@ def construct(experiment, *, local_files_only=False):
         "checkpoint",
         "revision",
         "variant",
-        "update_type",
+        "head_rank",
         "max_length",
         "gradient_checkpointing",
         "load_dtype",
@@ -40,8 +40,8 @@ def construct(experiment, *, local_files_only=False):
     )
     model = QwenDecisionModel(
         encoder,
-        variant=settings.get("variant", "gated"),
-        update_type=settings.get("update_type", "projection"),
+        variant=settings.get("variant", "future"),
+        head_rank=settings.get("head_rank", 8),
         lora_rank=settings.get("lora_rank", 8),
         lora_alpha=settings.get("lora_alpha", 16),
     )

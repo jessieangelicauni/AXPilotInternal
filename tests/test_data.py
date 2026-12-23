@@ -172,7 +172,11 @@ def test_access_error_is_clear(monkeypatch):
 )
 @pytest.mark.parametrize("name", ["klue", "sentineg"])
 def test_cached_real_data_conversion(name):
-    raw, files = load_data(source(name), offline=True)
+    raw, files = load_data(
+        source(name),
+        cache=os.environ.get("DATA_TEST_CACHE", "artifacts/data_cache"),
+        offline=True,
+    )
     parts, unused, refs, info = make_data(name, raw, source(name))
     assert info["all_primary_rows_accounted_for"]
     assert set(parts) == {"train", "selection", "calibration", "test"}

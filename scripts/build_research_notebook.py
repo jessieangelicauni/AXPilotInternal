@@ -57,7 +57,7 @@ backbone lama secara tidak sengaja. Pilihan precision disimpan secara eksplisit.
 """
     ),
     code(
-        """data_name = "klue"
+        """data_name = "sentineg"
 data_folders = {
     "klue": "klue_nli",
     "sentineg": "kobest_sentineg",
@@ -88,17 +88,17 @@ print(settings)
     ),
     code(
         """# Menjalankan satu varian Qwen dengan seed dan folder terpisah agar hasil tidak tertimpa.
-def train_one(variant="gated", seed=42, update_type="projection", resume=None):
+def train_one(variant="future", seed=42, head_rank=8, resume=None):
     run_folder = (
         Path("runs") / "qwen3" / data_name
-        / f"{variant}_{update_type}_seed{seed}"
+        / f"{variant}_r{head_rank}_seed{seed}"
     )
     command = [
         sys.executable, "scripts/train_decision.py",
         "--config", str(config_file),
         "--train", str(data_folder / "train.jsonl"),
         "--selection", str(data_folder / "selection.jsonl"),
-        "--variant", variant, "--update-type", update_type,
+        "--variant", variant, "--head-rank", str(head_rank),
         "--seed", str(seed), "--run-dir", str(run_folder),
     ]
     if resume is not None:
@@ -111,8 +111,10 @@ def train_one(variant="gated", seed=42, update_type="projection", resume=None):
     markdown(
         """## Memori, resume, dan pembanding
 Ukur memori terlebih dahulu dengan scripts/profile_qwen.py di GPU tujuan.
-Baseline memakai skor token pilihan langsung. Gated menambahkan feature update
-pada vektor token terakhir; MLP menjadi kontrol kapasitas. Semua memakai prompt,
+Future membaca ringkasan token berikutnya dalam setiap bagian teks.
+Past memakai anggaran dan bobot awal yang sama, dengan arah konteks berbeda.
+Local, adapter biasa, dan kontrol operator LoReFT menguji penjelasan alternatif.
+Semua head mulai dari identity dan tidak menambah LayerNorm. Semua memakai prompt,
 backbone, adapter LoRA, dan readout yang sama. Angka yang lebih baik belum terbukti.
 Checkpoint backbone pretrained yang dipin menyimpan adapter dan modul tambahan,
 bukan salinan penuh bobot dasar. Jangan membuka kembali bobot dasar saat memakai LoRA.
@@ -120,18 +122,19 @@ bukan salinan penuh bobot dasar. Jangan membuka kembali bobot dasar saat memakai
     ),
     code(
         """# Mengukur memori sebelum menjalankan matriks studi inti.
-subprocess.run([
-    sys.executable, "scripts/profile_qwen.py", "--config", str(config_file),
-    "--variant", "gated", "--run-dir", "artifacts/qwen_gpu_probe",
-], check=True)
+for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+    subprocess.run([
+        sys.executable, "scripts/profile_qwen.py", "--config", str(config_file),
+        "--variant", variant, "--lengths", "128", "256", "512",
+        "--warmup", "5", "--repeats", "20",
+        "--run-dir", str(Path("artifacts") / f"{data_name}_{variant}_gpu_probe"),
+    ], check=True)
 
 # Menjalankan kontrol utama dan ablasi dengan lima seed yang cocok.
 run_folders = []
 for seed in [42, 43, 44, 45, 46]:
-    for variant in ["baseline", "gated", "mlp"]:
+    for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
         run_folders.append(train_one(variant=variant, seed=seed))
-    for update_type in ["identity", "gated_linear", "residual_mlp"]:
-        run_folders.append(train_one(variant="gated", seed=seed, update_type=update_type))
 
 """
     ),
@@ -161,6 +164,7 @@ for run_folder in run_folders:
         sys.executable, "scripts/evaluate_decision.py",
         "--checkpoint", str(run_folder / "best.pt"),
         "--data", str(data_folder / "test.jsonl"), "--split", "test",
+        "--check-answer-order",
         "--calibration-artifact", str(run_folder / "calibration.json"),
         "--output", str(run_folder / "test.json"),
     ], check=True)
@@ -171,7 +175,8 @@ for run_folder in run_folders:
 Simpan experiment.json, history.json, run_report.json, checkpoint, dan prediksi.
 Bandingkan beberapa seed memakai scripts/compare_runs.py.
 Endpoint utama adalah selisih akurasi pada seed dan grup yang sama.
-Uji utama membandingkan baseline, gated update, dan matched MLP pada Qwen yang sama.
+Uji primer adalah future versus past pada SentiNeg. Analisis lain secondary/exploratory.
+Head rank 4/8/16 hanya diperiksa melalui selection; test tidak memilih rank.
 """
     ),
 ]

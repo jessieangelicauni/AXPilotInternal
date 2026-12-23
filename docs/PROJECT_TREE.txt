@@ -1,13 +1,20 @@
-AXPilotInternalProject/
+AXPilotInternal/
 |-- configs/
 |   |-- cpu_qwen_smoke.json
 |   |-- data_sources.json
+|   |-- rtx5050_efficiency_lora.json
 |   `-- rtx5050_qwen.json
 |-- docs/
 |   |-- CODING_STYLE.md
 |   |-- COVERAGE.md
 |   |-- DATASETS.md
+|   |-- EFFICIENCY_PILOT.md
+|   |-- EMPIRICAL_STUDY.md
 |   |-- EXPERIMENT_RUNNER.md
+|   |-- FROZEN_HEAD_RESULTS.md
+|   |-- FULL_DATA_RUN.md
+|   |-- NEW_LAPTOP.md
+|   |-- PILOT_RESULTS.md
 |   |-- PRD.md
 |   |-- PROJECT_TREE.txt
 |   `-- QWEN.md
@@ -22,31 +29,51 @@ AXPilotInternalProject/
 |   |-- references.bib
 |   `-- references.tex
 |-- notebooks/
+|   |-- Empirical_Efficiency.ipynb
 |   `-- RTX5050_Research.ipynb
 |-- research/
-|   |-- source_audit/
 |   `-- SOURCES.md
 |-- scripts/
 |   |-- build_references.py
 |   |-- build_research_notebook.py
+|   |-- check_cpu.py
 |   |-- check_data_lengths.py
+|   |-- check_head_effect.py
 |   |-- check_manuscript.py
+|   |-- check_pretrained_cpu.py
 |   |-- compare_runs.py
+|   |-- count_parameters.py
+|   |-- download_qwen.py
 |   |-- evaluate_decision.py
 |   |-- prepare_data.py
 |   |-- profile_qwen.py
 |   |-- project_tree.py
-|   `-- train_decision.py
+|   |-- repeat_frozen_heads.py
+|   |-- run_cpu_pilot.py
+|   |-- run_efficiency_pilot.py
+|   |-- run_efficiency_study.py
+|   |-- run_frozen_heads.py
+|   |-- study_status.py
+|   |-- summarize_efficiency_study.py
+|   |-- summarize_frozen_heads.py
+|   |-- summarize_pilot.py
+|   |-- train_decision.py
+|   `-- verify_frozen_heads.py
 |-- src/
 |   `-- korean_decision/
 |       |-- __init__.py
+|       |-- answer_order.py
 |       |-- config.py
 |       |-- controls.py
 |       |-- data.py
+|       |-- empirical.py
 |       |-- evaluation.py
 |       |-- feature_update.py
+|       |-- frozen.py
 |       |-- lora.py
 |       |-- model.py
+|       |-- pilot.py
+|       |-- profiling.py
 |       |-- prompts.py
 |       |-- qwen.py
 |       |-- records.py
@@ -56,13 +83,23 @@ AXPilotInternalProject/
 |       `-- validation.py
 |-- tests/
 |   |-- conftest.py
+|   |-- test_answer_order.py
 |   |-- test_compare_runs.py
+|   |-- test_controls.py
 |   |-- test_data.py
+|   |-- test_efficiency.py
+|   |-- test_empirical.py
 |   |-- test_evaluation.py
 |   |-- test_feature_update.py
+|   |-- test_frozen.py
+|   |-- test_pilot.py
+|   |-- test_profiling.py
 |   |-- test_qwen.py
 |   |-- test_training.py
 |   `-- test_validation.py
+|-- third_party/
+|   |-- pyreft_LICENSE
+|   `-- README.md
 |-- .gitignore
 |-- pyproject.toml
 |-- README.md

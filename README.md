@@ -1,17 +1,23 @@
-# Korean single-pass decision research
+# Korean decision research: empirical efficiency
 
-Proyek inti memakai Qwen3-0.6B, PyTorch, dan LoRA. Fokus riset adalah gated feature update sebelum skor jawaban, bukan membangun backbone bahasa baru.
+Studi ini membandingkan head kecil pada Qwen3-0.6B asli yang dibekukan dengan LoRA untuk keputusan bahasa Korea. Tujuannya mengukur kualitas prediksi dan seluruh biaya adaptasi. Tidak ada klaim arsitektur baru atau jaminan penerimaan jurnal.
 
-Tiga varian utama adalah baseline direct scoring, gated feature update, dan parameter-matched MLP. Ablasi identity, gated linear, dan residual MLP menguji aturan update. Pembanding ini dipertahankan agar kontribusi arsitektur bisa dinilai secara adil.
+Protokol utama: [EMPIRICAL_STUDY.md](docs/EMPIRICAL_STUDY.md). Kebutuhan produk riset: [PRD.md](docs/PRD.md). Status eksekusi: [VERIFICATION.md](VERIFICATION.md).
 
-Dataset: KLUE-NLI, KoBEST-SentiNeg (origin-clean), dan Thunder-KoNUBench. Thunder memerlukan akses resmi. Setiap dataset dilatih dan dilaporkan terpisah karena definisi label berbeda.
-
-## Mulai
+Metode inti: original readout, linear classifier, ordinary adapter, LoReFT operator control, dan LoRA. SentiNeg origin-clean menjadi task utama; KLUE-NLI replikasi sekunder. Label dan skor kedua task tidak digabungkan. Future/past gate disimpan sebagai diagnostik terdahulu.
 
     python -m pip install -e ".[data,test]"
     python -m pytest -q
-    python examples/qwen_synthetic.py
+    python scripts/run_efficiency_pilot.py --output runs/efficiency_original_qwen_new
 
-Notebook GPU: notebooks/RTX5050_Research.ipynb. Petunjuk eksperimen: [EXPERIMENT_RUNNER.md](docs/EXPERIMENT_RUNNER.md). Penjelasan arsitektur: [QWEN.md](docs/QWEN.md). Naskah: [main.tex](manuscript/main.tex).
+Perintah pilot memerlukan data SentiNeg yang telah disiapkan dan bobot resmi pada cache lokal. Ia memuat Qwen asli tanpa LoRA, mengekstrak fitur sekali, dan melatih linear/adapter/LoReFT di CPU pada 64 train dan 64 selection. Ia tidak membaca test/calibration. Folder output harus baru. Ini diagnostik correctness, bukan benchmark efisiensi lengkap.
 
-Eksperimen benchmark dan pengukuran GPU belum selesai. Tidak ada jaminan penerimaan Q1 atau peningkatan akurasi. Cakupan inti adalah protokol studi ini, bukan daftar persyaratan universal semua jurnal.
+Runner full-data, cache final-vector resumable, early stopping/resume head, evaluator final linear, dan profiler prompt baru telah ditambahkan. Perbandingan CPU lengkap sedang berjalan; hasil belum selesai. Panduan: [FULL_DATA_RUN.md](docs/FULL_DATA_RUN.md). Notebook aktif: notebooks/Empirical_Efficiency.ipynb. Notebook RTX5050_Research.ipynb merekam eksperimen gate terdahulu. Pengukuran GPU dan peak memory per fase belum tersedia.
+
+Detail data: docs/DATASETS.md. Hasil lama: docs/PILOT_RESULTS.md dan docs/FROZEN_HEAD_RESULTS.md. Angka selection lama tidak menjadi hasil test atau bukti keunggulan arah konteks.
+
+Naskah manuscript/main.tex telah diselaraskan dengan studi empiris; hasil akhir masih pending. Progres eksperimen lokal tidak otomatis berpindah melalui Git; cache, data, dan checkpoint tetap terpisah.
+
+Pilot pertama dari Qwen asli sudah selesai: [EFFICIENCY_PILOT.md](docs/EFFICIENCY_PILOT.md). Hasil selection dan waktu diagnostik tidak menjadi klaim benchmark.
+
+Panduan clone, CUDA, unduh model, dan menjalankan di laptop lain: [NEW_LAPTOP.md](docs/NEW_LAPTOP.md).

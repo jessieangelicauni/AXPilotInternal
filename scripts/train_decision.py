@@ -25,12 +25,9 @@ def main():
     parser.add_argument("--amp", choices=["none", "bf16", "fp16"])
     parser.add_argument(
         "--variant",
-        choices=["baseline", "gated", "mlp"],
+        choices=["baseline", "adapter", "local", "past", "future", "loreft"],
     )
-    parser.add_argument(
-        "--update-type",
-        choices=["projection", "gated_linear", "residual_mlp", "identity"],
-    )
+    parser.add_argument("--head-rank", type=int)
     parser.add_argument("--seed", type=int)
     arguments = parser.parse_args()
     torch.set_num_threads(2)
@@ -38,7 +35,7 @@ def main():
     for key in ("device", "amp", "seed"):
         if getattr(arguments, key) is not None:
             settings["training"][key] = getattr(arguments, key)
-    for key in ("variant", "update_type"):
+    for key in ("variant", "head_rank"):
         if getattr(arguments, key) is not None:
             settings["model"][key] = getattr(arguments, key)
     # Fail before loading weights if CUDA/data requirements are unmet.
@@ -65,7 +62,9 @@ def main():
     )
     settings["training"] = asdict(config)
     # Provenance includes the pinned loader's resolved revision, not only a name.
-    metadata = dict(spec=settings, backbone=model.encoder.provenance)
+    metadata = dict(
+        spec=settings, backbone=model.encoder.provenance, design=model.design
+    )
     directory = Path(arguments.run_dir)
     if not arguments.resume and (directory / "experiment.json").exists():
         raise FileExistsError(

@@ -70,3 +70,9 @@ def test_comparison_cli_pairs_seeds_and_rejects_training_confounds(
     Path(paths["b"][0]).write_text(json.dumps(changed), encoding="utf-8")
     with pytest.raises(ValueError, match="confounded"):
         module.main()
+
+    changed["training_config"]["epochs"] = 2
+    changed["experiment"]["design"] = {"version": 999}
+    Path(paths["b"][0]).write_text(json.dumps(changed), encoding="utf-8")
+    with pytest.raises(ValueError, match="confounded"):
+        module.main()

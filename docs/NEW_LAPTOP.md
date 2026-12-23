@@ -1,0 +1,67 @@
+# Menjalankan di laptop lain
+
+## Clone dan lingkungan Python
+
+Gunakan Python 3.11 yang juga dipakai pada pemeriksaan lokal. Dari terminal:
+
+    git clone https://github.com/jessieangelicauni/AXPilotInternal.git
+    cd AXPilotInternal
+    python -m venv .venv
+
+Windows PowerShell:
+
+    .\.venv\Scripts\Activate.ps1
+
+Linux:
+
+    source .venv/bin/activate
+
+Pasang PyTorch dengan dukungan CUDA memakai perintah yang sesuai OS/GPU dari [selector resmi PyTorch](https://pytorch.org/get-started/locally/). Lakukan ini sebelum memasang proyek. Jangan memakai environment PyTorch CPU laptop lama untuk menjalankan GPU. Lalu:
+
+    python -m pip install -e ".[data,test]" jupyterlab ipykernel
+    python -c "import torch; print(torch.__version__, torch.cuda.is_available()); assert torch.cuda.is_available(); x=torch.randn(64,64,device='cuda'); print((x@x).mean().item()); torch.cuda.synchronize()"
+
+Perintah terakhir harus berhasil pada laptop GPU. Kegagalan menunjukkan setup CUDA/kernel belum siap; jangan menggantinya diam-diam dengan CPU. Ukuran model yang muat pada RTX 5050 sekitar 8GB belum diverifikasi.
+
+## Data dan bobot
+
+    python scripts/download_qwen.py
+    python scripts/prepare_data.py --dataset sentineg
+    python scripts/prepare_data.py --dataset klue
+    python scripts/check_data_lengths.py --data-dir data/kobest_sentineg --max-length 4096 --local-files-only
+    python scripts/check_data_lengths.py --data-dir data/klue_nli --max-length 4096 --local-files-only
+    python -m pytest -q
+
+Unduhan memerlukan internet dan akses sumber resmi. Model dan dataset menggunakan revision yang dipin. download_qwen.py mengunduh ke artifacts/hf_cache tanpa memuat model ke RAM. Runner kemudian memakai cache lokal dan tidak mengganti sumber gagal dengan bobot acak atau data sintetis.
+
+Default pytest memakai tes lokal; tes integrasi bobot/data resmi diaktifkan terpisah melalui RUN_QWEN_TESTS dan RUN_DATA_TESTS setelah cache tersedia. Tes yang skipped bukan bukti lulus integrasi.
+
+## Menjalankan studi GPU
+
+    python scripts/run_efficiency_study.py --run-dir runs/full_efficiency_gpu --device cuda --threads 4
+
+Atau buka:
+
+    python -m jupyterlab notebooks/Empirical_Efficiency.ipynb
+
+Pilih kernel .venv yang sama. Notebook memakai default cuda dengan folder runs/full_efficiency_gpu dan menolak CUDA yang tidak tersedia. Semua path dalam notebook relatif terhadap proyek. Untuk CPU, ubah device dan folder secara eksplisit; jangan mencampur kedua perangkat dalam satu run.
+
+Run studi penuh memakai FP32 yang sama untuk seluruh metode, sesuai protokol CPU pembanding. BF16/FP16 tidak otomatis diaktifkan; mengubah precision adalah protokol baru dan harus konsisten untuk semua pembanding. Full-data tetap dapat memerlukan waktu lama. OOM/failure dicatat dan tidak diganti subset atau device lain secara otomatis.
+
+## Status, resume, dan hasil
+
+    python scripts/study_status.py --run-dir runs/full_efficiency_gpu
+
+Setelah proses berhenti tertib, jalankan kembali perintah studi yang sama; checkpoint/cached chunks yang valid dipakai ulang. Jika laptop mati paksa, gunakan --recover-stale-lock hanya setelah PID lama sudah tidak hidup. Proses aktif tidak boleh dijalankan dua kali pada folder yang sama.
+
+Setelah benar-benar selesai:
+
+    python scripts/summarize_efficiency_study.py --run-dir runs/full_efficiency_gpu
+
+Ringkasan menolak run yang belum selesai. Protokol, test lock, serta batas biaya dijelaskan dalam EMPIRICAL_STUDY.md dan FULL_DATA_RUN.md.
+
+## Yang ada dan tidak ada di Git
+
+Kode, konfigurasi, tes, notebook tanpa hasil eksekusi, ringkasan pilot, sumber LaTeX, PDF, dan paket Overleaf disimpan di Git. Folder data/, artifacts/, runs/, environment, serta checkpoint/cache besar diabaikan. Laptop baru mengunduh data dan bobot sendiri, lalu memulai eksperimen baru. Progres CPU laptop lama tidak otomatis berpindah lewat git pull.
+
+Untuk reproduksi lebih ketat, catat git rev-parse HEAD dan python -m pip freeze pada laptop baru, lalu simpan bersama hasil. Torch/transformers/software juga dicatat pada checkpoint. Run CPU saat ini belum selesai dan hasil GPU belum tersedia.

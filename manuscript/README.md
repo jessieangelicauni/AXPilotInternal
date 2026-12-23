@@ -1,11 +1,7 @@
-# IEEE two-column manuscript
+# Naskah studi efisiensi empiris
 
-main.tex memakai IEEEtran journal two-column, Introduction tanpa subbagian, Keywords, dan tiga paragraf kontribusi bernomor. Abstract maksimal 200 kata dan lima keywords.
+main.tex memakai IEEEtran dua kolom, Keywords, Introduction tanpa subbagian, dan kontribusi berupa tiga paragraf. Fokus aktif adalah original Qwen beku dengan linear/adapter/LoReFT versus LoRA, bukan gate baru.
 
-Daftar referensi aktif ada di references.tex dan dimasukkan langsung oleh main.tex. Ini menghindari kebutuhan menjalankan BibTeX untuk menampilkan sitasi. references.bib menyimpan metadata; perbarui lalu jalankan python scripts/build_references.py dari root proyek untuk menyelaraskan keduanya.
+Metode, pemisahan data, biaya cold-start/amortized, toleransi praktis, seed tuning, serta batas implementasi dijelaskan eksplisit. Hasil benchmark tetap pending. Pilot CPU selection tidak dimasukkan sebagai hasil test.
 
-Untuk publikasi yang judulnya memuat istilah teknis lama, rujukan menggunakan penulis, venue, tahun, halaman, serta tautan sumber tanpa mengganti judul dengan judul buatan.
-
-Upload seluruh isi overleaf_upload.zip, lalu pilih main.tex sebagai dokumen utama dan Recompile. Dengan pdflatex lokal, jalankan pdflatex main dua kali dari folder manuscript. Tectonic menjalankan pengulangan yang diperlukan secara otomatis.
-
-Hasil benchmark tetap pending. Format dan sitasi tidak membuktikan hasil penelitian atau menjamin penerimaan jurnal.
+references.tex dihasilkan scripts/build_references.py dari metadata references.bib dan urutan sitasi naskah. Upload seluruh overleaf_upload.zip dengan main.tex sebagai dokumen utama. Format tidak menjamin penerimaan jurnal.

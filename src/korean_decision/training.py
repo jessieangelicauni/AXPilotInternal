@@ -47,7 +47,7 @@ def cpu_tree(value):
 def load_checkpoint(path):
     # Load only trusted project checkpoints; restricted deserialization stays on.
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    if not isinstance(checkpoint, dict) or checkpoint.get("format_version") != 2:
+    if not isinstance(checkpoint, dict) or checkpoint.get("format_version") != 4:
         raise ValueError("unsupported checkpoint")
     return checkpoint
 
@@ -198,7 +198,8 @@ class Trainer:
         )
         self.model, self.make_batch = model, make_batch
         self.train_rows, self.selection_rows = train_rows, selection_rows
-        self.experiment = experiment or {}
+        self.experiment = copy.deepcopy(experiment or {})
+        self.experiment["design"] = copy.deepcopy(model.design)
         model.configure_training()
         model.to(config.device)
         self.optimizer = torch.optim.AdamW(
@@ -236,7 +237,7 @@ class Trainer:
         if hasattr(self.model, "checkpoint_state"):
             weights, weights_kind = self.model.checkpoint_state()
         checkpoint = dict(
-            format_version=2,
+            format_version=4,
             weights_kind=weights_kind,
             model=cpu_tree(weights),
             optimizer=cpu_tree(self.optimizer.state_dict()),
@@ -470,6 +471,8 @@ class Trainer:
     # Menyimpan ringkasan progres, waktu, parameter, dan memori GPU jika tersedia agar
     # proses dapat diaudit.
     def _report(self, status, started, error=None):
+        if self.config.device == "cuda":
+            torch.cuda.synchronize()
         report = dict(
             status=status,
             segment_seconds=time.perf_counter() - started,

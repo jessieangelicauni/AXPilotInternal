@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 import pytest
 import torch
-from transformers import BertTokenizer, Qwen3Config, Qwen3ForCausalLM, Qwen3Model
+from transformers import BertTokenizerFast, Qwen3Config, Qwen3ForCausalLM, Qwen3Model
 from korean_decision.qwen import (
     QwenBackbone,
     QwenDecisionModel,
@@ -70,7 +70,7 @@ def choice_tokenizer(tmp_path):
     ]
     path = tmp_path / "vocab.txt"
     path.write_text("\n".join(vocabulary), encoding="utf-8")
-    return BertTokenizer(str(path), do_lower_case=False)
+    return BertTokenizerFast(str(path), do_lower_case=False)
 
 
 # Membuat input dengan dua dan tiga pilihan agar padding pilihan ikut diuji.
@@ -89,7 +89,11 @@ def small_model(variant="baseline", rank=2):
     backbone = Qwen3Model(small_qwen_config())
     config = config_from_qwen(backbone.config, max_length=256)
     return QwenDecisionModel(
-        QwenBackbone(backbone, config), variant=variant, lora_rank=rank, lora_alpha=4
+        QwenBackbone(backbone, config),
+        variant=variant,
+        head_rank=2,
+        lora_rank=rank,
+        lora_alpha=4,
     )
 
 
@@ -139,7 +143,9 @@ def test_lora_initial_identity_and_frozen_base():
 
 
 # Memastikan varian Qwen dapat menghitung loss dan gradien dengan hanya parameter yang dipilih.
-@pytest.mark.parametrize("variant", ["baseline", "gated", "mlp"])
+@pytest.mark.parametrize(
+    "variant", ["baseline", "adapter", "local", "past", "future", "loreft"]
+)
 def test_qwen_variants_forward_backward(choice_tokenizer, variant):
     model = small_model(variant)
     batch = choice_batch(choice_tokenizer)
@@ -154,31 +160,9 @@ def test_qwen_variants_forward_backward(choice_tokenizer, variant):
     assert not model.encoder.backbone.embed_tokens.weight.requires_grad
 
 
-# Memastikan semua aturan gated update tetap dapat dipakai dengan vektor Qwen.
-@pytest.mark.parametrize(
-    "mode", ["projection", "gated_linear", "residual_mlp", "identity"]
-)
-def test_qwen_update_modes(choice_tokenizer, mode):
-    backbone = Qwen3Model(small_qwen_config())
-    model = QwenDecisionModel(
-        QwenBackbone(backbone, config_from_qwen(backbone.config, 256)),
-        variant="gated",
-        update_type=mode,
-        lora_rank=2,
-    )
-    decision_loss(
-        model(**choice_batch(choice_tokenizer)), torch.tensor([0, 1])
-    ).backward()
-    assert all(
-        torch.isfinite(parameter.grad).all()
-        for parameter in model.parameters()
-        if parameter.requires_grad
-    )
-
-
 # Memastikan pemindahan padding kiri atau kanan tidak mengubah jawaban untuk teks yang sama.
 def test_qwen_last_valid_token_padding(choice_tokenizer):
-    model = small_model("gated").eval()
+    model = small_model("future").eval()
     right = choice_batch(choice_tokenizer)
     choice_tokenizer.padding_side = "left"
     left = choice_batch(choice_tokenizer)
@@ -235,7 +219,7 @@ def test_qwen_input_validation(choice_tokenizer, kind):
 
 # Memastikan checkpoint adapter hanya memuat bobot yang perlu dan terikat ke backbone yang benar.
 def test_qwen_adapter_checkpoint_binding(choice_tokenizer):
-    model = small_model("gated")
+    model = small_model("future")
     model.encoder.provenance = dict(
         initialization="pretrained",
         checkpoint="unit-test",
@@ -268,7 +252,7 @@ def test_qwen_adapter_checkpoint_binding(choice_tokenizer):
 
 # Memastikan Trainer mempertahankan bobot dasar beku dan bisa melanjutkan training Qwen kecil.
 def test_qwen_trainer_resume(choice_tokenizer, tmp_path):
-    model = small_model("gated")
+    model = small_model("future")
     initial = copy.deepcopy(model.state_dict())
     # Setiap split memakai grup berbeda supaya pemeriksaan kebocoran tetap aktif.
     train = [
@@ -311,7 +295,7 @@ def test_qwen_trainer_resume(choice_tokenizer, tmp_path):
     trainer = Trainer(model, make_batch, train, selection, config, tmp_path / "run")
     assert not model.encoder.backbone.embed_tokens.weight.requires_grad
     assert trainer.fit(stop_after_steps=1)["status"] == "partial"
-    resumed = small_model("gated")
+    resumed = small_model("future")
     resumed.load_state_dict(initial)
     second = Trainer(resumed, make_batch, train, selection, config, tmp_path / "run")
     assert second.fit(resume=tmp_path / "run/partial.pt")["status"] == "completed"
@@ -356,29 +340,13 @@ def test_actual_cached_qwen(choice_tokenizer):
 
 
 # Memastikan identity update cocok dengan baseline ketika bobot dasarnya sama.
-def test_qwen_identity_update_matches_baseline(choice_tokenizer):
-    raw = Qwen3Model(small_qwen_config())
-    config = config_from_qwen(raw.config, max_length=256)
-    first = QwenDecisionModel(
-        QwenBackbone(copy.deepcopy(raw), config), variant="baseline", lora_rank=2
-    ).eval()
-    second = QwenDecisionModel(
-        QwenBackbone(copy.deepcopy(raw), config),
-        variant="gated",
-        update_type="identity",
-        lora_rank=2,
-    ).eval()
-    batch = choice_batch(choice_tokenizer)
-    torch.testing.assert_close(
-        first(**batch).logits, second(**batch).logits, atol=0, rtol=0
-    )
 
 
 # Memastikan bobot dasar BF16 dapat dipakai bersama adapter FP32 tanpa kesalahan dtype.
 def test_qwen_bfloat16_base_with_float32_adapters(choice_tokenizer):
     raw = Qwen3Model(small_qwen_config()).to(dtype=torch.bfloat16)
     config = config_from_qwen(raw.config, max_length=256)
-    model = QwenDecisionModel(QwenBackbone(raw, config), variant="gated", lora_rank=2)
+    model = QwenDecisionModel(QwenBackbone(raw, config), variant="future", lora_rank=2)
     output = model(**choice_batch(choice_tokenizer))
     assert output.logits.dtype == torch.float32
     assert (
@@ -390,3 +358,25 @@ def test_qwen_bfloat16_base_with_float32_adapters(choice_tokenizer):
         if parameter.requires_grad:
             assert parameter.grad is not None, name
             assert torch.isfinite(parameter.grad).all(), name
+
+
+# Memastikan setiap head dimulai dengan skor yang setara dengan backbone baseline.
+@pytest.mark.parametrize("variant", ["adapter", "local", "past", "future", "loreft"])
+def test_head_initial_identity(choice_tokenizer, variant):
+    torch.manual_seed(4)
+    baseline = small_model("baseline").eval()
+    torch.manual_seed(4)
+    model = small_model(variant).eval()
+    batch = choice_batch(choice_tokenizer)
+    torch.testing.assert_close(
+        model(**batch).logits, baseline(**batch).logits, atol=2e-6, rtol=1e-5
+    )
+
+
+# Memastikan penanda bagian teks tersedia dan tidak menyertakan padding.
+def test_prompt_segment_alignment(choice_tokenizer):
+    batch = choice_batch(choice_tokenizer)
+    assert batch["segment_ids"].shape == batch["input_ids"].shape
+    assert (batch["segment_ids"][~batch["attention_mask"]] == 0).all()
+    assert set(batch["segment_ids"][0].tolist()) == {0, 1, 2, 3, 4}
+    assert set(batch["segment_ids"][1].tolist()) == {0, 1, 2, 3, 4, 5}

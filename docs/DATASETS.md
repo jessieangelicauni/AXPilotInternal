@@ -117,9 +117,9 @@ data yang tercatat sebelum training; jangan memotong informasi negasi diam-diam.
 
 ## Training satu dataset
 
-    python scripts/train_decision.py --config configs/rtx5050_qwen.json --train data/klue_nli/train.jsonl --selection data/klue_nli/selection.jsonl --variant gated --run-dir runs/qwen3/klue/gated_seed42
+    python scripts/train_decision.py --config configs/rtx5050_qwen.json --train data/klue_nli/train.jsonl --selection data/klue_nli/selection.jsonl --variant future --run-dir runs/qwen3/klue/future_r8_seed42
 
-Bandingkan baseline, gated, dan mlp pada seed dan split yang sama.
+Bandingkan baseline, adapter, local, past, future, dan loreft pada seed dan split yang sama.
 Setiap dataset tetap merupakan eksperimen terpisah. compare_runs.py memakai
 accuracy pada data tanpa pasangan terverifikasi.
 Notebook mengambil config Qwen dari configs, bukan config lama pada folder data.
@@ -132,3 +132,4 @@ Thunder: akses file asli belum diberikan; hanya adapter/schema fixture diuji.
 Tidak ada klaim perbaikan accuracy, generalisasi, novelty atau penerimaan jurnal
 dari keberhasilan persiapan data. Group/exact-input audit belum mencakup semua
 parafrasa, hubungan lintas bahasa, atau kemungkinan pretraining contamination.
+Desain baru memakai fast-tokenizer offsets untuk passage, question, dan tiap opsi. SentiNeg adalah primary task, KLUE dan Thunder secondary. Tidak ada label construction yang dibuat otomatis. Penjelasan efek pada long-form negation memerlukan anotasi Korea yang ditinjau independen.

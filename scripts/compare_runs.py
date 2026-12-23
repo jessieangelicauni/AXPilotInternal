@@ -47,6 +47,10 @@ def main():
         if (
             training_protocol(report) != training_protocol(reference)
             or report["training_data"] != reference["training_data"]
+            or report["experiment"].get("design")
+            != reference["experiment"].get("design")
+            or report.get("evaluation_precision")
+            != reference.get("evaluation_precision")
         ):
             raise ValueError(
                 "different training protocol/data; principal comparison would be confounded"
@@ -63,6 +67,7 @@ def main():
                 "checkpoint",
                 "revision",
                 "lora_rank",
+                "head_rank",
                 "lora_alpha",
                 "load_dtype",
             )

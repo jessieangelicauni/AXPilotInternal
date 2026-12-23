@@ -15,6 +15,7 @@ AXPilotInternal/
 |   |-- FROZEN_HEAD_RESULTS.md
 |   |-- FULL_DATA_RUN.md
 |   |-- NEW_LAPTOP.md
+|   |-- NEXT_STEPS.md
 |   |-- PILOT_RESULTS.md
 |   |-- PRD.md
 |   |-- PROJECT_TREE.txt

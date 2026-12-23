@@ -1,5 +1,7 @@
 # Korean classification with frozen Qwen features
 
+> Langkah berikutnya: [screening train/selection terlebih dahulu](docs/NEXT_STEPS.md). Mode screening khusus belum dibuat. Runner/notebook di bawah menjalankan benchmark lengkap hingga calibration/test; jangan dipakai untuk screening.
+
 Fokus aktif: ukuran data training dan kompleksitas classifier kecil pada Qwen3-0.6B yang sepenuhnya dibekukan. Metode: original readout, linear classifier, ordinary adapter, dan kontrol operator LoReFT. Tidak ada training LoRA pada runner aktif.
 
 KoBEST-SentiNeg dan KLUE-NLI diuji terpisah pada 10%, 25%, 50%, 100% train serta lima seed. Subset menjaga grup dan bertingkat. Label selection/calibration tetap penuh, sehingga persentase bukan seluruh anggaran anotasi. Tuning memakai fraksi terkecil saja sebelum test disegel.

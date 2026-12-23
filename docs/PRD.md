@@ -1,25 +1,11 @@
-# PRD: Studi efisiensi empiris
+# PRD: Frozen Qwen dan ukuran data training
 
-## Tujuan
+Tujuan: menguji kapan classifier sederhana cukup dan apakah adapter membantu pada 10%, 25%, 50%, serta 100% train Korea. Qwen3-0.6B tetap beku; hanya head dilatih. Kontribusi empiris, bukan arsitektur baru.
 
-Mengukur kapan head kecil pada Qwen3-0.6B asli yang dibekukan cukup untuk keputusan bahasa Korea dibandingkan LoRA. Fokus baru adalah trade-off kualitas dan seluruh biaya adaptasi, tanpa klaim mekanisme neural baru.
+Metode wajib: original readout, linear classifier, ordinary adapter, kontrol LoReFT. Task: SentiNeg origin-clean dan KLUE-NLI, dilaporkan terpisah. Lima seed cocok dengan subset grup bertingkat; grup KLUE dapat berlabel campuran. Selection/calibration tetap penuh dan terpisah; persentase hanya merujuk training.
 
-## Metode inti
+Tuning hanya pada 10% train seed 42, tiga learning rate, lalu rate tetap untuk semua kondisi. Default cap 10 epoch, patience tiga, AdamW, FP32, checkpoint/resume. Total 132 trial head unik termasuk tuning, bukan training backbone. Primary: adapter versus linear pada SentiNeg 10% test accuracy. Semua pilihan disegel sebelum test.
 
-Original readout tanpa training, linear classifier, ordinary adapter, LoReFT operator control, dan LoRA. Jalur frozen utama tidak boleh mengandung LoRA terlatih. Semua memakai prompt dan partisi data yang sama. Detail konfigurasi, tuning, endpoint, dan akuntansi biaya ada di EMPIRICAL_STUDY.md.
+Keluaran: learning curve kualitas/kalibrasi, SD, CI primer, jumlah parameter, cache/training cost, latency prompt baru, serta batas resource. Target runtime singkat perlu diukur; RTX5050 belum diuji.
 
-## Data
-
-SentiNeg origin-clean sebagai task utama dan KLUE-NLI sebagai replikasi sekunder. Train, selection, calibration, dan test tetap terpisah. Thunder berakses terbatas tidak menjadi kebutuhan inti.
-
-## Hasil yang dibutuhkan
-
-Full-data matched-seed quality comparison, interval selisih, calibration metrics, biaya cold-start dan amortized terpisah, cache/checkpoint bytes, peak memory, dan latency inferensi penuh pada RTX 5050. Kesamaan akurasi rata-rata bukan bukti equivalence.
-
-## Yang sudah tersedia
-
-Qwen tanpa LoRA, classifier linear, frozen feature cache dan head fitting, serta trainer LoRA PyTorch. Diagnostik lama disimpan sebagai bukti pengembangan; directional gate tidak lagi menjadi hipotesis utama. Pilot baru bukan hasil test.
-
-## Yang masih harus dibuat atau dijalankan
-
-Runner head full-data, evaluator final, profiling prompt baru, dan notebook aktif sudah tersedia. Benchmark CPU sedang berjalan; hasil final serta pengukuran RTX 5050 dan peak memory terisolasi belum tersedia. Detail keterbatasan akuntansi biaya ada di FULL_DATA_RUN.md. Resource fit dan penerimaan jurnal tidak dijamin.
+Runner, notebook, subset, evaluator, summary dan unit/integration test diimplementasikan. Benchmark baru belum dijalankan. Run LoRA lama dihentikan dan hanya menjadi arsip. Protokol lengkap: EMPIRICAL_STUDY.md.

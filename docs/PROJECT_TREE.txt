@@ -2,6 +2,7 @@ AXPilotInternal/
 |-- configs/
 |   |-- cpu_qwen_smoke.json
 |   |-- data_sources.json
+|   |-- frozen_study.json
 |   |-- rtx5050_efficiency_lora.json
 |   `-- rtx5050_qwen.json
 |-- docs/
@@ -32,6 +33,10 @@ AXPilotInternal/
 |   |-- Empirical_Efficiency.ipynb
 |   `-- RTX5050_Research.ipynb
 |-- research/
+|   |-- archive/
+|   |   |-- lora_study_status.py
+|   |   |-- run_lora_comparison.py
+|   |   `-- summarize_lora_comparison.py
 |   `-- SOURCES.md
 |-- scripts/
 |   |-- build_references.py
@@ -69,6 +74,7 @@ AXPilotInternal/
 |       |-- empirical.py
 |       |-- evaluation.py
 |       |-- feature_update.py
+|       |-- files.py
 |       |-- frozen.py
 |       |-- lora.py
 |       |-- model.py
@@ -79,6 +85,7 @@ AXPilotInternal/
 |       |-- records.py
 |       |-- resources.py
 |       |-- runner.py
+|       |-- subsets.py
 |       |-- training.py
 |       `-- validation.py
 |-- tests/
@@ -91,7 +98,9 @@ AXPilotInternal/
 |   |-- test_empirical.py
 |   |-- test_evaluation.py
 |   |-- test_feature_update.py
+|   |-- test_files.py
 |   |-- test_frozen.py
+|   |-- test_frozen_study.py
 |   |-- test_pilot.py
 |   |-- test_profiling.py
 |   |-- test_qwen.py

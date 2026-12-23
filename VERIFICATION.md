@@ -109,3 +109,21 @@ Launched the actual 56-training-run, two-task CPU study with four threads. Initi
 Post-launch checks: all 60 Python files parsed, function-purpose comments were present, and Black passed. The new empirical notebook code cells parsed; the notebook has not been executed end-to-end. Updated manuscript compiled locally to four pages with no unresolved citations; Overleaf package regenerated. git diff --check passed. Benchmark source snapshot saved under runs/full_efficiency_cpu/source_snapshot with checksums for 22 files.
 
 Latest observed full-data progress: CPU process 171868 active, SentiNeg fitting features 408/3,328, zero of 56 training trials completed, selection not sealed and final test not evaluated. This observation is a point-in-time status, not a completed result.
+
+## Active frozen-feature training-size implementation
+
+The old long LoRA run was stopped by user request at 1,792 saved fitting features and zero completed training trials. It remains stopped. No new full benchmark was launched by this implementation turn.
+
+Active runner now trains only linear, ordinary adapter and LoReFT operator heads on original frozen Qwen. Four nominal train fractions (10/25/50/100%), five matched seeds, tuning only on the smallest fraction, 120 selected fits plus twelve extra tuning trials. Original readout is evaluated once per task. Old LoRA runner/status/summary are preserved under research/archive and are not the active CLI.
+
+Executed initial targeted tests: 17 passed. An initial full suite passed 106 tests. A subsequent full rerun found two Windows PermissionError failures during atomic checkpoint replacement (104 passed). Added bounded retry for recognized Windows access/sharing errors, retaining old checkpoint on failure, with three unit tests for transient locks, persistent errors, and non-Windows permission errors.
+
+Latest executed full suite, with RUN_DATA_TESTS=1 and RUN_QWEN_TESTS=1 plus official local caches: **109 passed, zero skipped, 36 upstream tokenizer deprecation warnings in 96.32 seconds**. This is the final suite after the checkpoint fix and reporting corrections. Tests cover nested whole-group mixed-label subsets, deterministic membership, full-data coverage, explicit LoRA rejection, unchanged selection, exact partial/resume weights, sealed final evaluation, trained-head replay through full inputs, final summary and learning-curve export, and rerun without retraining. Complete synthetic-study test uses small random Qwen weights; it is not a pretrained full-data research result.
+
+Executed subset audit on all prepared train rows for both real datasets and seeds 42–46. Every 100% subset equals all prepared train. Seed-42 counts: SentiNeg 293/732/1464/2928; KLUE 2000/5001/10000/20000. Full audit: artifacts/frozen_subset_audit.json. Train fractions exclude fixed full selection/calibration label overhead, explicitly stated in protocol and manuscript.
+
+Updated configs/frozen_study.json, src/korean_decision/subsets.py, CLI runner/status/summary, active notebook, PRD, protocol, laptop instructions, and IEEE manuscript. Summary includes sensitivity excluding tuning seed, all unique head-trial costs, probability metrics, actual training-size ranges, and standalone SVG/PNG learning curves. GPU performance, runtime target below one day, and full-data findings remain unverified.
+
+Manuscript static checks passed: 171-word abstract, five keywords, eight journal metadata entries, twenty resolved references. Added the official ACL 2023 linear-classifier reference; it studies bag-of-words and is not presented as evidence directly about Korean Qwen features. Local Tectonic compiled the updated four-page PDF; minor underfull spacing warnings remain. Sources, PDF and Overleaf package are updated.
+
+Final artifact checks: 68 Python files including archived scripts parsed, function-purpose comments were present, and Black passed. Active notebook code cells parsed; notebook has not been run as a real full benchmark. First and last pages of the four-page PDF and the synthetic learning-curve output were visually inspected. Plot axes use a full accuracy scale and nonnegative NLL without numerical offset. No unresolved citations were found. Updated Overleaf zip generated. git diff --check passed. New long benchmark was not started.

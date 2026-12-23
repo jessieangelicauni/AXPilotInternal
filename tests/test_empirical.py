@@ -232,7 +232,7 @@ def test_driver_head_fit_and_final_evaluation(
     final_cache = empirical.read_cache(tmp_path / "unit/final_cache", final_parts)
 
     # Memberi profiler model sumber kecil yang sama tanpa menyentuh bobot resmi.
-    def fake_construct(settings, **kwargs):
+    def fake_source(settings, device):
         encoder, _ = fake_load()
         model = QwenDecisionModel(encoder, variant="baseline", lora_rank=0)
 
@@ -246,9 +246,9 @@ def test_driver_head_fit_and_final_evaluation(
                 max_length=256,
             )
 
-        return model, make_batch, TrainConfig(device="cpu", amp="none")
+        return model, make_batch
 
-    monkeypatch.setattr(driver, "construct", fake_construct)
+    monkeypatch.setattr(driver, "make_source", fake_source)
     result = driver.evaluate_selected(
         tmp_path, "unit", final_parts, "linear", selected, "cpu", cache, final_cache
     )

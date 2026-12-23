@@ -10,6 +10,7 @@ from torch.nn import functional as functions
 from .config import ModelConfig
 from .controls import SimpleAdapter, LoReFTControl, LinearClassifier
 from .feature_update import GatedAdapter
+from .files import replace_file
 from .model import DecisionOutput, decision_loss
 from .records import manifest
 from .training import atomic_json, cpu_tree
@@ -22,7 +23,7 @@ def save_tensors(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     torch.save(value, temporary)
-    os.replace(temporary, path)
+    replace_file(temporary, path)
 
 
 # Membuat fitur biasa tanpa autograd dari satu baseline yang seluruh bobotnya dibekukan.

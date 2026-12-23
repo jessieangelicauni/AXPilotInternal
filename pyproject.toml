@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "korean-typed-decision"
-version = "0.1.0"
-description = "Empirical efficiency study of frozen Qwen heads and LoRA for Korean decisions"
+version = "0.2.0"
+description = "Frozen Qwen features for Korean classifier complexity and training-size studies"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.6,<3", "transformers>=4.51,<6", "psutil>=5.9,<8"]
+dependencies = ["torch>=2.6,<3", "transformers>=4.51,<6", "psutil>=5.9,<8", "matplotlib>=3.8,<4"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]

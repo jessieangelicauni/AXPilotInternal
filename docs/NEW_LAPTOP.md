@@ -38,25 +38,25 @@ Default pytest memakai tes lokal; tes integrasi bobot/data resmi diaktifkan terp
 
 ## Menjalankan studi GPU
 
-    python scripts/run_efficiency_study.py --run-dir runs/full_efficiency_gpu --device cuda --threads 4
+    python scripts/run_efficiency_study.py --run-dir runs/frozen_data_gpu --device cuda --threads 4
 
 Atau buka:
 
     python -m jupyterlab notebooks/Empirical_Efficiency.ipynb
 
-Pilih kernel .venv yang sama. Notebook memakai default cuda dengan folder runs/full_efficiency_gpu dan menolak CUDA yang tidak tersedia. Semua path dalam notebook relatif terhadap proyek. Untuk CPU, ubah device dan folder secara eksplisit; jangan mencampur kedua perangkat dalam satu run.
+Pilih kernel .venv yang sama. Notebook memakai default cuda dengan folder runs/frozen_data_gpu dan menolak CUDA yang tidak tersedia. Semua path dalam notebook relatif terhadap proyek. Untuk CPU, ubah device dan folder secara eksplisit; jangan mencampur kedua perangkat dalam satu run.
 
-Run studi penuh memakai FP32 yang sama untuk seluruh metode, sesuai protokol CPU pembanding. BF16/FP16 tidak otomatis diaktifkan; mengubah precision adalah protokol baru dan harus konsisten untuk semua pembanding. Full-data tetap dapat memerlukan waktu lama. OOM/failure dicatat dan tidak diganti subset atau device lain secara otomatis.
+Studi aktif hanya melatih classifier kecil dari fitur Qwen beku. Ia memakai empat fraksi train dan lima seed dengan FP32 yang sama untuk seluruh head. BF16/FP16 tidak otomatis diaktifkan; mengubah precision adalah protokol baru dan harus konsisten untuk semua pembanding. Full-data tetap dapat memerlukan waktu lama. OOM/failure dicatat dan tidak diganti subset atau device lain secara otomatis.
 
 ## Status, resume, dan hasil
 
-    python scripts/study_status.py --run-dir runs/full_efficiency_gpu
+    python scripts/study_status.py --run-dir runs/frozen_data_gpu
 
 Setelah proses berhenti tertib, jalankan kembali perintah studi yang sama; checkpoint/cached chunks yang valid dipakai ulang. Jika laptop mati paksa, gunakan --recover-stale-lock hanya setelah PID lama sudah tidak hidup. Proses aktif tidak boleh dijalankan dua kali pada folder yang sama.
 
 Setelah benar-benar selesai:
 
-    python scripts/summarize_efficiency_study.py --run-dir runs/full_efficiency_gpu
+    python scripts/summarize_efficiency_study.py --run-dir runs/frozen_data_gpu
 
 Ringkasan menolak run yang belum selesai. Protokol, test lock, serta batas biaya dijelaskan dalam EMPIRICAL_STUDY.md dan FULL_DATA_RUN.md.
 
@@ -64,4 +64,4 @@ Ringkasan menolak run yang belum selesai. Protokol, test lock, serta batas biaya
 
 Kode, konfigurasi, tes, notebook tanpa hasil eksekusi, ringkasan pilot, sumber LaTeX, PDF, dan paket Overleaf disimpan di Git. Folder data/, artifacts/, runs/, environment, serta checkpoint/cache besar diabaikan. Laptop baru mengunduh data dan bobot sendiri, lalu memulai eksperimen baru. Progres CPU laptop lama tidak otomatis berpindah lewat git pull.
 
-Untuk reproduksi lebih ketat, catat git rev-parse HEAD dan python -m pip freeze pada laptop baru, lalu simpan bersama hasil. Torch/transformers/software juga dicatat pada checkpoint. Run CPU saat ini belum selesai dan hasil GPU belum tersedia.
+Untuk reproduksi lebih ketat, catat git rev-parse HEAD dan python -m pip freeze pada laptop baru, lalu simpan bersama hasil. Torch/transformers/software juga dicatat pada checkpoint. Run LoRA CPU lama telah dihentikan. Studi frozen-feature baru belum dijalankan penuh dan hasil GPU belum tersedia.

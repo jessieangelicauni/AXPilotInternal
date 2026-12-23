@@ -1,7 +1,7 @@
-# Naskah studi efisiensi empiris
+# Naskah frozen-feature
 
-main.tex memakai IEEEtran dua kolom, Keywords, Introduction tanpa subbagian, dan kontribusi berupa tiga paragraf. Fokus aktif adalah original Qwen beku dengan linear/adapter/LoReFT versus LoRA, bukan gate baru.
+Fokus aktif: original Qwen beku, classifier linear/adapter/LoReFT, fraksi train 10/25/50/100%, lima seed. Kontribusi empiris mengenai kompleksitas classifier dan sensitivitas ukuran training. LoRA hanya related work; tidak diuji dalam studi aktif.
 
-Metode, pemisahan data, biaya cold-start/amortized, toleransi praktis, seed tuning, serta batas implementasi dijelaskan eksplisit. Hasil benchmark tetap pending. Pilot CPU selection tidak dimasukkan sebagai hasil test.
+Naskah IEEEtran dua kolom, Keywords, Introduction tanpa subbagian, dan tiga paragraf kontribusi. Hasil benchmark tetap pending. Subset training tidak dianggap pengurangan proporsional seluruh kebutuhan label karena selection/calibration tetap penuh. Tuning pada fraksi terkecil dan semua pilihan disegel sebelum test.
 
-references.tex dihasilkan scripts/build_references.py dari metadata references.bib dan urutan sitasi naskah. Upload seluruh overleaf_upload.zip dengan main.tex sebagai dokumen utama. Format tidak menjamin penerimaan jurnal.
+references.tex dibuat dari metadata references.bib oleh scripts/build_references.py. Referensi ACL 2023 tentang classifier linear ditambahkan dari metadata resmi. Upload overleaf_upload.zip dan pilih main.tex. Format dan implementasi lulus tes tidak menjamin penerimaan jurnal.

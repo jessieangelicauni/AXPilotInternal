@@ -1,3 +1,5 @@
+> Fokus aktif: classifier kecil pada Qwen asli beku dengan sensitivitas ukuran training; lihat docs/EMPIRICAL_STUDY.md. Audit gate/LoRA di bawah adalah histori.
+
 > Fokus aktif sekarang adalah studi efisiensi empiris pada docs/EMPIRICAL_STUDY.md. Bagian gate dan perintah matriks lama di bawah adalah catatan eksperimen terdahulu; bukan protokol benchmark aktif.
 
 # Rujukan dan batas kontribusi
@@ -17,3 +19,5 @@ Sumber model dan data dipin pada config. Rujukan ilmiah siap kompilasi ada di ma
 - Thunder: https://huggingface.co/datasets/thunder-research-group/SNU_Thunder-KoNUBench
 
 Gating, low rank, mean context, dan hidden-state intervention sudah dikenal. Kandidat kontribusi adalah pengujian arah future dalam head keputusan beranggaran kecil. Pencarian yang dilakukan belum membuktikan first-ever novelty.
+
+Landasan pembanding sederhana: Lin, Chen, Liu, dan Lin (ACL 2023), Linear Classifier: An Often-Forgotten Baseline for Text Classification, https://aclanthology.org/2023.acl-short.160/, DOI 10.18653/v1/2023.acl-short.160. Paper memakai bag-of-words; ini mendukung kebutuhan baseline sederhana, bukan bukti langsung untuk fitur Qwen Korea.

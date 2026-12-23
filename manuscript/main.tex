@@ -1,4 +1,4 @@
-% IEEE two-column empirical study draft; independent-test findings remain pending.
+% Frozen-feature empirical study. Final benchmark findings remain pending.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -12,104 +12,103 @@
 \newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
 \newcommand{\TBD}{\textemdash}
 \renewcommand{\IEEEkeywordsname}{Keywords}
-\title{Frozen Features or LoRA? An Empirical Efficiency Study of Korean Decision Models}
+\title{How Much Training Data Does a Small Classifier Need? A Study of Frozen Qwen Features for Korean Classification}
 \author{Author names and affiliations to be supplied}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Adapting a language model on a laptop requires balancing prediction quality with training cost. This study asks when a small trainable head on a frozen Korean decision backbone is sufficient compared with LoRA. Qwen3-0.6B reads a passage, a question, and answer options in one causal forward pass. We compare its original readout, a linear classifier, an ordinary residual adapter, a LoReFT operator control, and LoRA. Frozen-head methods start from the original pretrained checkpoint without fitted LoRA weights. KoBEST-SentiNeg is the primary task and KLUE-NLI provides a second task. Separate training, selection, calibration, and test partitions protect final evaluation. Five matched seeds and an equal number of tuning trials support controlled comparisons. Cost accounting separates model loading, feature extraction, cache storage, fitting, and full-input inference. Both cold-start and explicitly amortized costs are reported. Small CPU diagnostics verify implementation, but full-data benchmark results and RTX 5050 measurements remain pending. The intended contribution is reproducible empirical evidence, not a new architecture or an assumed efficiency advantage.
+A frozen language model can supply reusable features while only a small classifier is trained. This study asks whether a linear classifier is sufficient for Korean classification and when a more complex head helps as training data changes. Qwen3-0.6B remains completely frozen. Its final prompt vector is extracted once per example and shared by an original readout, a linear classifier, an ordinary residual adapter, and a LoReFT operator control. KoBEST-SentiNeg and KLUE-NLI are evaluated separately at nominal training fractions of 10, 25, 50, and 100 percent with five matched seeds. Nested subsets preserve whole example groups, including groups with mixed labels. Learning rates are selected only on the smallest training fraction and then held fixed. Selection, calibration, and test partitions remain separate and full-sized. Evaluation covers accuracy, macro-F1, calibration, seed variability, feature-cache cost, and full-input latency. The implementation has passed CPU correctness tests, but the full benchmark and RTX 5050 measurements remain pending. The intended contribution is empirical evidence about classifier complexity and training-size sensitivity, not a new neural architecture.
 \end{abstract}
 \begin{IEEEkeywords}
-Korean language processing, frozen features, parameter-efficient adaptation, decision models, computational efficiency
+Korean classification, frozen features, training data size, classifier complexity, probability calibration
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
-A language model can select one answer without generating a long explanation. System One and Xevn provide software examples of this decision interface~\cite{systemone,xevn}. These projects motivate a single-pass interface; they do not establish a new Transformer architecture or access to proprietary Jev internals.
+Many applications need one answer from a short list. A language model can score that list in one forward pass. System One and Xevn provide software examples of this decision interface~\cite{systemone,xevn}. They motivate the interface rather than establish a new Transformer or disclose proprietary Jev internals.
 
-On a small GPU, the practical question is how much adaptation is needed. Training only a small head can reuse frozen features. LoRA instead updates low-rank weights inside the backbone~\cite{hu2022lora}. The first choice avoids repeated backbone backward passes, but computing and storing features still costs time and memory. A small number of trainable parameters alone does not prove that a method is cheaper overall~\cite{bartoldson2023efficient}.
+On limited hardware, repeated backbone training can dominate an experiment. A frozen backbone allows its features to be reused while small heads are trained. However, a more complex head may not improve prediction enough to justify its added cost. Lin et al.~\cite{lin2023linear} explain why simple classifiers deserve serious comparison, although their bag-of-words setting differs from our Qwen features.
 
-This research objective is to measure the quality--cost trade-off of these choices for Korean answer selection. Korean negation and inference supply concrete tasks, but the methods remain generic. We compare simple established methods before adding neural mechanisms. Earlier context-gate diagnostics motivate retaining strong simple controls; they do not establish a directional advantage or final benchmark finding.
+This research objective is to test how classifier complexity interacts with training-set size on two Korean tasks. The source model and prompts stay fixed. Only the number of supervised training examples and the head change. The methods remain generic; Korean evaluation alone does not establish an architecture contribution.
 
-1) The first intended contribution is a controlled empirical comparison of frozen original-Qwen features and LoRA. Linear, ordinary-adapter, and LoReFT controls test how much representation adaptation is actually needed. No architecture novelty is claimed.
+1) The first intended contribution is a controlled comparison of original readout, linear classification, a residual adapter, and a LoReFT operator control on the same frozen features. This tests whether extra head complexity is useful.
 
-2) The second intended contribution is complete adaptation-cost accounting. Model loading, feature extraction, cache storage, fitting, selection, and full-model inference are distinguished. Single-run cost and reuse across multiple heads are reported separately.
+2) The second intended contribution is a reproducible training-size study. Nested whole-group subsets provide four fractions and five matched seeds. Hyperparameters are selected on the smallest fraction rather than using full-data training to configure the low-data condition.
 
-3) The third intended contribution is a reproducible Korean evaluation with independent calibration and test partitions, matched seeds, an explicit primary contrast, and failure analysis. Positive and null findings must both be reported.
+3) The third intended contribution is joint reporting of predictive quality, calibration, variability, and actual computational work. Feature extraction and deployment remain visible instead of treating cached features as free.
 
-These contributions remain proposed until the benchmark is complete. Section~\ref{sec:literature} reviews the closest work. Section~\ref{sec:methods} specifies the study, while Sections~\ref{sec:results} and~\ref{sec:conclusion} reserve results and conclusions.
+These are proposed empirical contributions, not established advantages. Section~\ref{sec:literature} reviews related work. Section~\ref{sec:methods} specifies the protocol. Sections~\ref{sec:results} and~\ref{sec:conclusion} reserve results and conclusions until the benchmark is complete.
 
 \section{Literature Review}\label{sec:literature}
-\subsection{Adaptation and representation learning}
-LoRA trains low-rank changes inside pretrained layers~\cite{hu2022lora}. ReFT and LoReFT learn changes to hidden representations on a frozen base model~\cite{wu2024reft}. Therefore, neither freezing a backbone nor adding a low-rank representation update is new. Our LoReFT control follows its published operator with QR-based orthonormal columns and identity initialization. Final-vector placement and the shared study protocol differ from the original experiments; this is an operator control, not a complete reproduction.
+\subsection{Simple classifiers and representation adaptation}
+Lin et al.~\cite{lin2023linear} demonstrate the importance of linear baselines for text classification. Their findings do not establish how frozen Qwen features behave on Korean sentiment or inference. The linear classifier is therefore an essential control, rather than an assumed weak baseline.
 
-LLM2Vec studies decoder-based text encoding with attention and training changes~\cite{behnamghader2024llm2vec}. Our study retains causal attention, a fixed prompt, and the final valid token for all methods. It does not establish superiority over bidirectional encoders. Keeping the backbone fixed isolates adaptation choices but limits the scope of any finding.
+ReFT and LoReFT learn changes to hidden representations on a frozen model~\cite{wu2024reft}. Our LoReFT control follows the operator with QR-based orthonormal columns and identity initialization. Placement at the final vector and our training protocol differ from the original paper. It is an operator control, not a complete reproduction. Neither low rank nor changing a representation is claimed as new.
 
-\subsection{Korean tasks and probability quality}
-Tang et al.~\cite{tang2021negation} distinguish representing negation from using it correctly. Kamath et al.~\cite{kamath2024scope} study scope ambiguity. ScoNe~\cite{she2023scone} and explicit scope-boundary methods~\cite{wu2023scope} show why aggregate accuracy and linguistic understanding should not be treated as equivalent.
+LLM2Vec studies decoder-based text encoding with attention and training changes~\cite{behnamghader2024llm2vec}. We retain causal attention and the original checkpoint. LoRA~\cite{hu2022lora} instead learns changes inside the backbone. It is outside this resource-bounded study. Consequently, our results cannot establish equivalence with LoRA, full fine-tuning, or all other adaptation methods.
 
-Yoo and Song~\cite{yoo2025koreanscope} study Korean scope configurations, while Lee et al.~\cite{lee2025postverbal} examine human processing of Korean postverbal negation. These findings motivate construction-level error analysis. They do not demonstrate that our classifier recovers grammatical scope. Thunder-KoNUBench already studies Korean negation alternatives~\cite{jung2026thunder}; its real files remain access-restricted in our environment and are outside the required core benchmark.
+\subsection{Korean tasks and reliable predictions}
+Tang et al.~\cite{tang2021negation} distinguish representing negation from producing correct task outputs. Kamath et al.~\cite{kamath2024scope} examine scope ambiguity. ScoNe~\cite{she2023scone} and explicit scope-boundary work~\cite{wu2023scope} reinforce the need to distinguish aggregate prediction from linguistic understanding.
 
-Confidence is not correctness. H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} distinguish uncertainty sources, and T-Cal~\cite{lee2023tcal} studies calibration assessment. We report conventional calibration metrics with an independent temperature-fitting split; we do not implement T-Cal.
+Yoo and Song~\cite{yoo2025koreanscope} study Korean scope configurations. Lee et al.~\cite{lee2025postverbal} examine human processing of postverbal negation. These studies explain why Korean errors merit inspection, but do not validate our classifier or imply human-like processing. Thunder-KoNUBench~\cite{jung2026thunder} studies Korean negation alternatives; its restricted real-data access keeps it outside the required experiment here.
+
+H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} explain why confidence and correctness differ. T-Cal~\cite{lee2023tcal} motivates independent calibration assessment. Our implementation reports conventional probability metrics and scalar temperature fitting; it does not implement T-Cal.
 
 \begin{table*}[t]
-\caption{Journal studies informing the empirical question. Their findings do not establish a new Korean architecture.}
+\caption{Journal studies informing task interpretation and evaluation. None establishes novelty of our frozen-head comparison.}
 \label{tab:journal}
 \centering\footnotesize
 \begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}YY@{}}
 \toprule
-Study & Relevant evidence & Question in this study \\
+Study & Relevant evidence & Question for this study \\
 \midrule
-Tang et al.~\cite{tang2021negation} & Negation encoding and task output can differ. & Does a small classifier use frozen features adequately? \\
-Kamath et al.~\cite{kamath2024scope} & Scope ambiguity challenges language models. & Which failures survive adaptation? \\
-Yoo and Song~\cite{yoo2025koreanscope} & Korean interpretation depends on construction. & Are errors concentrated in reviewed constructions? \\
-Lee et al.~\cite{lee2025postverbal} & Human postverbal processing provides linguistic context. & Which Korean cases need closer error analysis? \\
-H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} & Uncertainty has different sources. & Are predicted probabilities reliable? \\
-Lee et al.~\cite{lee2023tcal} & Calibration needs independent assessment. & How do held-out calibration metrics change? \\
-Bartoldson et al.~\cite{bartoldson2023efficient} & Efficiency depends on the workload. & Does cache-inclusive adaptation reduce actual cost? \\
-Lu et al.~\cite{lu2027jevworld} & Grounded decision interfaces supply broader context. & This does not validate the Korean implementation. \\
+Tang et al.~\cite{tang2021negation} & Negation encoding and task output can differ. & Are frozen features sufficient for sentiment decisions? \\
+Kamath et al.~\cite{kamath2024scope} & Scope ambiguity can challenge models. & Which failures remain after head training? \\
+Yoo and Song~\cite{yoo2025koreanscope} & Korean interpretation depends on construction. & What can aggregate scores actually support? \\
+Lee et al.~\cite{lee2025postverbal} & Human postverbal processing supplies linguistic context. & Which errors deserve later linguistic review? \\
+H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} & Uncertainty has different sources. & How reliable are the class probabilities? \\
+Lee et al.~\cite{lee2023tcal} & Calibration needs independent assessment. & Does held-out probability quality change with head complexity? \\
+Bartoldson et al.~\cite{bartoldson2023efficient} & Efficiency depends on the full workload. & What does cache-inclusive adaptation actually cost? \\
+Lu et al.~\cite{lu2027jevworld} & Grounded decisions provide broader context. & This does not establish a Korean architecture. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-\subsection{Gap and research objectives}
-The question is empirical: under a documented small-GPU budget, when is a frozen-feature head sufficient relative to LoRA on Korean decisions? The intended contribution is evidence about this particular trade-off and its limits. An absence of one exact benchmark in a selected literature search is not proof of novelty.
+\subsection{Research question and limits of originality}
+The empirical question is when a small linear head is sufficient, and whether nonlinear or representation-based heads help as supervised training size changes. Learning curves, simple classifiers, and frozen features are established techniques. Their use alone is not a novelty claim. A publishable contribution requires informative, reproducible findings and clear limits.
 
-The Jev world-model article~\cite{lu2027jevworld} supplies broader decision-making context, not a mathematical specification for this model. It appeared online in 2026 with a 2027 issue date. Journal articles, proceedings, software, and dataset distributions are identified separately in the references.
+Bartoldson et al.~\cite{bartoldson2023efficient} motivate recording the full workload. The Jev world-model article~\cite{lu2027jevworld} supplies broader decision context, not a specification for this classifier. It appeared online in 2026 with a 2027 issue date. Journals, proceedings, software, and official distributions remain separately identified in the references.
 
 \section{Methods}\label{sec:methods}
-\subsection{Shared input and backbone}
-Each example contains a passage, a question, answer options, and a target index. The target is never placed in the prompt. Options receive labels A, B, and so on. Qwen3-0.6B uses its pinned official checkpoint and tokenizer~\cite{qwen3model}. The prompt ends with an answer cue. One causal forward pass produces the final valid token vector.
+\subsection{Frozen source and shared input}
+Qwen3-0.6B uses its pinned official checkpoint and tokenizer~\cite{qwen3model}. A prompt contains the passage, question, all labelled answer options, and an answer cue. The target index is never appended. One causal forward pass supplies the final valid token vector. The backbone stays in evaluation mode without gradients, inserted LoRA modules, or parameter updates.
 
-The original readout scores the allowed label-token embedding rows. Restricted softmax is conditional on these answers, not a universal truth probability. All methods share the prompt, tokenization, final-token position, and split identities. Overlength examples are rejected rather than silently truncated.
+The original readout scores allowed label-token embedding rows. Restricted softmax is conditional on those answers, not a truth probability. Every method uses the same prompt and source features. A 4,096-token cap rejects overlength prompts rather than silently truncating them. Current data preparation preserves the original source text.
 
-\subsection{Core adaptation methods}
-The original readout changes no parameters. The linear classifier copies the original label embeddings into a trainable hidden-to-label matrix with zero bias. It starts with the same scores as the original readout. Its parameter count depends on the number of labels, and it is not presented as parameter-matched to the adapters.
+\subsection{Small classifiers}
+The linear classifier copies the original label embeddings into a trainable hidden-to-label matrix and begins with zero bias. Its initial scores match the original readout. The ordinary adapter adds a rank-sixteen residual MLP with GELU and a zero-initialized output projection. It retains the frozen original answer scorer.
 
-The ordinary adapter adds a rank-sixteen residual MLP with GELU to the final vector; its output projection starts at zero. The LoReFT operator control also uses rank sixteen, with an identity start. Both retain the fixed original answer scorer. The QR operator source was inspected in PyReFT, with attribution and license in the project.
-
-These three head methods use Qwen's original pretrained weights with no fitted LoRA and no backbone gradient. Features are extracted in evaluation mode and cached. Baseline cache scores are checked against a full-model forward before training. Fresh heads share exactly the same feature cache.
-
-The LoRA comparator starts separately from the same original Qwen checkpoint. Rank eight and alpha sixteen apply to query and value projections. Only these LoRA parameters are trained; the original scorer stays fixed. Each seed fits a new LoRA instance. A previously trained LoRA backbone followed by another head is not a primary frozen-feature method; any such supplementary analysis must include the earlier LoRA cost.
+The rank-sixteen LoReFT control uses a QR-based orthonormal basis and an identity start. Its source operator was inspected in PyReFT; attribution and license accompany the code. The original readout has no trained parameters. Head capacities differ and are reported explicitly.
 
 \begin{table}[t]
-\caption{Adaptation regimes. Parameter counts are reported per task and are not assumed equal.}
+\caption{Head parameter counts. Frozen Qwen has 596,049,920 parameters in every condition.}
 \centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}lYY@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Method & Trainable part & Backbone backward \\
+Head & SentiNeg & KLUE-NLI \\
 \midrule
-Original readout & None & No \\
-Linear classifier & Label matrix and bias & No \\
-Ordinary adapter & Residual MLP & No \\
-LoReFT control & Representation operator & No \\
-LoRA & Query/value low-rank updates & Yes \\
+Original readout & 0 & 0 \\
+Linear classifier & 2,050 & 3,075 \\
+Ordinary adapter & 32,768 & 32,768 \\
+LoReFT operator control & 32,784 & 32,784 \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table}
 
-\subsection{Datasets and independent partitions}
-KoBEST-SentiNeg~\cite{kobestdata} is the primary task, measuring sentiment under negation rather than logical truth. KLUE-NLI~\cite{kluedata} supplies a secondary inference task. Their labels differ and scores are not pooled.
+Only the final vector is cached because these heads do not read token context. Features and fixed label weights are FP32. Cache chunks carry source, example, and checksum identities and support resume. Cached original scores are checked against a full forward before fitting.
+
+\subsection{Data partitions and nested fractions}
+KoBEST-SentiNeg~\cite{kobestdata} is the primary task, measuring sentiment under negation. KLUE-NLI~\cite{kluedata} is a separate inference task. Their labels and scores are not pooled.
 
 \begin{table}[t]
 \caption{Prepared partitions, not prediction results.}
@@ -124,62 +123,62 @@ KLUE-NLI & 20,000 & 2,502 & 2,496 & 3,000 \\
 \end{tabular}
 \end{table}
 
-For SentiNeg, the origin-clean protocol excludes 396 source training originals associated with transformed held-out examples and records them as unused. All source records remain accounted for. This changes official training and must be labelled explicitly. KLUE public validation is our held-out test, not an official hidden test.
+The SentiNeg origin-clean protocol removes 396 source training originals associated with transformed held-out examples and saves them as unused. This differs from official training. KLUE public validation is our held-out test, not an official hidden test. Identifiers, normalized texts, and groups are checked across partitions; this does not rule out pretraining contamination or paraphrase overlap.
 
-Identifiers, groups, source revisions, and normalized input hashes are checked across splits. These checks do not rule out paraphrase overlap or pretraining contamination. The primary benchmark uses all prepared training records, not the small diagnostic subset.
+Nominal training fractions are 10, 25, 50, and 100 percent. A deterministic group order approximately follows source label proportions and supports mixed-label groups. Prefixes preserve whole groups and all classes, so actual row counts may slightly exceed targets. Actual counts and label distributions are saved. Groups never cross partitions.
 
-\subsection{Training and selection}
-Five matched seeds, 42--46, are planned. Frozen-head seeds vary head initialization and minibatch order on one unchanged pretrained backbone. LoRA seeds vary the fitted backbone adapters. These sources of variability are reported explicitly.
+Within each seed, smaller subsets are contained in larger ones and all methods receive the same examples. The 100-percent condition contains every prepared training record. Seeds 42--46 vary subset sampling, head initialization, and batch order. At 100 percent, subset membership is identical across seeds.
 
-Each trainable method receives three learning-rate trials on selection data using seed 42. Head rates are 0.0001, 0.0003, and 0.001; LoRA rates are 0.00003, 0.0001, and 0.0003. Rank stays fixed. AdamW, effective batch eight, gradient clipping one, a ten-epoch cap, and patience three based on selection NLL define the planned benchmark. Equal trial counts do not imply equal runtime or capacity. All tuning trials and OOM attempts count toward cost.
+All training inputs may be encoded once without supervised fitting. Only labels within the chosen subset enter its training loss. Selection and calibration stay full-sized for every fraction. Therefore, a 10-percent training fraction does not imply a 90-percent reduction in total annotation cost. This fixed validation-label overhead must accompany any data-efficiency interpretation.
 
-The selected configuration is frozen for seeds 43--46. Seed 42 is identified as a tuning seed, with a separate summary of the four remaining seeds. Best and last checkpoints, partial saves, and resume state are required. Test data never choose configurations. The full-data frozen-head runner now uses the same early-stopping and resume logic as LoRA. A sequential CPU run has started, but its results are not yet available. Fixed-budget pilot scripts do not replace this protocol. Phase timing and process-lifetime memory are recorded; isolated phase peaks and target-GPU measurements remain unavailable.
+\subsection{Tuning, checkpoints, and final evaluation}
+For each task and trainable head, learning rates 0.0001, 0.0003, and 0.001 are compared using the smallest fraction and seed 42. Selection NLL chooses the rate. It is then fixed across all other fractions and seeds. The 100-percent condition never configures the low-training-size condition.
 
-\subsection{Primary comparison and probability evaluation}
-The primary contrast is frozen ordinary adapter minus LoRA on SentiNeg test accuracy. Report the paired difference and a 95\% interval obtained by resampling matched seeds and example groups. A two-percentage-point loss is a prespecified operational tolerance, not a universal scientific threshold. Non-inferiority is supported only if the interval's lower bound exceeds minus two points. Otherwise the outcome may remain inconclusive; similar means do not establish equivalence. Five seeds and a small test set limit precision.
+AdamW uses batch eight, gradient clipping one, a ten-epoch cap, and patience three. Checkpoints preserve optimizer, RNG, data order, and partial progress. Resume rejects a different configuration, subset, or cache. The 120 selected fits plus twelve additional tuning trials produce 132 unique small-head trials, not backbone training runs. Original readout is evaluated once per task.
 
-Original readout, linear, LoReFT, and KLUE comparisons are secondary descriptive analyses. Accuracy, macro-F1, NLL, categorical Brier score, and ECE should accompany the primary comparison. A positive temperature is fitted only on calibration data and frozen before test. Report uncalibrated and calibrated probability metrics. These intervals are descriptive and are not presented as a universally valid formal non-inferiority test or multiplicity-adjusted inference.
+All fitting finishes before model choices are sealed. Calibration and test features are then extracted in a separate phase. A positive scalar temperature is fitted on calibration for each selected head and frozen for test. No test score selects a rate, fraction, epoch, or method.
 
-\subsection{Cost accounting and target hardware}
-Record model loading, tokenization, feature extraction, cache serialization, fitting, selection/checkpointing, calibration, and test inference separately. A cold-start run includes the full feature-cache cost. An amortized result states the number of heads sharing that cost. The original source backbone has no task adaptation cost; a supplementary fitted-LoRA source does.
+\subsection{Metrics, variability, and primary contrast}
+Report accuracy, macro-F1, raw and calibrated NLL, categorical Brier score, and ECE. Plot learning curves with actual training counts alongside nominal fractions. Across-seed SD reflects both subset sampling and training; it is not a confidence interval or an isolated estimate of initialization variability.
 
-Report cache and checkpoint bytes, total and trainable parameters, process peak RAM where measurable, and GPU allocated/reserved peaks. Head fitting can use CPU, but zero GPU use during head fitting is not zero end-to-end GPU cost. Compare methods on the same hardware and precision. CPU head timings cannot establish a speedup over GPU LoRA.
+The primary contrast is ordinary adapter minus linear test accuracy on SentiNeg at nominal 10-percent training. Paired seed/group resampling gives a descriptive 95\% interval. Five seeds and a small test set limit precision. Other fractions, LoReFT, and KLUE are secondary descriptive comparisons without a multiplicity-adjusted significance claim. There is no equivalence or non-inferiority claim against an unmeasured fine-tuned model.
 
-Deployment inference includes a fresh backbone forward for every new input and the selected head. Cached validation scoring is not deployment latency. Warm-up and synchronized CUDA repetitions precede median and p95 timing. Loading, tokenization, transfers, and model execution are reported separately. RTX 5050 fit near 8GB and hardware measurements remain unverified.
+Seed 42 participates in rate selection; a separate seeds 43--46 sensitivity summary is required. Construction-level grammatical claims need reviewed annotation and are not inferred from string matching. The current study makes no grammatical-scope recovery claim.
 
-\subsection{Diagnostics and reproducibility}
-The CPU diagnostic uses 64 group-preserving training and 64 selection examples, FP32, and a fixed twenty-epoch budget per head. It does not evaluate test or fit calibration. It verifies the original-Qwen route without LoRA, cache replay, finite gradients, and saved head restoration. Its fixed budget differs from the early-stopped benchmark and its scores are not final research results.
+\subsection{Cost and reproducibility}
+Separate source loading, tokenization, encoding, serialization, head fitting, selection/checkpointing, calibration, and deployment. Cache cost is shared once across the complete study. A cold-start single configuration carries the full required cache cost. Head fitting alone is not total cost. Phase clocks omit some hashing, reload, and orchestration overhead and are labelled measured subtotals.
 
-Answer-order checks rotate and reverse options, mapping predictions back to the original indices. These checks do not exhaust all permutations. Construction-level Korean claims require a written guide, two proficient annotators, disagreement records, and adjudication. Annotation is pending; automatic cue matching is not grammatical ground truth.
+Full-input deployment still requires Qwen. Five warm-up inputs and twenty batch-one repetitions measure tokenization, transfer, and forward time. This profiling runs once per architecture using the 100-percent seed-42 checkpoint and original readout, rather than every fraction. Replay verifies the full model against cached scores. The wrapper also computes the original scorer before the trained head; its overhead is included.
 
-Record source and tokenizer revisions, split manifests, configurations, seeds, software versions, prediction files, timing definitions, and checkpoint identities. Hardware comparisons must not mix runs with unrelated competing processes. Code correctness, a formatted paper, or a positive pilot does not establish publication readiness.
+Record cache/checkpoint bytes, parameters, software, revisions, seeds, prediction files, and timing definitions. Available CPU peak RAM is a process-lifetime peak, not an isolated phase peak. Source features and heads use FP32 on the recorded device. The target of a short laptop experiment and fit on RTX 5050 8GB remain unverified. No hidden deadline drops data or favors faster trial outcomes.
+
+The earlier LoRA comparison was stopped and archived. Its pilot scores do not become results of this protocol. CPU tests with small weights verify grouping, nested subsets, finite gradients, save/reload, exact resume, final evaluation, and plotting. They do not establish full-data quality or GPU runtime.
 
 \section{Results and Discussion}\label{sec:results}
-\pending{Insert full-data independent-test results and complete hardware measurements.}
-Report the adapter-versus-LoRA contrast first. Show all simple controls, uncertainty intervals, probability metrics, failures, and both cost definitions. If cheaper methods lose quality, state the loss directly. If cache creation dominates, state that too.
+\pending{Insert independent-test learning curves and tables from the completed frozen-feature study.}
+Report the primary low-training-size contrast first, then all other prespecified conditions. Show when simple heads suffice and when more complex heads help or fail. Null or adverse effects must remain visible. Discuss fixed selection/calibration labels and the limits of a single frozen backbone.
 
 \begin{table*}[t]
-\caption{Planned per-task results. No independent-test benchmark result is claimed.}
+\caption{Planned results per task and training fraction. No new benchmark score is claimed.}
 \centering\footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Method & Accuracy & NLL & ECE & Cold-start time & Cache size & Peak memory \\
+Head & Actual train rows & Accuracy & SD & Macro-F1 & Calibrated NLL & Fit seconds \\
 \midrule
-Original readout & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
+Original readout & 0 & \TBD & \TBD & \TBD & \TBD & 0 \\
 Linear classifier & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
 Ordinary adapter & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
 LoReFT control & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
-LoRA & \TBD & \TBD & \TBD & \TBD & \TBD & \TBD \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\pending{Insert quality--cost plots, calibration plots, seed distributions, and reviewed error examples.}
-Compare prior studies only with their different data, placement, and adaptation protocols made explicit. The LoReFT control is not a reproduction of the complete original paper. Earlier gate diagnostics remain supplementary development evidence and cannot justify an architecture claim.
+\pending{Insert calibration plots, seed sensitivity, cost measurements, and error examples.}
+Comparisons with prior papers must identify different tasks, sources, and protocols. Faster head fitting does not establish faster deployment. No superiority over excluded fine-tuning methods can be inferred.
 
 \section{Conclusion}\label{sec:conclusion}
-\pending{Conclude only from independent-test quality and measured end-to-end cost.}
-Limitations include one small backbone family, two tasks with different labels, limited seed precision, possible pretraining contamination, pending linguistic annotation, and currently unmeasured laptop GPU behavior. Further mechanisms should follow measured failures rather than an assumed need for architectural novelty.
+\pending{Conclude from measured classifier behavior across training fractions and its actual cost.}
+Limitations include one source backbone, two differently labelled tasks, fixed validation-label overhead, coupled subset/training variation, small test precision, and possible pretraining contamination. Further work should follow observed failures and independently measured hardware costs.
 
 \section*{Declarations}
 \pending{Supply actual authorship, funding, conflicts, data availability, annotation ethics, and journal-required AI-assistance disclosure.}

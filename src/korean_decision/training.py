@@ -11,6 +11,7 @@ import random
 import platform
 import time
 import torch
+from .files import replace_file
 from .model import decision_loss
 from .records import manifest
 from .evaluation import metrics
@@ -26,7 +27,7 @@ def atomic_json(path, value):
         json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    os.replace(temporary, path)
+    replace_file(temporary, path)
 
 
 # Menyalin tensor dan struktur data ke CPU agar checkpoint tidak bergantung pada memori
@@ -265,7 +266,7 @@ class Trainer:
         path = self.directory / name
         temporary = path.with_name(path.name + ".tmp")
         torch.save(checkpoint, temporary)
-        os.replace(temporary, path)
+        replace_file(temporary, path)
 
     # Memulihkan checkpoint setelah memastikan data dan pengaturan cocok dengan
     # eksperimen yang sedang dijalankan.

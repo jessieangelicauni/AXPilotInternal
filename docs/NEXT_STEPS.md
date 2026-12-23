@@ -26,13 +26,13 @@ Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb t
 |---|---|
 | Backbone | Qwen asli, seluruh parameter beku, tanpa training LoRA |
 | Task | SentiNeg dan KLUE-NLI, hasil terpisah |
-| Head | Linear classifier dan ordinary adapter |
+| Head | Classifier linear |
 | Training fraction | 10% dan 100% dari prepared train |
 | Seed | 42, 43, 44 |
 | Subset | Grup utuh, bertingkat, sama antar-head pada seed yang sama |
 | Data untuk evaluasi | Selection saja |
 | Data yang tetap tertutup | Calibration dan test |
-| Total kondisi | 2 task × 2 head × 2 fraksi × 3 seed = 24 fitting head |
+| Total kondisi | 2 task × 2 fraksi × 3 seed = 12 fitting head |
 | Metrik | Selection accuracy, NLL, variasi seed, waktu, dan memori |
 
 Cache fitur bersama menghindari encoding backbone berulang pada setiap epoch. Selection tetap penuh. Persentase hanya merujuk data training, bukan seluruh biaya anotasi. Anggaran training, learning rate, dan early stopping ditetapkan dan dicatat sebelum screening; jangan mengubahnya terus-menerus untuk mengejar hasil selection yang menguntungkan.

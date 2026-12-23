@@ -1,0 +1,408 @@
+{
+  "roberta": {
+    "source_test": {
+      "n": 750,
+      "all_answered_accuracy": 0.52,
+      "scores": {
+        "max_probability": {
+          "accuracy_at_50": 0.576,
+          "accuracy_at_25": 0.6256684491978609,
+          "accuracy_at_75": 0.5516014234875445,
+          "aurc": 0.40683352768427056,
+          "fixed_threshold_coverage": 0.464,
+          "fixed_threshold_accuracy": 0.5862068965517241
+        },
+        "temperature": {
+          "accuracy_at_50": 0.576,
+          "accuracy_at_25": 0.6256684491978609,
+          "accuracy_at_75": 0.5516014234875445,
+          "aurc": 0.40689873498872636,
+          "fixed_threshold_coverage": 0.4653333333333333,
+          "fixed_threshold_accuracy": 0.5845272206303725
+        },
+        "margin": {
+          "accuracy_at_50": 0.5946666666666667,
+          "accuracy_at_25": 0.6470588235294118,
+          "accuracy_at_75": 0.5498220640569395,
+          "aurc": 0.40708421746380963,
+          "fixed_threshold_coverage": 0.45866666666666667,
+          "fixed_threshold_accuracy": 0.5872093023255814
+        },
+        "logits": {
+          "accuracy_at_50": 0.592,
+          "accuracy_at_25": 0.6363636363636364,
+          "accuracy_at_75": 0.5516014234875445,
+          "aurc": 0.4041888272887856,
+          "fixed_threshold_coverage": 0.468,
+          "fixed_threshold_accuracy": 0.5925925925925926
+        },
+        "logits_plus_null": {
+          "accuracy_at_50": 0.5973333333333334,
+          "accuracy_at_25": 0.6310160427807486,
+          "accuracy_at_75": 0.5569395017793595,
+          "aurc": 0.39839507400789853,
+          "fixed_threshold_coverage": 0.4653333333333333,
+          "fixed_threshold_accuracy": 0.5931232091690545
+        },
+        "logits_plus_replacement": {
+          "accuracy_at_50": 0.5973333333333334,
+          "accuracy_at_25": 0.6203208556149733,
+          "accuracy_at_75": 0.5551601423487544,
+          "aurc": 0.40240089532494583,
+          "fixed_threshold_coverage": 0.448,
+          "fixed_threshold_accuracy": 0.5982142857142857
+        },
+        "logits_plus_both": {
+          "accuracy_at_50": 0.584,
+          "accuracy_at_25": 0.6310160427807486,
+          "accuracy_at_75": 0.5498220640569395,
+          "aurc": 0.40047346200019834,
+          "fixed_threshold_coverage": 0.4573333333333333,
+          "fixed_threshold_accuracy": 0.6064139941690962
+        }
+      },
+      "paired_gain_vs_logit_probe_pp": -0.8000000000000007,
+      "exploratory_cluster_ci95_pp": [
+        -4.266666666666663,
+        2.400000000000002
+      ]
+    },
+    "kornli_test": {
+      "n": 750,
+      "all_answered_accuracy": 0.49866666666666665,
+      "scores": {
+        "max_probability": {
+          "accuracy_at_50": 0.592,
+          "accuracy_at_25": 0.6577540106951871,
+          "accuracy_at_75": 0.5355871886120996,
+          "aurc": 0.3899705022538563,
+          "fixed_threshold_coverage": 0.5813333333333334,
+          "fixed_threshold_accuracy": 0.5711009174311926
+        },
+        "temperature": {
+          "accuracy_at_50": 0.592,
+          "accuracy_at_25": 0.6684491978609626,
+          "accuracy_at_75": 0.5355871886120996,
+          "aurc": 0.3898890534961724,
+          "fixed_threshold_coverage": 0.5826666666666667,
+          "fixed_threshold_accuracy": 0.5697940503432495
+        },
+        "margin": {
+          "accuracy_at_50": 0.584,
+          "accuracy_at_25": 0.6737967914438503,
+          "accuracy_at_75": 0.5373665480427047,
+          "aurc": 0.39084499522452804,
+          "fixed_threshold_coverage": 0.5573333333333333,
+          "fixed_threshold_accuracy": 0.5717703349282297
+        },
+        "logits": {
+          "accuracy_at_50": 0.5866666666666667,
+          "accuracy_at_25": 0.6524064171122995,
+          "accuracy_at_75": 0.5427046263345195,
+          "aurc": 0.39987944544905957,
+          "fixed_threshold_coverage": 0.5666666666666667,
+          "fixed_threshold_accuracy": 0.571764705882353
+        },
+        "logits_plus_null": {
+          "accuracy_at_50": 0.5786666666666667,
+          "accuracy_at_25": 0.6470588235294118,
+          "accuracy_at_75": 0.5480427046263345,
+          "aurc": 0.38832861613934644,
+          "fixed_threshold_coverage": 0.5373333333333333,
+          "fixed_threshold_accuracy": 0.5632754342431762
+        },
+        "logits_plus_replacement": {
+          "accuracy_at_50": 0.5786666666666667,
+          "accuracy_at_25": 0.6524064171122995,
+          "accuracy_at_75": 0.5640569395017794,
+          "aurc": 0.3894292421037005,
+          "fixed_threshold_coverage": 0.5613333333333334,
+          "fixed_threshold_accuracy": 0.5771971496437055
+        },
+        "logits_plus_both": {
+          "accuracy_at_50": 0.5786666666666667,
+          "accuracy_at_25": 0.6417112299465241,
+          "accuracy_at_75": 0.5480427046263345,
+          "aurc": 0.39376424334609206,
+          "fixed_threshold_coverage": 0.5253333333333333,
+          "fixed_threshold_accuracy": 0.5786802030456852
+        }
+      },
+      "paired_gain_vs_logit_probe_pp": -0.8000000000000007,
+      "exploratory_cluster_ci95_pp": [
+        -2.6666666666666727,
+        2.1333333333333315
+      ]
+    },
+    "leap_test": {
+      "n": 383,
+      "all_answered_accuracy": 0.3524804177545692,
+      "scores": {
+        "max_probability": {
+          "accuracy_at_50": 0.31413612565445026,
+          "accuracy_at_25": 0.37894736842105264,
+          "accuracy_at_75": 0.34494773519163763,
+          "aurc": 0.6766836315138437,
+          "fixed_threshold_coverage": 0.8511749347258486,
+          "fixed_threshold_accuracy": 0.3619631901840491
+        },
+        "temperature": {
+          "accuracy_at_50": 0.31413612565445026,
+          "accuracy_at_25": 0.37894736842105264,
+          "accuracy_at_75": 0.34494773519163763,
+          "aurc": 0.6771783585414032,
+          "fixed_threshold_coverage": 0.8485639686684073,
+          "fixed_threshold_accuracy": 0.3630769230769231
+        },
+        "margin": {
+          "accuracy_at_50": 0.29842931937172773,
+          "accuracy_at_25": 0.3684210526315789,
+          "accuracy_at_75": 0.3344947735191638,
+          "aurc": 0.6819611501002095,
+          "fixed_threshold_coverage": 0.835509138381201,
+          "fixed_threshold_accuracy": 0.34375
+        },
+        "logits": {
+          "accuracy_at_50": 0.29842931937172773,
+          "accuracy_at_25": 0.2736842105263158,
+          "accuracy_at_75": 0.3344947735191638,
+          "aurc": 0.6994903177701945,
+          "fixed_threshold_coverage": 0.7963446475195822,
+          "fixed_threshold_accuracy": 0.3475409836065574
+        },
+        "logits_plus_null": {
+          "accuracy_at_50": 0.31413612565445026,
+          "accuracy_at_25": 0.24210526315789474,
+          "accuracy_at_75": 0.3344947735191638,
+          "aurc": 0.7148846681627947,
+          "fixed_threshold_coverage": 0.7310704960835509,
+          "fixed_threshold_accuracy": 0.33214285714285713
+        },
+        "logits_plus_replacement": {
+          "accuracy_at_50": 0.3089005235602094,
+          "accuracy_at_25": 0.3157894736842105,
+          "accuracy_at_75": 0.33797909407665505,
+          "aurc": 0.658218963895851,
+          "fixed_threshold_coverage": 0.804177545691906,
+          "fixed_threshold_accuracy": 0.32792207792207795
+        },
+        "logits_plus_both": {
+          "accuracy_at_50": 0.28272251308900526,
+          "accuracy_at_25": 0.30526315789473685,
+          "accuracy_at_75": 0.3240418118466899,
+          "aurc": 0.7171971105019984,
+          "fixed_threshold_coverage": 0.8511749347258486,
+          "fixed_threshold_accuracy": 0.32515337423312884
+        }
+      },
+      "paired_gain_vs_logit_probe_pp": -1.5706806282722474,
+      "exploratory_cluster_ci95_pp": [
+        -6.030150753768843,
+        2.717391304347827
+      ]
+    }
+  },
+  "qwen": {
+    "source_test": {
+      "n": 750,
+      "all_answered_accuracy": 0.504,
+      "scores": {
+        "max_probability": {
+          "accuracy_at_50": 0.576,
+          "accuracy_at_25": 0.6844919786096256,
+          "accuracy_at_75": 0.5302491103202847,
+          "aurc": 0.39083459124183234,
+          "fixed_threshold_coverage": 0.4653333333333333,
+          "fixed_threshold_accuracy": 0.5902578796561605
+        },
+        "temperature": {
+          "accuracy_at_50": 0.568,
+          "accuracy_at_25": 0.6737967914438503,
+          "accuracy_at_75": 0.5249110320284698,
+          "aurc": 0.3911653176827104,
+          "fixed_threshold_coverage": 0.452,
+          "fixed_threshold_accuracy": 0.5899705014749262
+        },
+        "margin": {
+          "accuracy_at_50": 0.5786666666666667,
+          "accuracy_at_25": 0.6737967914438503,
+          "accuracy_at_75": 0.5266903914590747,
+          "aurc": 0.3910385237365607,
+          "fixed_threshold_coverage": 0.47733333333333333,
+          "fixed_threshold_accuracy": 0.5837988826815642
+        },
+        "logits": {
+          "accuracy_at_50": 0.6373333333333333,
+          "accuracy_at_25": 0.6898395721925134,
+          "accuracy_at_75": 0.5587188612099644,
+          "aurc": 0.35457714622011116,
+          "fixed_threshold_coverage": 0.392,
+          "fixed_threshold_accuracy": 0.6972789115646258
+        },
+        "logits_plus_null": {
+          "accuracy_at_50": 0.6613333333333333,
+          "accuracy_at_25": 0.7272727272727273,
+          "accuracy_at_75": 0.5622775800711743,
+          "aurc": 0.34527009008662,
+          "fixed_threshold_coverage": 0.416,
+          "fixed_threshold_accuracy": 0.6923076923076923
+        },
+        "logits_plus_replacement": {
+          "accuracy_at_50": 0.648,
+          "accuracy_at_25": 0.7219251336898396,
+          "accuracy_at_75": 0.5569395017793595,
+          "aurc": 0.3540686325511418,
+          "fixed_threshold_coverage": 0.45066666666666666,
+          "fixed_threshold_accuracy": 0.6627218934911243
+        },
+        "logits_plus_both": {
+          "accuracy_at_50": 0.6506666666666666,
+          "accuracy_at_25": 0.7165775401069518,
+          "accuracy_at_75": 0.5622775800711743,
+          "aurc": 0.35337772867127776,
+          "fixed_threshold_coverage": 0.44133333333333336,
+          "fixed_threshold_accuracy": 0.6616314199395771
+        }
+      },
+      "paired_gain_vs_logit_probe_pp": 1.3333333333333308,
+      "exploratory_cluster_ci95_pp": [
+        -2.1333333333333315,
+        3.4666666666666623
+      ]
+    },
+    "kornli_test": {
+      "n": 750,
+      "all_answered_accuracy": 0.476,
+      "scores": {
+        "max_probability": {
+          "accuracy_at_50": 0.5253333333333333,
+          "accuracy_at_25": 0.6149732620320856,
+          "accuracy_at_75": 0.48398576512455516,
+          "aurc": 0.4594720994787584,
+          "fixed_threshold_coverage": 0.6546666666666666,
+          "fixed_threshold_accuracy": 0.49287169042769857
+        },
+        "temperature": {
+          "accuracy_at_50": 0.5306666666666666,
+          "accuracy_at_25": 0.5989304812834224,
+          "accuracy_at_75": 0.47686832740213525,
+          "aurc": 0.46281781165813746,
+          "fixed_threshold_coverage": 0.6466666666666666,
+          "fixed_threshold_accuracy": 0.49072164948453606
+        },
+        "margin": {
+          "accuracy_at_50": 0.52,
+          "accuracy_at_25": 0.6149732620320856,
+          "accuracy_at_75": 0.48398576512455516,
+          "aurc": 0.4573564004937992,
+          "fixed_threshold_coverage": 0.6546666666666666,
+          "fixed_threshold_accuracy": 0.49490835030549896
+        },
+        "logits": {
+          "accuracy_at_50": 0.5946666666666667,
+          "accuracy_at_25": 0.6631016042780749,
+          "accuracy_at_75": 0.5462633451957295,
+          "aurc": 0.4019673006724456,
+          "fixed_threshold_coverage": 0.49066666666666664,
+          "fixed_threshold_accuracy": 0.5978260869565217
+        },
+        "logits_plus_null": {
+          "accuracy_at_50": 0.584,
+          "accuracy_at_25": 0.6524064171122995,
+          "accuracy_at_75": 0.5320284697508897,
+          "aurc": 0.4155800603904627,
+          "fixed_threshold_coverage": 0.4746666666666667,
+          "fixed_threshold_accuracy": 0.5898876404494382
+        },
+        "logits_plus_replacement": {
+          "accuracy_at_50": 0.5813333333333334,
+          "accuracy_at_25": 0.6898395721925134,
+          "accuracy_at_75": 0.5160142348754448,
+          "aurc": 0.40212248195262734,
+          "fixed_threshold_coverage": 0.4613333333333333,
+          "fixed_threshold_accuracy": 0.6011560693641619
+        },
+        "logits_plus_both": {
+          "accuracy_at_50": 0.576,
+          "accuracy_at_25": 0.6898395721925134,
+          "accuracy_at_75": 0.5160142348754448,
+          "aurc": 0.40355811769924244,
+          "fixed_threshold_coverage": 0.47733333333333333,
+          "fixed_threshold_accuracy": 0.5810055865921788
+        }
+      },
+      "paired_gain_vs_logit_probe_pp": -1.866666666666672,
+      "exploratory_cluster_ci95_pp": [
+        -4.800000000000004,
+        0.2666666666666706
+      ]
+    },
+    "leap_test": {
+      "n": 383,
+      "all_answered_accuracy": 0.4412532637075718,
+      "scores": {
+        "max_probability": {
+          "accuracy_at_50": 0.5130890052356021,
+          "accuracy_at_25": 0.5368421052631579,
+          "accuracy_at_75": 0.4912891986062718,
+          "aurc": 0.4791104493440253,
+          "fixed_threshold_coverage": 0.5326370757180157,
+          "fixed_threshold_accuracy": 0.5
+        },
+        "temperature": {
+          "accuracy_at_50": 0.5026178010471204,
+          "accuracy_at_25": 0.5684210526315789,
+          "accuracy_at_75": 0.47735191637630664,
+          "aurc": 0.4714765023167401,
+          "fixed_threshold_coverage": 0.5483028720626631,
+          "fixed_threshold_accuracy": 0.5047619047619047
+        },
+        "margin": {
+          "accuracy_at_50": 0.518324607329843,
+          "accuracy_at_25": 0.5052631578947369,
+          "accuracy_at_75": 0.4878048780487805,
+          "aurc": 0.486639840918475,
+          "fixed_threshold_coverage": 0.5378590078328982,
+          "fixed_threshold_accuracy": 0.5
+        },
+        "logits": {
+          "accuracy_at_50": 0.5026178010471204,
+          "accuracy_at_25": 0.5894736842105263,
+          "accuracy_at_75": 0.47038327526132406,
+          "aurc": 0.4783843416162937,
+          "fixed_threshold_coverage": 0.20365535248041775,
+          "fixed_threshold_accuracy": 0.6025641025641025
+        },
+        "logits_plus_null": {
+          "accuracy_at_50": 0.5078534031413613,
+          "accuracy_at_25": 0.5894736842105263,
+          "accuracy_at_75": 0.4878048780487805,
+          "aurc": 0.4635467747162164,
+          "fixed_threshold_coverage": 0.13838120104438642,
+          "fixed_threshold_accuracy": 0.5660377358490566
+        },
+        "logits_plus_replacement": {
+          "accuracy_at_50": 0.5287958115183246,
+          "accuracy_at_25": 0.5473684210526316,
+          "accuracy_at_75": 0.4738675958188153,
+          "aurc": 0.47184795156991804,
+          "fixed_threshold_coverage": 0.06266318537859007,
+          "fixed_threshold_accuracy": 0.5833333333333334
+        },
+        "logits_plus_both": {
+          "accuracy_at_50": 0.5392670157068062,
+          "accuracy_at_25": 0.5473684210526316,
+          "accuracy_at_75": 0.47038327526132406,
+          "aurc": 0.46436396294200216,
+          "fixed_threshold_coverage": 0.0731070496083551,
+          "fixed_threshold_accuracy": 0.6071428571428571
+        }
+      },
+      "paired_gain_vs_logit_probe_pp": 3.6649214659685847,
+      "exploratory_cluster_ci95_pp": [
+        -1.0050251256281397,
+        7.291959269662913
+      ]
+    }
+  }
+}

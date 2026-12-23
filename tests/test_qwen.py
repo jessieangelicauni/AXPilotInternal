@@ -144,7 +144,7 @@ def test_lora_initial_identity_and_frozen_base():
 
 # Memastikan varian Qwen dapat menghitung loss dan gradien dengan hanya parameter yang dipilih.
 @pytest.mark.parametrize(
-    "variant", ["baseline", "adapter", "local", "past", "future", "loreft"]
+    "variant", ["baseline", "local", "past", "future", "loreft"]
 )
 def test_qwen_variants_forward_backward(choice_tokenizer, variant):
     model = small_model(variant)
@@ -361,7 +361,7 @@ def test_qwen_bfloat16_base_with_float32_adapters(choice_tokenizer):
 
 
 # Memastikan setiap head dimulai dengan skor yang setara dengan backbone baseline.
-@pytest.mark.parametrize("variant", ["adapter", "local", "past", "future", "loreft"])
+@pytest.mark.parametrize("variant", ["local", "past", "future", "loreft"])
 def test_head_initial_identity(choice_tokenizer, variant):
     torch.manual_seed(4)
     baseline = small_model("baseline").eval()

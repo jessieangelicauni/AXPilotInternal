@@ -56,8 +56,8 @@ def validate_settings(settings):
         type(x) is not int for x in settings["seeds"]
     ):
         raise ValueError("screening requires seeds 42,43,44")
-    if settings["methods"] != ["linear", "adapter"]:
-        raise ValueError("screening only compares linear and adapter")
+    if settings["methods"] != ["linear"]:
+        raise ValueError("screening only supports the linear classifier")
     for key in [
         "epochs",
         "patience",

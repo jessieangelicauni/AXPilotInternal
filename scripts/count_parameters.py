@@ -27,7 +27,7 @@ def main():
         source="official config and meta-device shapes; no pretrained execution",
         variants={},
     )
-    for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+    for variant in ["baseline", "local", "past", "future", "loreft"]:
         with torch.device("meta"):
             base = Qwen3Model(config).to(dtype=getattr(torch, settings["load_dtype"]))
             encoder = QwenBackbone(

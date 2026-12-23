@@ -10,7 +10,7 @@ from torch.nn import functional as functions
 from transformers import AutoTokenizer, Qwen3Model
 from huggingface_hub import snapshot_download
 from .config import ModelConfig
-from .controls import SimpleAdapter, LoReFTControl
+from .controls import LoReFTControl
 from .feature_update import GatedAdapter, validate_inputs
 from .lora import LoRALinear, add_lora
 from .model import DecisionOutput
@@ -181,7 +181,7 @@ class QwenDecisionModel(nn.Module):
         super().__init__()
         if not isinstance(encoder, QwenBackbone):
             raise TypeError("QwenBackbone required")
-        if variant not in ("baseline", "adapter", "local", "past", "future", "loreft"):
+        if variant not in ("baseline", "local", "past", "future", "loreft"):
             raise ValueError("unknown study variant")
         if (
             type(head_rank) is not int
@@ -205,8 +205,6 @@ class QwenDecisionModel(nn.Module):
         self.feature_update = None
         if variant in ("local", "past", "future"):
             self.feature_update = GatedAdapter(self.config, head_rank, variant)
-        elif variant == "adapter":
-            self.feature_update = SimpleAdapter(self.config, 2 * head_rank)
         elif variant == "loreft":
             self.feature_update = LoReFTControl(self.config, 2 * head_rank)
         self.register_buffer("temperature", torch.tensor(1.0))

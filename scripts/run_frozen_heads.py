@@ -122,7 +122,7 @@ def main():
         f'Feature cache verified: {cache_path.stat().st_size/1024**2:.1f} MiB; baseline accuracy {baseline["accuracy"]:.4f}',
         flush=True,
     )
-    for variant in ["adapter", "local", "past", "future", "loreft"]:
+    for variant in ["local", "past", "future", "loreft"]:
         print("Training fresh frozen-backbone head: " + variant, flush=True)
         result = fit_head(
             cache,

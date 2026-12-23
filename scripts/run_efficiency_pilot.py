@@ -149,7 +149,7 @@ def main():
         limitation="Selection-only pilot. Timings include checkpoint selection and saving; phase subtotals exclude preparation, cache reload and baseline evaluation. No controlled LoRA timing comparison or GPU measurement.",
     )
     atomic_json(output / "report.json", report)
-    for variant in ["linear", "adapter", "loreft"]:
+    for variant in ["linear", "loreft"]:
         started_head = time.perf_counter()
         result = fit_head(
             cache,

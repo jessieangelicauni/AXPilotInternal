@@ -112,7 +112,7 @@ def test_cached_head_exact_resume(tmp_path, small_parts):
 
 
 # Memastikan semua head mulai dengan readout sama dan memiliki gradien finite.
-@pytest.mark.parametrize("variant", ["linear", "adapter", "loreft"])
+@pytest.mark.parametrize("variant", ["linear", "loreft"])
 def test_head_readout_and_gradients(variant):
     config = config_from_qwen(small_qwen_config(), 256)
     weights = torch.randn(2, 16)

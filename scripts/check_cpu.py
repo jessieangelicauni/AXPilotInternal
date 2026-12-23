@@ -54,7 +54,7 @@ def main():
         for split in ["train", "selection", "calibration", "test"]
     }
     results = {}
-    for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+    for variant in ["baseline", "local", "past", "future", "loreft"]:
         try:
             spec = copy.deepcopy(settings)
             spec["model"]["variant"] = variant

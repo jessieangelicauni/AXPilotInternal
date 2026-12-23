@@ -122,7 +122,7 @@ bukan salinan penuh bobot dasar. Jangan membuka kembali bobot dasar saat memakai
     ),
     code(
         """# Mengukur memori sebelum menjalankan matriks studi inti.
-for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+for variant in ["baseline", "local", "past", "future", "loreft"]:
     subprocess.run([
         sys.executable, "scripts/profile_qwen.py", "--config", str(config_file),
         "--variant", variant, "--lengths", "128", "256", "512",
@@ -133,7 +133,7 @@ for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
 # Menjalankan kontrol utama dan ablasi dengan lima seed yang cocok.
 run_folders = []
 for seed in [42, 43, 44, 45, 46]:
-    for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+    for variant in ["baseline", "local", "past", "future", "loreft"]:
         run_folders.append(train_one(variant=variant, seed=seed))
 
 """

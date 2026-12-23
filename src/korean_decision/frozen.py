@@ -8,7 +8,7 @@ import torch
 from torch import nn
 from torch.nn import functional as functions
 from .config import ModelConfig
-from .controls import SimpleAdapter, LoReFTControl, LinearClassifier
+from .controls import LoReFTControl, LinearClassifier
 from .feature_update import GatedAdapter
 from .files import replace_file
 from .model import DecisionOutput, decision_loss
@@ -255,8 +255,6 @@ def make_head(config, variant, rank, answer_weights=None):
         return None
     if variant in ("local", "past", "future"):
         return GatedAdapter(config, rank, variant)
-    if variant == "adapter":
-        return SimpleAdapter(config, 2 * rank)
     if variant == "loreft":
         return LoReFTControl(config, 2 * rank)
     raise ValueError("unknown frozen head variant")

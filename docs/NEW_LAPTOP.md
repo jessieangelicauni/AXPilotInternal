@@ -46,7 +46,7 @@ Atau buka:
 
 Pilih kernel .venv yang sama. Notebook memakai default cuda dengan folder runs/screening_gpu dan menolak CUDA yang tidak tersedia. Semua path dalam notebook relatif terhadap proyek. Untuk CPU, ubah device dan folder secara eksplisit; jangan mencampur kedua perangkat dalam satu run.
 
-Studi aktif hanya melatih classifier kecil dari fitur Qwen beku. Screening memakai dua fraksi train, tiga seed, linear dan adapter, dengan FP32 yang sama untuk seluruh head. Ia berhenti pada selection tanpa temperature fitting/calibration/test. BF16/FP16 tidak otomatis diaktifkan; mengubah precision adalah protokol baru dan harus konsisten untuk semua pembanding. Full-data tetap dapat memerlukan waktu lama. OOM/failure dicatat dan tidak diganti subset atau device lain secara otomatis.
+Studi aktif hanya melatih classifier kecil dari fitur Qwen beku. Screening memakai dua fraksi train, tiga seed, classifier linear, dengan FP32 yang sama untuk seluruh head. Ia berhenti pada selection tanpa temperature fitting/calibration/test. BF16/FP16 tidak otomatis diaktifkan; mengubah precision adalah protokol baru dan harus konsisten untuk semua pembanding. Full-data tetap dapat memerlukan waktu lama. OOM/failure dicatat dan tidak diganti subset atau device lain secara otomatis.
 
 ## Status, resume, dan hasil
 

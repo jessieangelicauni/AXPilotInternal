@@ -31,7 +31,7 @@ def main():
     cache = load_features(cache_path, report["shared_checkpoint_sha256"])
     cache["cache_file_sha256"] = report["shared_cache_sha256"]
     config = validate_cache(cache, report["shared_checkpoint_sha256"])
-    variants = ["adapter", "local", "past", "future", "loreft"]
+    variants = ["local", "past", "future", "loreft"]
     initial_seed = report["seed"]
     seeds = [initial_seed + i for i in range(5)]
     results = {str(initial_seed): report["heads"]}

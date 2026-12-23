@@ -1,0 +1,26 @@
+{
+  "qwen": {
+    "domain_contrast": "KorNLI minus KLUE-NLI, percentage points",
+    "coverage_ci95": [
+      14.533333333333337,
+      24.400000000000006
+    ],
+    "answered_accuracy_ci95": [
+      -15.588514854437028,
+      -4.439923497817992
+    ],
+    "note": "Stratified bootstrap of unique-premise evaluation samples, with model, temperature and threshold held fixed."
+  },
+  "roberta": {
+    "domain_contrast": "KorNLI minus KLUE-NLI, percentage points",
+    "coverage_ci95": [
+      6.800000000000001,
+      16.666666666666668
+    ],
+    "answered_accuracy_ci95": [
+      -8.209647933669755,
+      5.525340707668011
+    ],
+    "note": "Stratified bootstrap of unique-premise evaluation samples, with model, temperature and threshold held fixed."
+  }
+}

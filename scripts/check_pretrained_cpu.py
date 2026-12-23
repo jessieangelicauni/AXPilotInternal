@@ -66,7 +66,7 @@ def main():
     assert (batch["segment_ids"] > 0).any(-1).all()
     targets = torch.tensor([1, 0])
     results = {}
-    for variant in ["baseline", "adapter", "local", "past", "future", "loreft"]:
+    for variant in ["baseline", "local", "past", "future", "loreft"]:
         print("Checking real CPU variant: " + variant, flush=True)
         try:
             model = make_model(encoder, variant)

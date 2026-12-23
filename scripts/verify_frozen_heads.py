@@ -38,7 +38,7 @@ def main():
     if manifest({"selection": rows})["selection"] != report["data"]["selection"]:
         raise ValueError("selection differs from the cache")
     results = {}
-    for variant in ["adapter", "local", "past", "future", "loreft"]:
+    for variant in ["local", "past", "future", "loreft"]:
         state = torch.load(
             folder / variant / "best.pt", map_location="cpu", weights_only=True
         )

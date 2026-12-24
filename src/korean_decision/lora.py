@@ -41,17 +41,17 @@ class LoRALinear(nn.Module):
         return base_output + (adapter_output * self.scale).to(base_output.dtype)
 
 
-# Memasang adapter hanya pada projection Q dan V agar jumlah parameter trainable kecil.
-def add_lora(backbone, rank=8, alpha=16):
+# Memasang adapter pada layer bernama; bawaan Q dan V agar jumlah parameter trainable kecil.
+def add_lora(backbone, rank=8, alpha=16, names=("q_proj", "v_proj")):
     if type(rank) is not int or rank < 1:
         raise ValueError("LoRA rank must be a positive integer")
     targets = []
     for module in backbone.modules():
         for name, child in module.named_children():
-            if name in ("q_proj", "v_proj") and isinstance(child, nn.Linear):
+            if name in names and isinstance(child, nn.Linear):
                 targets.append((module, name, child))
     if not targets:
-        raise ValueError("No Q/V projection layers found")
+        raise ValueError("No target projection layers found")
     for parent, name, layer in targets:
         setattr(parent, name, LoRALinear(layer, rank=rank, alpha=alpha))
     return len(targets)

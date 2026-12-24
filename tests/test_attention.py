@@ -272,6 +272,28 @@ def test_annotation_alignment():
     assert (empty["attention_targets"] == -100).all()
 
 
+# Memakai batas token asli Qwen3-0.6B, yang menyertakan spasi di depan kata.
+@pytest.mark.parametrize("text,offsets,word,expected", [
+    ("나는 밥을 안 먹었다.", [(0, 1), (1, 2), (2, 4), (3, 4), (4, 5), (5, 7), (7, 9), (8, 9), (9, 11), (11, 12)],
+     "안", [5]),
+    ("나는 밥을 먹지 않았다.", [(0, 1), (1, 2), (2, 4), (3, 4), (4, 5), (5, 7), (6, 7), (7, 8), (8, 11), (11, 12), (12, 13)],
+     "않았다", [8, 9]),
+    ("돈이 없다.", [(0, 1), (1, 2), (2, 5), (5, 6)], "없다", [2]),
+])
+def test_annotation_accepts_leading_space_tokens(text, offsets, word, expected):
+    start = text.index(word)
+    mask = torch.ones(len(offsets), dtype=torch.bool)
+    targets = make_token_targets(text, offsets, mask, [(start, start + len(word))], [], [[]])
+    assert targets["negation_targets"].nonzero().flatten().tolist() == expected
+
+
+# Akar negasi yang menyatu dengan akhiran tetap ditolak; penilai menandai seluruh kata.
+def test_annotation_rejects_stem_inside_token():
+    mask = torch.ones(4, dtype=torch.bool)
+    with pytest.raises(ValueError, match="cuts through"):
+        make_token_targets("돈이 없다.", [(0, 1), (1, 2), (2, 5), (5, 6)], mask, [(3, 4)], [], [[]])
+
+
 # Menolak anotasi yang terpotong tokenizer, di luar teks, atau tidak lengkap.
 def test_invalid_annotations():
     args = ("안 먹다", [(0, 1), (2, 4)], torch.tensor([True, True]))

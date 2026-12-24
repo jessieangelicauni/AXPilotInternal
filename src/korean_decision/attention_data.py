@@ -31,7 +31,9 @@ def make_token_targets(text, offsets, text_mask, negation_spans, predicate_spans
             raise ValueError("annotation span outside text")
         indices = []
         for index, (left, right) in enumerate(offsets):
-            if text_mask[index].item() and left < end and right > start:
+            # Token BPE dapat membawa spasi di depan; spasi itu bukan bagian isi token.
+            left += len(text[left:right]) - len(text[left:right].lstrip())
+            if text_mask[index].item() and left < min(end, right) and right > start:
                 if left < start or right > end:
                     raise ValueError("annotation boundary cuts through a token")
                 indices.append(index)

@@ -1,23 +1,17 @@
-# FFN and Sigmoid Attention Classifier
+# Naskah: head hasil kali tanda untuk negasi Korea
 
-Naskah aktif menjelaskan Frozen Qwen Backbone, Bottleneck FFN, Negation Token
-Classifier, Predicate Token Classifier, Sigmoid Attention, Attention-based
-Residual Update, Attention Pooling, dan Classification Head.
+Naskah menjelaskan `GatedHead` di `src/korean_decision/gated_head.py` dan uji A sampai E di
+`scripts/run_composition_test.py`. Angka di Tabel III dan IV berasal dari uji yang aturannya di-commit lebih dahulu:
+[DOUBLE_NEGATION.md](../docs/DOUBLE_NEGATION.md). Hasil uji akhir masih ditandai Pending dan hanya boleh diisi dari run
+yang benar-benar selesai.
 
-Nama mengikuti [TERMINOLOGY.md](../docs/TERMINOLOGY.md). Metode sesuai kode
-`attention_head.py` dan `attention_model.py`. Naskah tidak mengklaim novelty
-terbukti, peningkatan akurasi, kalibrasi yang sudah diukur, atau fit GPU 8 GB.
+Naskah tidak mengklaim operator baru, karena QuasiNet sudah memuat rumus yang sama. Preprint itu disebut di catatan kaki;
+`references.bib` tetap tanpa arXiv dan MDPI.
 
-Format: IEEEtran journal dua kolom, label Keywords, abstrak maksimum 200 kata,
-lima keywords, Introduction tanpa subbagian, serta tiga paragraf kontribusi.
-Results and Discussion dan Conclusion masih pending.
+Format: IEEEtran journal dua kolom, abstrak maksimum 200 kata, lima keywords. Bangun ulang setelah sumber berubah:
 
-`references.tex` dibuat dari `references.bib` dengan
-`python scripts/build_references.py`. Periksa dengan
-`python scripts/check_manuscript.py`. Pemeriksaan statis bukan kompilasi PDF.
+    python scripts/build_references.py
+    python scripts/check_manuscript.py
+    cd manuscript && pdflatex main.tex && pdflatex main.tex
 
-`main.pdf` telah dibangun ulang dengan Tectonic dan diperiksa tampilannya.
-`overleaf_upload.zip` dibangun ulang dari sumber terbaru beserta istilah resmi.
-Bangun ulang kedua keluaran setelah sumber berubah.
-Paket Overleaf memakai `main.tex` sebagai dokumen utama. Naskah studi empiris
-sebelumnya tetap dapat dilihat melalui riwayat Git sebelum pembaruan ini.
+`overleaf_upload.zip` memuat `main.tex`, `references.tex`, dan `references.bib`.

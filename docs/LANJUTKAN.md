@@ -1,5 +1,7 @@
 # Melanjutkan di laptop lain
 
+**Status: uji negasi ganda sudah dihentikan, jadi `composition_dev2` tidak perlu dijalankan lagi.** Tunggu arah baru.
+
 ## 1. Ambil branch
 
     git clone https://github.com/jessieangelicauni/AXPilotInternal.git

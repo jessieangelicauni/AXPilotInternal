@@ -32,11 +32,11 @@ def load_rows(task, folder):
     return pyarrow.parquet.read_table(path).to_pylist()
 
 
-# Memuat bobot asli dengan presisi penuh agar selisih kecil tidak tertutup pembulatan.
-def load_probe(source, folder, hybrid, device):
+# Memuat bobot asli dengan presisi yang sama untuk kedua model; gate memori tetap FP32.
+def load_probe(source, folder, hybrid, device, dtype):
     path = str(Path(folder) / source["name"].split("/")[1]) if folder else snapshot_download(
         source["name"], revision=source["revision"], allow_patterns=FILES)
-    model, info = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float32, output_loading_info=True)
+    model, info = AutoModelForCausalLM.from_pretrained(path, dtype=getattr(torch, dtype), output_loading_info=True)
     if info["missing_keys"] or info["mismatched_keys"]:
         raise RuntimeError("incomplete weights: " + str(info))
     return SplitProbe(model.to(device), AutoTokenizer.from_pretrained(path), hybrid)
@@ -59,7 +59,8 @@ def main():
     folder = Path(arguments.run_dir)
     folder.mkdir(parents=True, exist_ok=True)
     if not arguments.judge_only:
-        probes = {name: load_probe(config[name], arguments.models, name == "hybrid", arguments.device)
+        probes = {name: load_probe(config[name], arguments.models, name == "hybrid", arguments.device,
+                                   config["dtype"])
                   for name in ("hybrid", "attention")}
         for task in arguments.task or config["tasks"]:
             path = folder / (task + ".jsonl")

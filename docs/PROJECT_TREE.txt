@@ -48,7 +48,7 @@ AXPilotInternalProject/
 |   |   `-- summarize_lora_comparison.py
 |   |-- korean_nli_style/
 |   |   |-- pilot.py
-|   |   `-- REVIEW.md
+|   |   `-- README.md
 |   |-- kornli_confidence/
 |   |   |-- analyze.py
 |   |   |-- pilot.py

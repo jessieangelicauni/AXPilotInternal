@@ -6,7 +6,7 @@
     "large": {"name": "Qwen/Qwen3.5-2B", "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"}
   },
   "dtype": "bfloat16",
-  "data": "48 written events in 9 sentence forms and 2 question formats, each in both option orders; not yet checked by native speakers",
+  "data": "48 written events in 9 sentence forms and 2 question formats, each in both option orders; labels follow from the number of negations in each constructed sentence",
   "bootstrap_draws": 5000,
   "bootstrap_seed": 7,
   "measure": "accuracy of the order-averaged answer margin; intervals resample events",

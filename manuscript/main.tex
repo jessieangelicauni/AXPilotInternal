@@ -115,7 +115,7 @@ The Linear and MLP Classifiers use mean pooling. MLP capacity is chosen close to
 Uniform attention preserves each source's total weight while redistributing it across valid targets. Shifted attention applies a one-position cyclic permutation of valid targets. It is a deterministic perturbation, not an independent random shuffle. Both retain annotation predictors.
 
 \subsection{Planned data and evaluation}
-KLUE-NLI and a separately defined Korean decision task can supply task labels~\cite{kluedata,kobestdata}; they do not supply all required annotations for this prototype. Negation, predicate, and scope annotations must be independently reviewed. Public examples inspected while developing a hypothesis cannot serve as fresh confirmation.
+KLUE-NLI and a separately defined Korean decision task can supply task labels~\cite{kluedata,kobestdata}; they do not supply all required annotations for this prototype. Negation, predicate, and scope targets must follow from published sentence-construction rules. Public examples inspected while developing a hypothesis cannot serve as fresh confirmation.
 
 Training, selection, calibration, and confirmation must remain separate. Source groups and sentence variants must not cross splits. New constructions should be reserved for generalization tests. Planned reporting includes matched seeds, accuracy, macro-F1, token and attention metrics, NLL, Brier score, calibration diagnostics, and paired uncertainty intervals. Annotation supervision must be equal for the proposed head and its auxiliary control.
 

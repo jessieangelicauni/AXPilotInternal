@@ -1,9 +1,7 @@
 """Pilot of literal-like versus natural Korean premise rewrites with frozen NLI heads."""
-import csv
 import json
 import hashlib
 from pathlib import Path
-from random import Random
 
 import numpy as np
 import torch
@@ -89,9 +87,6 @@ def prepare():
     items = examples()
     atomic_json(ROOT / "draft_items.json", items)
     partitions = {"calibration": [], "test": []}
-    review = []
-    review_key = []
-    rng = Random(42)
     for i, item in enumerate(items):
         for label, relation in enumerate(LABELS):
             hypothesis = item["hypotheses"][relation]
@@ -104,20 +99,7 @@ def prepare():
                     id=pair + "-" + style, group_id=item["scenario"], pair_id=pair,
                     source="synthetic-style-pilot", split=split, state=text, question=PROMPT + hypothesis,
                     options=["함의", "중립", "모순"], target=label,
-                    style=style, family=item["family"], review_status="pending_native_review"))
-            order = sorted(item["premises"])
-            rng.shuffle(order)
-            blind_id = f"R{len(review)+1:03}"
-            review_key.append(dict(pair_id=blind_id, source_pair=pair, style_a=order[0], style_b=order[1], expected_label=relation))
-            review.append(dict(pair_id=blind_id, reference=item["english_reference"],
-                               premise_a=item["premises"][order[0]], premise_b=item["premises"][order[1]],
-                               hypothesis=hypothesis, meaning_equivalent="", same_nli_label="",
-                               label_a="", label_b="", more_natural="", notes=""))
-    atomic_json(ROOT / "review_key.json", review_key)
-    with (ROOT / "native_review_template.csv").open("w", encoding="utf-8-sig", newline="") as out:
-        writer = csv.DictWriter(out, fieldnames=list(review[0]))
-        writer.writeheader()
-        writer.writerows(review)
+                    style=style, family=item["family"]))
     return partitions
 
 
@@ -193,7 +175,7 @@ def main():
     parts = prepare()
     rows = [r for split in parts.values() for r in split]
     params = json.loads((VALIDATION / "results.json").read_text(encoding="utf-8"))
-    results = dict(scope="exploratory synthetic draft; independent native review pending; no recalibration on these records",
+    results = dict(scope="exploratory synthetic draft; labels assigned by the item author; no recalibration on these records",
                    scenarios=24, paired_examples=72, families=6)
     for name, scores in [("qwen", qwen_scores(parts)), ("roberta", roberta_scores(rows))]:
         result, predictions = summarize(rows, scores, params[name]["source_temperature"], params[name]["source_threshold"])

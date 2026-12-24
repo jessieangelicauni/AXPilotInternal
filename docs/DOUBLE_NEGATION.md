@@ -59,9 +59,28 @@ Semua label di sini sama dengan paritas negasi, yaitu kondisi yang paling mengun
 
 [Hasil lengkap](../research/results/cancellation_test.json) · Ulangi: `python scripts/run_cancellation_test.py --device cuda`
 
-## Berikutnya
+## Uji ketiga: negasi ganda dan jawaban "응/아니" sekaligus
 
-Jessie memilih memperluas arah ini ke arti jawaban "응/아니" setelah pertanyaan negatif. Satu layer diuji pada keduanya.
+**Hasil: berhenti menurut aturan yang di-commit.** Keunggulan layer besar, tetapi pada Qwen3.5-0.8B layer kehilangan
+2,6 dan 2,8 poin pada bentuk yang sudah dilihat, sedangkan batasnya 2 poin. Qwen3.5-2B memenuhi semua syarat.
+Pertanyaannya: setelah "회의에 안 갔어?", jawaban "아니" berarti orang itu pergi. Satu head dilatih untuk kedua masalah,
+paling banyak satu kata negasi per contoh, dan diuji pada 40 kata kerja baru.
+[Aturan](../configs/short_answer_test.json) · [Hasil lengkap](../research/results/short_answer_test.json)
+
+| Balanced accuracy | Negasi ganda 0.8B | Negasi ganda 2B | 응/아니 0.8B | 응/아니 2B |
+|---|---|---|---|---|
+| Head biasa | 46,7% | 49,0% | 49,9% | 47,3% |
+| Pembanding belajar | 47,0% | 45,2% | 50,0% | 50,0% |
+| **Layer pembatal** | **80,4%** | **72,6%** | **90,6%** | **91,1%** |
+| Acuan: head biasa dengan contoh kombinasi | 97,8% | 94,9% | 98,1% | 99,2% |
+| Acuan: layer dengan contoh kombinasi | 93,1% | 95,7% | 96,0% | 93,7% |
+
+Bila semua head mendapat contoh kombinasi, layer tidak lebih baik daripada head biasa. Kesalahan layer terkumpul pada
+teks yang memuat negasi tentang orang lain, misalnya hanya 76% benar pada "지우는 안 갔는데, 민수는 갔어?" "응." Training
+memang tidak pernah memuat dua kata negasi sekaligus.
+
+Arti jawaban "응/아니" tanpa kalimat lanjutan disimpulkan dari Kim, Kim dan Nam (Lingua 310, 2024). Studi itu memakai
+응 atau 아니 yang diikuti kalimat lengkap, jadi pembacaan ini adalah inferensi, bukan temuan mereka.
 
 ## Mengulang uji pertama
 

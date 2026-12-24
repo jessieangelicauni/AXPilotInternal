@@ -6,7 +6,8 @@ Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
 1. Arah aktif: negasi ganda Korea. Uji tanpa training lulus; lihat [DOUBLE_NEGATION.md](DOUBLE_NEGATION.md).
    Memori kata dan koherensi gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md) dan [COHERENCE_TEST.md](COHERENCE_TEST.md).
 2. Head pembatal mengalahkan head biasa pada negasi ganda yang belum dilihat, tetapi melatih head biasa dengan negasi
-   ganda masih lebih baik. Berikutnya: arti jawaban "응/아니" setelah pertanyaan negatif.
+   ganda masih lebih baik. Uji gabungan dengan jawaban "응/아니" gagal pada satu syarat di 0.8B. Berikutnya: uji dengan data
+   training yang sama untuk semua head.
 3. Di laptop, jalankan `python scripts/run_study.py speed`. Perintah ini mengukur waktu per langkah
    dan memori pada RTX 5050, lalu memproyeksikan jam seluruh studi terhadap batas 48 jam.
 4. Pakai ulang runner, pembagian data, segel, dan perbandingan berpasangan di `study.py` untuk arah baru.

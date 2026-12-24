@@ -152,7 +152,11 @@ class NegationHead(nn.Module):
         self.attend, self.detect = nn.Linear(width, 1), nn.Linear(width, 1)
         inputs = 2 * width + 1 if kind == "learned" else width
         hidden = width if kind == "learned" else 2 * width
-        self.decide = nn.Sequential(nn.Linear(inputs, hidden), nn.GELU(), nn.Linear(hidden, 1))
+        # Jenis product meniru QuasiNet: delapan hasil kali dengan kekuatan pembalikan yang dipelajari.
+        outputs = 8 if kind == "product" else 1
+        self.decide = nn.Sequential(nn.Linear(inputs, hidden), nn.GELU(), nn.Linear(hidden, outputs))
+        if kind == "product":
+            self.strength = nn.Parameter(torch.randn(outputs))
 
     # Jenis cancel mengalikan (1 - 2q); dua negasi yang pasti menghasilkan tepat +1.
     def forward(self, features, mask):
@@ -164,6 +168,9 @@ class NegationHead(nn.Module):
         if self.kind == "learned":
             # Jumlah, bukan rata-rata, supaya head ini dapat menghitung banyaknya negasi.
             summary = torch.cat([summary, (q[..., None] * token).sum(1), q.sum(1, keepdim=True)], -1)
+        if self.kind == "product":
+            factor = (1 - 2 * q[..., None] * self.strength.sigmoid()).prod(1)
+            return (self.decide(summary) * factor).sum(-1), detected
         logit = self.decide(summary).squeeze(-1)
         return (logit * (1 - 2 * q).prod(1) if self.kind == "cancel" else logit), detected
 

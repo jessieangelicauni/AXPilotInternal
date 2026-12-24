@@ -50,6 +50,18 @@ Evaluasi utama memakai 383 contoh LEAP-NLI dari 124 kasus, setelah membatasi pan
 
 **Keputusan.** Kedua interval mencakup nol, dan arah efek berbeda. Target yang ditetapkan sebelum pengukuran intervensi adalah kenaikan minimal lima poin dengan batas bawah interval positif pada kedua backbone. Metode juga memerlukan dua inferensi tambahan. Kandidat ini dihentikan sebagai metode utama. Literatur sudah menunjukkan bias hipotesis-saja dan metode inferensi kontrafaktual. [Hasil lengkap](../research/results/premise_selective.json) · [Runner](../research/premise_selective/run.py) · [Dataset LEAP](https://github.com/onspark/LEAP_NLI_v2.0) · [Studi kontrafaktual](https://aclanthology.org/2022.emnlp-main.777/)
 
+## 6. Memori recurrent yang tidak bergantung pada pemisahan token
+
+Gated DeltaNet meluruhkan memori pada setiap token. Kata Korea yang dipecah menjadi lebih banyak token karena itu mengalami peluruhan lebih banyak. Uji tanpa training memeriksa apakah hal ini benar-benar mengubah keputusan. Aturan lulus, contoh, dan seed dicatat di Git sebelum hasil dibaca. Uji memakai 600 contoh train resmi dari YNAT, KLUE-NLI, BoolQ, WiC, dan COPA, masing-masing dengan dua pemisahan ulang.
+
+| Aturan | Syarat | Hasil dan interval 95% | Lulus |
+|---|---|---|---|
+| Hybrid lebih peka daripada attention saja | Rasio, batas bawah > 1 | 1,01 [0,79; 1,29] | Tidak |
+| Memulihkan peluruhan asli per kata mengurangi kepekaan | Minimal 20% | 4,3% [2,8%; 5,8%] | Tidak |
+| Koreksi pada kata yang salah tidak membantu | Selisih > 0 | +28,3 pp [22,7; 35,2] | Ya |
+
+**Keputusan.** Arah ini dihentikan sebelum training. Peluruhan per token memang berpengaruh, tetapi hanya menjelaskan sekitar 4% perubahan jawaban. Batasnya: akurasi zero-shot kedua model rendah, sehingga perbandingan antarmodel lemah. Kesimpulan utama bertumpu pada koreksi di dalam model hybrid yang sama. [Penjelasan](WORD_MEMORY.md) · [Hasil agregat](../research/results/word_split_stop_test.json)
+
 ## Posisi untuk pengembangan berikutnya
 
 Masalah yang sudah terukur adalah berubahnya cakupan dan keandalan prediksi ketika domain atau redaksi berubah. Kandidat yang belum diuji secara memadai adalah penggunaan bukti spesifik yang mendukung atau membantah hipotesis. Evaluasi yang dapat membedakan perubahan fakta dari perubahan redaksi akan menguji mekanisme tersebut secara langsung. Ukuran keberhasilan yang relevan adalah lebih sedikit jawaban salah pada cakupan dan jumlah label yang sama dibanding baseline terbaik, pada contoh baru dengan penilaian manusia.

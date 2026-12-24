@@ -88,7 +88,10 @@ jalur classifier baru ini.
 `make_token_targets` memakai offset tokenizer dari teks asli serta anotasi
 lengkap `negation_spans`, `predicate_spans`, dan `scope_spans`.
 `scope_spans[i]` berisi daftar bagian yang dipengaruhi `negation_spans[i]`.
-Batas yang memotong token dan span negasi yang bertumpang tindih ditolak.
+Spasi di depan token BPE diabaikan, sehingga "안" cocok dengan token " 안".
+Tandai seluruh kata negasi, misalnya "않았다" atau "없다", bukan akarnya saja: Qwen
+menggabungkan akar dengan akhiran, dan batas yang memotong token tetap ditolak.
+Span negasi yang bertumpang tindih juga ditolak.
 Gunakan fast tokenizer dan jangan mengarang anotasi dari label keputusan.
 
 Anotasi kosong berarti penilai sudah memastikan tidak ada token relevan.

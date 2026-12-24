@@ -276,6 +276,10 @@ def main():
     arguments = parser.parse_args()
     if arguments.device == "cuda" and not torch.cuda.is_available():
         raise SystemExit("CUDA is not available; pass --device cpu only for diagnostics")
+    # Arah yang gagal uji awal tidak boleh memakai dua hari GPU tanpa keputusan sadar.
+    stopped = json.loads(Path(arguments.config).read_text(encoding="utf-8")).get("stopped")
+    if stopped and arguments.step != "speed":
+        raise SystemExit("study stopped: " + stopped)
     getattr(Study(arguments), arguments.step)()
 
 

@@ -1,4 +1,15 @@
-# FFN and Sigmoid Attention Classifier
+# Keputusan Korea dengan Qwen kecil
+
+**Status 24 Desember 2026.** Arah memori kata (peluruhan memori per kata, bukan per token) gagal uji awal tanpa
+training dan dihentikan: memulihkan peluruhan asli hanya mengurangi perubahan jawaban sebesar 4,3%, sedangkan
+syaratnya 20%. Lihat [WORD_MEMORY.md](docs/WORD_MEMORY.md). Arah berikutnya belum dipilih; lihat
+[NEXT_STEPS.md](docs/NEXT_STEPS.md).
+
+Runner studi dengan batas 48 jam: `scripts/run_study.py`. Ukur dahulu kecepatan laptop:
+
+    python scripts/run_study.py speed
+
+## Head sebelumnya: FFN and Sigmoid Attention Classifier
 
 Arsitektur aktif: **Frozen Qwen with an FFN and Sigmoid Attention Classification Head**.
 

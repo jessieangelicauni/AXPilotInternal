@@ -1,3 +1,27 @@
+# Korean scope-aware decision prototype
+
+Jalur baru menguji hubungan negasi dengan bagian teks yang dipengaruhinya pada
+backbone beku, tanpa LoRA. Statusnya adalah prototipe yang dapat diuji, bukan
+bukti novelty atau hasil benchmark.
+
+Panduan arsitektur, anotasi, kontrol, dan perintah GPU:
+[SCOPE_DECISION.md](docs/SCOPE_DECISION.md).
+
+    python -m pip install -e ".[data,test]"
+    python -m pytest tests/test_scope.py -q
+    python examples/scope_synthetic.py
+
+Contoh default memakai Qwen acak kecil untuk memeriksa forward/backward dan
+checkpoint. Untuk pengukuran bobot asli di GPU, gunakan perintah pretrained
+pada panduan. Anotasi Korea dari penutur asli dan eksperimen konfirmasi masih
+diperlukan. Bobot dan dataset besar disiapkan kembali dari sumber resmi.
+
+Bagian berikut merekam studi empiris sebelumnya. Runner screening dan benchmark
+lama bukan runner training untuk head scope. Catatan eksperimen lama dipertahankan
+agar kandidat yang sudah dihentikan tidak diklaim kembali sebagai hasil baru.
+
+## Studi empiris sebelumnya
+
 # Korean classification: screening dahulu
 
 Hasil eksperimen dan alasan tiap kandidat belum cukup kuat untuk target Q1 dirangkum dalam [Evaluasi arah riset](docs/Q1_RESEARCH_ASSESSMENT.md).

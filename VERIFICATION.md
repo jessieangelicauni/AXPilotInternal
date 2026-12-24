@@ -1,3 +1,10 @@
+# Scope prototype verification
+
+Final combined suite: **153 passed, 3 skipped, 34 upstream warnings in 50.49 seconds**.
+The scope implementation and executed checks are recorded in
+[SCOPE_VERIFICATION.md](docs/SCOPE_VERIFICATION.md).
+The report below preserves verification records from before the scope prototype.
+
 # Actual verification: context-direction design
 
 ## Latest full suite

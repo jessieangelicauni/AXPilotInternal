@@ -1,6 +1,7 @@
 # Langkah aktif
 
 **Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
+Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
 
 1. Selesaikan uji koherensi; lihat [COHERENCE_TEST.md](COHERENCE_TEST.md). Hasil model kecil sudah tidak memenuhi
    aturan, jadi arah berikutnya perlu dipilih lagi. Memori kata juga gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md).

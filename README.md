@@ -1,10 +1,8 @@
 # Keputusan Korea dengan Qwen kecil
 
-**Status 24 Desember 2026.** Arah memori kata (peluruhan memori per kata, bukan per token) gagal uji awal tanpa
-training dan dihentikan: memulihkan peluruhan asli hanya mengurangi perubahan jawaban sebesar 4,3%, sedangkan
-syaratnya 20%. Lihat [WORD_MEMORY.md](docs/WORD_MEMORY.md). Uji koherensi antarpertanyaan
-belum selesai, tetapi model kecil sudah tidak memenuhi aturannya; lihat [COHERENCE_TEST.md](docs/COHERENCE_TEST.md).
-Untuk melanjutkan di laptop lain, ikuti [LANJUTKAN.md](docs/LANJUTKAN.md).
+**Status 24 Desember 2026.** Belum ada arsitektur yang lolos uji. Baca [RIWAYAT_ARAH.md](docs/RIWAYAT_ARAH.md) lebih dahulu:
+semua arah yang sudah dicoba, angkanya, alasan berhenti, pelajarannya, dan aturan proyek.
+Untuk memakai laptop, ikuti [LANJUTKAN.md](docs/LANJUTKAN.md).
 Catatan diskusi dan tiga laporan riset: [docs/discussion](docs/discussion/README.md).
 
 Runner studi dengan batas 48 jam: `scripts/run_study.py`. Ukur dahulu kecepatan laptop:

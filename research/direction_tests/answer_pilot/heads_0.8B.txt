@@ -1,0 +1,15 @@
+/tmp/q
+          says_did  margin
+k    r                    
+long no      0.000  -0.495
+     yes     0.000  -0.326
+neg  no      0.000  -0.656
+     yes     0.000  -0.549
+pos  no      0.042  -0.354
+     yes     1.000   0.518
+mid all four cells trained {'pos+yes': np.float64(0.81), 'pos+no': np.float64(0.81), 'neg+yes': np.float64(0.67), 'neg+no': np.float64(0.54)}
+mid neg+no never trained {'pos+yes': np.float64(0.94), 'pos+no': np.float64(0.94), 'neg+yes': np.float64(1.0), 'neg+no': np.float64(0.02)}
+3/4 all four cells trained {'pos+yes': np.float64(0.88), 'pos+no': np.float64(0.94), 'neg+yes': np.float64(0.85), 'neg+no': np.float64(0.67)}
+3/4 neg+no never trained {'pos+yes': np.float64(1.0), 'pos+no': np.float64(0.98), 'neg+yes': np.float64(1.0), 'neg+no': np.float64(0.0)}
+last all four cells trained {'pos+yes': np.float64(0.9), 'pos+no': np.float64(0.9), 'neg+yes': np.float64(0.75), 'neg+no': np.float64(0.56)}
+last neg+no never trained {'pos+yes': np.float64(1.0), 'pos+no': np.float64(0.96), 'neg+yes': np.float64(1.0), 'neg+no': np.float64(0.02)}

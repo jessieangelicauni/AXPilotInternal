@@ -1,0 +1,17 @@
+/tmp/q2
+                     acc  says_did  margin  gold
+lang c                                          
+en   neg+no        1.000     0.000  -2.255     0
+     neg+yes       1.000     1.000   1.701     1
+     pos+no        1.000     0.000  -2.237     0
+     pos+yes       1.000     1.000   1.857     1
+ko   neg+no        0.083     0.083  -1.112     1
+     neg+no full   1.000     1.000   4.234     1
+     neg+yes       0.917     0.083  -2.035     0
+     neg+yes full  1.000     0.000  -4.234     0
+     pos+no        1.000     0.000  -3.499     0
+     pos+yes       1.000     1.000   4.936     1
+
+real	4m35.036s
+user	8m8.563s
+sys	0m9.923s

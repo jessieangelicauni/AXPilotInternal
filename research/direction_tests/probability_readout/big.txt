@@ -1,0 +1,16 @@
+extra English 3600 acc 0.596
+  picked 40 0.05 0.842 n 2293
+  picked 40 0.01 1.252 n 564
+  picked 40 0.05 1.001 n 2507
+  picked 40 0.01 1.28 n 636
+final layer as is                    acc 0.427 NLL 1.5584 ECE 0.252
+temperature, English                 acc 0.427 NLL 1.3290 ECE 0.153
+ordinary head, English               acc 0.430 NLL 1.5434 ECE 0.232
+[ref] temperature, Korean labels     acc 0.427 NLL 1.2275 ECE 0.048
+[ref] ordinary head, Korean labels   acc 0.427 NLL 1.2511 ECE 0.075
+ordinary head minus [ref] temperature, Korean labels 0.3159 [0.2564 0.3746]
+ordinary head minus [ref] ordinary head, Korean labels 0.2923 [0.2307 0.3535]
+--- exploratory: label-free rival using question pairs, no Korean labels
+scale 0.35 Korean-label scale 0.35 English scale 0.741
+scale 0.287 Korean-label scale 0.317 English scale 0.549
+soft English answers                 NLL 1.2292 ECE 0.042 minus ref 0.0018 [-0.0001  0.0037]

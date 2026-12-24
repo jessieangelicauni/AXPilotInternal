@@ -1,0 +1,8 @@
+## Qwen3.5-2B fresh MMMLU n=1000 scales en 0.638 pairs 0.317 ref 0.333 
+  untouched          acc 0.496 NLL 1.3628 ECE 0.187
+  T_en               acc 0.496 NLL 1.1914 ECE 0.085
+  question pairs     acc 0.496 NLL 1.1660 ECE 0.062
+  ref Korean labels  acc 0.496 NLL 1.1625 ECE 0.052
+  pairs minus T_en -0.0255 [-0.0538  0.0018]
+  pairs minus ref Korean labels 0.0035 [0.002  0.0049]
+FAILED condition 1 of RULE_confirm_pairs.md. Kanana never ran: its config is refused by this transformers version. Belebele and 0.8B not run, because the rule says stop when the main model fails.

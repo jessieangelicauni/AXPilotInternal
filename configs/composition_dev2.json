@@ -1,0 +1,107 @@
+{
+  "version": "composition-dev-v2",
+  "purpose": "Development run of the gated head, with every negation form seen in every single-negation frame",
+  "status": "development verbs only; the head was changed after composition-dev-v1 failed its guardrail and test B on Qwen3.5-0.8B; decides the final test, never quoted as confirmation",
+  "models": {
+    "small": {
+      "name": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+    },
+    "large": {
+      "name": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+    }
+  },
+  "dtype": "bfloat16",
+  "events": "development",
+  "amounts": {
+    "train": {
+      "one": 14,
+      "composed": 8,
+      "matched": 8,
+      "talk_one": 4,
+      "talk_composed": 2,
+      "talk_matched": 2
+    },
+    "validation": {
+      "one": 14,
+      "composed": 8,
+      "matched": 8,
+      "talk_one": 4,
+      "talk_composed": 2,
+      "talk_matched": 2
+    },
+    "test": {
+      "one": null,
+      "composed": null,
+      "matched": null,
+      "triple": 2,
+      "talk_one": null,
+      "talk_composed": null,
+      "talk_matched": null
+    }
+  },
+  "data_seed": 4,
+  "arms": {
+    "ordinary": "pooled summary and MLP; same trunk, detector and negation labels as auxiliary loss",
+    "learned": "same detector; MLP also receives summed negator features and their count",
+    "product": "gated detector; eight products with learned flip strengths, after QuasiNet",
+    "cancel": "gated detector; logit times the product of (1 - 2q)",
+    "cancel_open": "cancel, but negation words can see one another; test A only",
+    "cancel_free": "cancel without negation-token labels; test A only"
+  },
+  "controls": [
+    "ordinary",
+    "learned"
+  ],
+  "tests": {
+    "A": "no text with two relevant negations in training; scored on sentences (A_text) and dialogues (A_talk)",
+    "B": "all heads train on 12 of 16 inner and outer pairs; scored on the 4 unseen pairs, over 4 folds",
+    "C": "composed text only in sentences, scored on dialogues (C_talk), and the reverse (C_text)",
+    "D": "8, 32, 128 or 512 composed sentences; descriptive"
+  },
+  "minimum_gain": {
+    "A_text": 0.05,
+    "A_talk": 0.05,
+    "B": 0.03,
+    "C_talk": 0.05,
+    "C_text": 0.05
+  },
+  "maximum_seen_drop": 0.02,
+  "rule": "a test passes if, in both models, cancel beats ordinary and learned by the minimum gain with the paired 95% interval above 0; A also needs a loss of at most 2 points on seen forms",
+  "outcomes": {
+    "A, B, C": "layer extends to unseen combinations even with equal data",
+    "A, C": "layer carries negation to another construction; within one construction more data is enough",
+    "A, B": "layer handles unseen pairs; the two problems need separate training",
+    "A only": "layer helps only when no composed example exists; a Q1 submission is not recommended",
+    "not A": "the earlier small tests did not hold up; stop"
+  },
+  "rates": [
+    0.0003,
+    0.001
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "example_counts": [
+    8,
+    32,
+    128,
+    512
+  ],
+  "example_seeds": [
+    0,
+    1
+  ],
+  "epochs": 40,
+  "patience": 8,
+  "batch_size": 64,
+  "weight_decay": 0.01,
+  "label_weight": 1.0,
+  "selection": "learning rate per arm by summed validation loss on test A and fold 0 of test B, one seed; epoch by validation loss filtered like the training texts",
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 11,
+  "head": "gated"
+}

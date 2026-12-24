@@ -1,0 +1,22 @@
+{
+  "version": "double-negation-test-v1",
+  "purpose": "Stop test before any training: is there a double-negation failure for an exact-cancellation mechanism to fix?",
+  "models": {
+    "small": {"name": "Qwen/Qwen3.5-0.8B", "revision": "2fc06364715b967f1860aea9cf38778875588b17"},
+    "large": {"name": "Qwen/Qwen3.5-2B", "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"}
+  },
+  "dtype": "bfloat16",
+  "data": "48 written events in 9 sentence forms and 2 question formats, each in both option orders; not yet checked by native speakers",
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 7,
+  "measure": "accuracy of the order-averaged answer margin; intervals resample events",
+  "comparison": "double negation against same-length sentences without negation that have the same correct answer, so a preference for yes cannot create the gap",
+  "minimum_control_accuracy": 0.75,
+  "minimum_gap": 0.1,
+  "rules": {
+    "informative": "a model counts only if its mean accuracy over the matched no-negation and single-negation sentences is at least 75%",
+    "problem": "in every informative model, double negation is at least 10 points less accurate than the matched sentences, the 95% interval excludes 0, and both question formats show a gap",
+    "decision": "continue if the problem holds; stop if any informative model lacks it; inconclusive if no model is informative",
+    "next": "if this passes, compare an ordinary small head with a cancellation head, both trained without double negation, on held-out events and forms"
+  }
+}

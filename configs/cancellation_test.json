@@ -1,0 +1,38 @@
+{
+  "version": "cancellation-test-v1",
+  "purpose": "Second stop test: does exact cancellation beat ordinary heads on double negation that no head saw in training?",
+  "models": {
+    "small": {"name": "Qwen/Qwen3.5-0.8B", "revision": "2fc06364715b967f1860aea9cf38778875588b17"},
+    "large": {"name": "Qwen/Qwen3.5-2B", "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"}
+  },
+  "dtype": "bfloat16",
+  "data": "constructed sentences; training and validation contain at most one negation word; the 40 test verbs and 8 test names are new; labels follow from construction",
+  "subjects_per_event": {"train": 3, "validation": 2, "test": 2},
+  "data_seed": 1,
+  "arms": {
+    "ordinary": "pooled summary and MLP, with the same negation-token labels as auxiliary loss",
+    "learned": "same detector; the MLP also receives the summed negator features and their count",
+    "cancel": "same detector; answer logit multiplied by the product of (1 - 2q)",
+    "ordinary_seen": "reference only: the ordinary head trained on the held-out forms too, with training verbs"
+  },
+  "controls": ["ordinary", "learned"],
+  "rates": [0.0003, 0.001, 0.003],
+  "tune_seeds": [100, 101],
+  "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "epochs": 40,
+  "patience": 5,
+  "batch_size": 64,
+  "weight_decay": 0.01,
+  "label_weight": 1.0,
+  "selection": "learning rate and epoch by validation loss on sentences with at most one negation word; ordinary_seen uses the ordinary head's rate and validates on all forms",
+  "primary_yes": ["double_cleft", "double_claim"],
+  "primary_no": ["both_not_first", "both_not_last"],
+  "measure": "balanced accuracy over sentences with two negation words: cancelling pairs (yes) against pairs where only one concerns the person asked about (no); always answering yes scores 50%",
+  "secondary": "triple negation (no); accuracy on seen forms with new verbs; ordinary_seen",
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 11,
+  "minimum_gain": 0.05,
+  "maximum_seen_drop": 0.02,
+  "rule": "continue only if, in both models, cancel beats each control by at least 5 points on the primary measure with the 95% interval above 0, and loses at most 2 points on seen forms; otherwise stop. The interval resamples test verbs after averaging seeds.",
+  "limit": "every label here equals the parity of relevant negations, the best case for the layer; a pass does not show value on natural text"
+}

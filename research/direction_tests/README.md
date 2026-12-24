@@ -13,6 +13,8 @@ Ringkasan dan alasan berhenti: [RIWAYAT_ARAH.md](../../docs/RIWAYAT_ARAH.md).
 | `speaker_relation` | Siapa atasan dalam percakapan | SCRIPTS, CC BY-NC-ND 4.0: hanya evaluasi, versi yang diubah tidak boleh dibagikan |
 | `context_comment` | Komentar yang artinya bergantung pada konteks | KOCOH, tertulis CC BY-NC 4.0 di Hugging Face, belum ditetapkan di GitHub |
 | `probability_readout` | Probabilitas bahasa Korea dan kalibrasinya | MMLU dan MMMLU, MIT |
+| `word_merge` | Satu vektor per kata Korea | MMMLU, MIT |
+| `quantization` | Bobot 3-bit dan 4-bit | MMLU dan MMMLU, MIT |
 | `inside_model` | Mengganti dan mengoreksi memori di dalam model | MMLU dan MMMLU, MIT |
 
 - `RULE*.md` ditulis sebelum uji dijalankan. `*.txt` berisi angka hasilnya.

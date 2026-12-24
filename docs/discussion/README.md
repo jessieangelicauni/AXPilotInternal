@@ -64,7 +64,7 @@ afternoon and evening tests.
 15. **Probability correction from question pairs** was chosen as a method paper at 21:33 and stopped at 21:41, after it missed its
     rule on 1,000 new questions.
 16. **Changing the inside of the model** was chosen at 21:45. Two memory ideas failed by 22:14. Measuring ordinary LoRA training on
-    the laptop was chosen next, but it had not run when the search was widened at 22:27.
+    the laptop was chosen next, and is running on the RTX 5050. No result yet.
 17. **Now:** save everything here so the same mistakes are not repeated, and look for ideas more widely.
 
 Every direction, its numbers and the lessons: [RIWAYAT_ARAH.md](../RIWAYAT_ARAH.md) (in Indonesian).

@@ -162,10 +162,8 @@ def judge(scores, seen, config):
     kept = all(d <= config["maximum_seen_drop"] for m in report["seen_drop"].values() for d in m.values())
     passed = {t: all(m["passed"] for m in v.values()) for t, v in report["tests"].items()}
     report["guardrail"] = kept
-    report["passed"] = {
-        "A": passed["A_text"] and kept,
-        "A_talk": passed["A_talk"] and kept,
-        "B": passed["B"],
-        "C": passed["C_talk"] and passed["C_text"],
-    }
+    # Uji yang tidak dijalankan tidak diberi keputusan.
+    parts = {"A": ("A_text",), "A_talk": ("A_talk",), "B": ("B",), "C": ("C_talk", "C_text"), "E": ("E",)}
+    report["passed"] = {t: all(passed[p] for p in need) and (kept or t not in ("A", "A_talk"))
+                        for t, need in parts.items() if all(p in passed for p in need)}
     return report

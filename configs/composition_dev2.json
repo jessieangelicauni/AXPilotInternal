@@ -65,7 +65,8 @@
     "A_talk": 0.05,
     "B": 0.03,
     "C_talk": 0.05,
-    "C_text": 0.05
+    "C_text": 0.05,
+    "E": 0.05
   },
   "maximum_seen_drop": 0.02,
   "rule": "a test passes if, in both models, cancel beats ordinary and learned by the minimum gain with the paired 95% interval above 0; A also needs a loss of at most 2 points on seen forms",

@@ -9,7 +9,7 @@ import torch
 from huggingface_hub import snapshot_download
 from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
 from korean_decision.cancellation import TEST_EVENTS, encode, train_head
-from korean_decision.composition import balanced, held_pairs, judge, make_items, training_rows
+from korean_decision.composition import INNER, balanced, held_pairs, judge, make_items, training_rows
 from korean_decision.double_negation import EVENTS
 from korean_decision.gated_head import GatedHead, gated_loss
 from korean_decision.short_answers import FRESH_EVENTS
@@ -42,7 +42,7 @@ def load_backbone(source, config, arguments):
 
 # Membaca setiap teks sekali dengan backbone beku, lalu menyimpan fiturnya.
 def load_features(name, source, config, arguments, folder):
-    items = {split: make_items(events, split, config["amounts"][split], f"{config['data_seed']}-{split}")
+    items = {split: make_items(events, config.get("names", {}).get(split, split), config["amounts"][split], f"{config['data_seed']}-{split}")
              for split, events in load_events(config).items()}
     cache = folder / (name + "_features.pt")
     if cache.exists():
@@ -162,12 +162,17 @@ def score_model(result, config):
             seen[arm] = sum(map(sum, known)) / sum(map(len, known))
         elif test == "B":
             tests.setdefault("B", {}).setdefault(arm, []).append(text)
+            # Uji E memakai head yang sama: dilatih pada dua negasi, dinilai pada dua melawan tiga negasi.
+            tests.setdefault("E", {}).setdefault(arm, []).append(
+                [balanced(items, r, "composed", "triple", held_pairs(int(fold)) | set(INNER)) for r in rows])
         elif test in ("C_talk", "C_text"):
             tests.setdefault(test, {})[arm] = talk if test == "C_talk" else text
         else:
             examples.setdefault(test[1:], {})[arm] = sum(map(sum, text)) / sum(map(len, text))
-    # Skor uji B adalah rata-rata empat fold untuk seed dan kata kerja yang sama.
-    tests["B"] = {arm: [[sum(v) / len(v) for v in zip(*folds)] for folds in zip(*runs)] for arm, runs in tests["B"].items()}
+    # Skor uji B dan E adalah rata-rata empat fold untuk seed dan kata kerja yang sama.
+    for name in ("B", "E"):
+        if name in tests:
+            tests[name] = {arm: [[sum(v) / len(v) for v in zip(*folds)] for folds in zip(*runs)] for arm, runs in tests[name].items()}
     return tests, seen, examples
 
 

@@ -1,6 +1,9 @@
 # Langkah aktif
 
-1. Pilih arah berikutnya. Memori kata gagal uji awal; lihat [WORD_MEMORY.md](WORD_MEMORY.md).
+**Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
+
+1. Selesaikan uji koherensi; lihat [COHERENCE_TEST.md](COHERENCE_TEST.md). Hasil model kecil sudah tidak memenuhi
+   aturan, jadi arah berikutnya perlu dipilih lagi. Memori kata juga gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md).
 2. Tulis uji penghentian untuk arah baru beserta aturan lulusnya, lalu commit sebelum membaca hasil.
 3. Di laptop, jalankan `python scripts/run_study.py speed`. Perintah ini mengukur waktu per langkah
    dan memori pada RTX 5050, lalu memproyeksikan jam seluruh studi terhadap batas 48 jam.

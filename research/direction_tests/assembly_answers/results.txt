@@ -1,0 +1,49 @@
+Source: kr-hearings-data v10.3 (Kyusik Yang, CC BY 4.0), turns_t17..t22. Run order: ka1 (pairs, one term per call), ka2 (strict labels), ka3 (merge), ka4b (clean and count), feat+head (small heads), big (2B/4B). wf = the word-final token test, a separate idea that failed. echo2.py from ../korean-natural-answers/2_strict_pairs.py is needed by ka2. Paths are /tmp paths from the original run.
+dropped alternation 281 wh 203 generic verbs 854
+all
+                 did     n  meetings   rate         ci
+neg_form no                                           
+-지 않     False  1851  2120      1851  0.873  0.86-0.89
+         True     48    83        83  0.578  0.47-0.68
+-진 않     False     8    43        43  0.186  0.10-0.33
+         True      1     3         3  0.333  0.06-0.79
+안        False   291  1618      1460  0.180  0.16-0.20
+         True    153   178       176  0.860  0.80-0.90
+without 그렇다/맞다
+                 did     n  meetings   rate         ci
+neg_form no                                           
+-지 않     False  1243  1456      1323  0.854  0.83-0.87
+         True     47    68        68  0.691  0.57-0.79
+-진 않     False     3    29        29  0.103  0.04-0.26
+         True      1     3         3  0.333  0.06-0.79
+안        False   256  1573      1420  0.163  0.15-0.18
+         True    153   178       176  0.860  0.80-0.90
+n 1146 {'size': {'-지 않+아니': 68, '-지 않+예': 450, '안+아니': 178, '안+예': 450}, 'mean': {'-지 않+아니': 0.69, '-지 않+예': 0.85, '안+아니': 0.86, '안+예': 0.16}}
+table  acc 0.839 auc 0.827 nll 0.439 {'-지 않+아니': 0.69, '-지 않+예': 0.85, '안+아니': 0.86, '안+예': 0.84}
+tfidf  acc 0.820 auc 0.883 nll 0.439 {'-지 않+아니': 0.68, '-지 않+예': 0.9, '안+아니': 0.76, '안+예': 0.78}
+lin12  acc 0.810 auc 0.875 nll 0.456 {'-지 않+아니': 0.66, '-지 않+예': 0.84, '안+아니': 0.81, '안+예': 0.8}
+lin18  acc 0.809 auc 0.876 nll 0.456 {'-지 않+아니': 0.68, '-지 않+예': 0.86, '안+아니': 0.8, '안+예': 0.79}
+lin24  acc 0.774 auc 0.854 nll 0.481 {'-지 않+아니': 0.69, '-지 않+예': 0.84, '안+아니': 0.7, '안+예': 0.74}
+mlp18  acc 0.800 auc 0.868 nll 0.468 {'-지 않+아니': 0.63, '-지 않+예': 0.84, '안+아니': 0.79, '안+예': 0.78}
+/tmp/q4 482
+               n  speaker_true  model_true   acc
+kind cell                                       
+bare -지 않+아니  21          0.76        0.24  0.38
+     -지 않+예   22          0.86        0.86  0.91
+     안+아니     21          0.90        0.19  0.29
+     안+예      22          0.18        0.14  0.86
+full -지 않+아니  20          0.75        0.65  0.90
+     -지 않+예   20          0.90        0.90  1.00
+     안+아니     20          0.95        0.80  0.85
+     안+예      20          0.20        0.15  0.95
+/tmp/q2 481
+               n  speaker_true  model_true   acc
+kind cell                                       
+bare -지 않+아니  30          0.70        0.17  0.47
+     -지 않+예   30          0.87        0.63  0.77
+     안+아니     30          0.83        0.07  0.23
+     안+예      30          0.13        0.13  0.87
+full -지 않+아니  20          0.75        0.55  0.80
+     -지 않+예   20          0.90        0.85  0.95
+     안+아니     20          0.95        0.60  0.65
+     안+예      20          0.20        0.20  0.90

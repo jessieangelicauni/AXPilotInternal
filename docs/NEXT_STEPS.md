@@ -3,15 +3,13 @@
 **Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
 Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
 
-1. Negasi ganda dan 응/아니 dihentikan sebelum uji akhir; lihat [DOUBLE_NEGATION.md](DOUBLE_NEGATION.md). Arah baru
-   belum dipilih. Memori kata dan koherensi juga gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md) dan [COHERENCE_TEST.md](COHERENCE_TEST.md).
+1. Belum ada arah aktif. Baca [RIWAYAT_ARAH.md](RIWAYAT_ARAH.md) sebelum memilih ide: 15 arah sudah diuji atau diperiksa dan dihentikan.
 2. Untuk arah baru, jalankan uji singkat dengan aturan yang di-commit lebih dahulu, sebelum memakai laptop.
 3. Kecepatan RTX 5050 yang terukur: 86 teks pendek per detik dan puncak 1,6 GiB pada Qwen3.5-0.8B beku.
 4. Pakai ulang runner, pembagian data, segel, dan perbandingan berpasangan di `study.py` untuk arah baru.
 5. Naskah di `manuscript/` menjelaskan head hasil kali tanda yang sudah dihentikan. Jangan dikirim ke jurnal.
 
-Head negasi lama tetap tersedia: [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md). Tandai seluruh kata negasi
-saat menganotasi ("않았다", "없다", "아니다"), karena Qwen menggabungkan akar negasi dengan akhirannya.
+Head negasi lama tetap tersedia: [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md).
 
 ## Catatan langkah studi empiris sebelumnya
 

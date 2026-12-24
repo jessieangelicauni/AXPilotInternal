@@ -1,0 +1,33 @@
+layer 16 items 600
+ordinary joint       balanced acc 0.739 recall 0.67 | same comment, right order 0.890 | same context, right order 0.839
+ordinary all four    balanced acc 0.755 recall 0.70 | same comment, right order 0.896 | same context, right order 0.864
+interaction only     balanced acc 0.707 recall 0.64 | same comment, right order 0.904 | same context, right order 0.796
+comment alone        balanced acc 0.614 recall 0.59 | same comment, right order 0.003 | same context, right order 0.823
+context alone        balanced acc 0.624 recall 0.58 | same comment, right order 0.915 | same context, right order 0.010
+tfidf                balanced acc 0.640 recall 0.35 | same comment, right order 0.855 | same context, right order 0.852
+untrained 2B         balanced acc 0.491 recall 0.00 | same comment, right order 0.545 | same context, right order 0.405
+ interaction minus ordinary joint -0.032 [-0.068  0.   ]
+ interaction minus ordinary all four -0.048 [-0.076 -0.021]
+ interaction minus tfidf 0.068 [0.023 0.11 ]
+layer 12 items 600
+ordinary joint       balanced acc 0.703 recall 0.61 | same comment, right order 0.861 | same context, right order 0.842
+ordinary all four    balanced acc 0.696 recall 0.61 | same comment, right order 0.910 | same context, right order 0.827
+interaction only     balanced acc 0.678 recall 0.59 | same comment, right order 0.873 | same context, right order 0.739
+comment alone        balanced acc 0.607 recall 0.57 | same comment, right order 0.000 | same context, right order 0.836
+context alone        balanced acc 0.595 recall 0.45 | same comment, right order 0.882 | same context, right order 0.011
+tfidf                balanced acc 0.640 recall 0.35 | same comment, right order 0.855 | same context, right order 0.852
+untrained 2B         balanced acc 0.491 recall 0.00 | same comment, right order 0.545 | same context, right order 0.405
+ interaction minus ordinary joint -0.024 [-0.062  0.014]
+ interaction minus ordinary all four -0.017 [-0.049  0.017]
+ interaction minus tfidf 0.039 [-0.003  0.08 ]
+layer 20 items 600
+ordinary joint       balanced acc 0.725 recall 0.64 | same comment, right order 0.900 | same context, right order 0.809
+ordinary all four    balanced acc 0.760 recall 0.72 | same comment, right order 0.901 | same context, right order 0.846
+interaction only     balanced acc 0.710 recall 0.64 | same comment, right order 0.880 | same context, right order 0.809
+comment alone        balanced acc 0.618 recall 0.61 | same comment, right order 0.001 | same context, right order 0.832
+context alone        balanced acc 0.608 recall 0.51 | same comment, right order 0.948 | same context, right order 0.010
+tfidf                balanced acc 0.640 recall 0.35 | same comment, right order 0.855 | same context, right order 0.852
+untrained 2B         balanced acc 0.491 recall 0.00 | same comment, right order 0.545 | same context, right order 0.405
+ interaction minus ordinary joint -0.015 [-0.058  0.029]
+ interaction minus ordinary all four -0.05 [-0.081 -0.019]
+ interaction minus tfidf 0.07 [0.026 0.115]

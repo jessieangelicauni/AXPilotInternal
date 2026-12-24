@@ -1,0 +1,3 @@
+/tmp/q all (116, 0.672) frequent (47, 0.553) rare (69, 0.754) 251
+/tmp/q2 all (61, 0.787) frequent (24, 0.875) rare (37, 0.73) 253
+/tmp/q4 all (26, 0.885) frequent (10, 0.9) rare (16, 0.875) 402

@@ -1,0 +1,3 @@
+import pickle,sys,numpy as np
+R=sum([pickle.load(open(f,'rb')) for f in sys.argv[1:]],[]);y=np.array([r[1] for r in R]);Z=np.stack([r[2] for r in R]);ok=Z.argmax(-1)==y[:,None];N=['KK','EE','KE(att Ko, mem En)','EK(att En, mem Ko)'];B=np.random.default_rng(0).integers(0,len(y),(4000,len(y)));print('n',len(y),dict(zip(N,ok.mean(0).round(3))));f=lambda i,j:((ok[:,i].mean()-ok[:,j].mean()).round(3),np.percentile((ok[B,i].mean(1)-ok[B,j].mean(1)),[2.5,97.5]).round(3))
+print('EE-KK',*f(1,0));print('KE-KK',*f(2,0));print('EK-KK',*f(3,0));p=Z.argmax(-1);print('same answer as EE: KE',(p[:,2]==p[:,1]).mean().round(3),'EK',(p[:,3]==p[:,1]).mean().round(3),'KK',(p[:,0]==p[:,1]).mean().round(3))

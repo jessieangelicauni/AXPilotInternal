@@ -1,6 +1,6 @@
 # Jev, System One and Korean AI: literature review and research gaps
 
-Dec 24, 2026
+Dec 24, 2026. The first sections were written in the morning; later sections report the tests and correct earlier claims.
 
 ## Verdict
 
@@ -235,6 +235,429 @@ Gap 12 deserves attention as a backup. Two preprints disagree, the experiment fi
 2. **If it fails, move to direction 2.** It reuses the repository’s negation work and needs the least compute.
 3. **Read four works in full before claiming novelty:** KRongBERT, the Knowledge-Based Systems negation paper, NumeroLogic and the position-bias preprint. Only a title, metadata or abstract was available for each.
 4. **Ask whether your institution counts conference proceedings.** Most relevant work appears at ACL, EMNLP, NeurIPS and ICLR, which are not journals with quartiles. *Information Processing and Management* and *Knowledge-Based Systems* have both published closely related work. Check their current quartiles in Scopus.
+
+## Update, 24 December 2026: what a bare Korean “yes” or “no” means
+
+The strongest Korean-language candidate from the wider search is the bare answer to a negative question. After "회의에 안 갔어?" (“didn’t you go to the meeting?”), a bare "아니" (“no”) means the person did go, the opposite of English “no”. Both small models tested get this wrong almost every time. It extends the double-negation direction instead of replacing it. Word memory (direction 1) and coherence (direction 3) have since failed their no-training tests.
+
+### No-training pilot
+
+Twenty-four everyday events, each asked in both option orders. The model chooses which of two statements is true.
+
+| Dialogue | Correct reading | Qwen3.5-0.8B | Qwen3.5-2B |
+| --- | --- | --- | --- |
+| Positive question, 응 | did | 100% | 100% |
+| Positive question, 아니 | did not | 96% | 100% |
+| Negative question (안), 응 | did not | 100% | 92% |
+| Negative question (안), 아니 | did | 0% | 8% |
+| Same, spelled out: 아니, 갔어 | did | 46% | 100% |
+| English “Didn’t you…?”, No | did not | 100% | 100% |
+| English “Didn’t you…?”, Yes | did | 96% | 100% |
+
+The 2B model is right every time once the answer is spelled out, so what it misses is the meaning of the bare word. For the 0.8B model the spelled-out form is also weak, so its failure is less specific.
+
+### Why the correct reading is not always the same
+
+- **Short negation (안 갔어?):** a published experiment found that answers mostly follow the truth of the negative statement, as in the table. The preference is clearer for 응 than for 아니.
+- **Long negation (가지 않았어?):** the same experiment found mostly the opposite pattern, where 응 means “did”. Context can shift either form.
+- **Consequence:** counting negations is not enough. The rule depends on the form of the negation, which a plain cancelling layer does not represent.
+
+Source: Kim, Kim and Nam, “Variations in answering negative polar questions in Korean: An experimental study”, [Lingua 310, 2024](https://www.sciencedirect.com/science/article/abs/pii/S0024384124001232). Read through its abstract, highlights and an author copy. Its test answers paired 응 or 아니 with a full clause, so applying the result to a bare word is an inference.
+
+### Proposed mechanism
+
+The layer reads three quantities from the frozen model: the polarity of the answer word (a), the polarity of the question (s), and an anchor weight (w) that depends on the form of the negation. The decision score is a × ((1 − w) + w × s). With w = 1 the answer agrees or disagrees with the negative statement, the Korean short-negation pattern. With w = 0 it refers to the event itself, the English pattern. The same sign product handles double negation inside one sentence.
+
+The testable claim is that one operator covers both cases: learn from simple sentences, then read unseen double negation and unseen answers to negative questions.
+
+### Early check on ordinary heads
+
+A linear head on frozen features, tested on held-out events, scored 0% to 2% (0.8B) and 2% to 17% (2B) on 안 + 아니 when that combination was missing from training. With all four combinations in training it reached 54% to 67% and 69% to 79%. The ranges cover three layers. The sample is small, a linear head is the weakest baseline, and the proposed layer has not been trained, so there is no evidence yet that it does better.
+
+### Closest work found
+
+| Work | What it covers | What it leaves open |
+| --- | --- | --- |
+| [Same Judgment, Different Yes](https://arxiv.org/pdf/2610.28066) (preprint, October 2026) | How models themselves say yes or no to negative questions in six languages, Korean included, long negation only | Understanding someone else’s bare answer; short negation; any model change |
+| [Interpreting Indirect Answers to Yes-No Questions in Multiple Languages](https://preview.aclanthology.org/dashboard/2023.findings-emnlp.146) (Findings of EMNLP 2023) | Indirect answers in nine languages, Korean included | Bare yes or no after a negative question is not treated separately |
+| [Modeling Answering Strategies for the Polar Questions across Languages](https://aclanthology.org/Y17-1001.pdf) (PACLIC 2017) | A formal grammar account of Korean and English | No neural model or test |
+
+Searches on 24 December 2026 found no neural layer for this problem. That is not proof that none exists.
+
+### What a strict reviewer would attack
+
+- **A lookup table solves it.** Question polarity and answer word give four cases. The study must therefore include mixed negation forms, unseen combinations and sentences where counting fails, with a rule-based baseline.
+- **Bigger models may not have the problem.** Only 0.8B and 2B were tested.
+- **The fix may be ordinary training.** Stop if an ordinary nonlinear head matches the new layer on unseen combinations.
+- **Korean usage varies.** Answers after long negation depend on context, so fixed labels are safest for short negation.
+
+### Other candidates
+
+| Candidate | Outcome |
+| --- | --- |
+| Routing bills to committees when their remits change | Out of scope: a civic topic, not a Korean-language problem |
+| Identifying a dropped subject from honorific -시- | Set aside after a title-level search showed several recent studies on honorifics and null subjects |
+| Korean number units (만, 억) | Set aside: close to direction 4, already marked narrow |
+
+## Novelty check, 24 December 2026: what one layer for double negation and 응/아니 can claim
+
+The sign-product layer is not new as mathematics or as an idea. What survives is narrower: showing that one such layer, trained only on texts with at most one negation, carries over to unseen double negation and to bare Korean 응/아니 inside a one-pass decision model. That claim holds only if the joint test now running passes.
+
+### Claim that survives
+
+> We attach a query-relevant sign-product head to a frozen one-pass decision model. Trained on Korean texts with at most one negation word, the same head generalises to unseen double negation within a sentence and to bare 응/아니 replies to short-negation (안) questions across turns. To our knowledge, no earlier study tests this transfer.
+
+Two parts look unclaimed in the searches: testing whether a model understands someone else’s bare 응/아니 after a negative question, and testing transfer from sentence negation to dialogue answers with one layer.
+
+### Claims to drop
+
+| Do not claim | Why |
+| --- | --- |
+| A new operator, or the first exact cancellation | [QuasiNet](https://arxiv.org/pdf/2401.06137) uses factors 1 − d(1 − h). With h = −1 this is exactly 1 − 2d, our layer |
+| First to flip polarity once per negator | [Choi and Cardie, EMNLP 2008](https://aclanthology.org/D08-1083/) and a baseline in [Nakagawa et al., NAACL 2010](https://aclanthology.org/N10-1120/) already do this for sentiment |
+| First to describe polarity as a product of signs in language models | [Polarity Composition Hypothesis](https://arxiv.org/pdf/2611.23185), November 2026 |
+| Ordinary transformers cannot learn cancellation | [Sullivan, EACL 2024](https://aclanthology.org/2024.eacl-long.116.pdf): three RoBERTa-large models did, and extended it to unseen depths |
+| The best way to handle double negation | Our own test: an ordinary head shown double negation in training scores 95.8% and 94.8%, against 83.8% and 82.1% for the layer |
+| First Korean negation benchmark or study | [Thunder-KoNUBench](https://aclanthology.org/2026.findings-acl.324.pdf), Findings of ACL 2026 |
+
+### What each close work does and leaves open
+
+| Work | What it does | Difference that remains |
+| --- | --- | --- |
+| Polarity Composition Hypothesis (Doan, Hiraoka, Nwadike, Inui; preprint) | Finds that Qwen3-8B and Phi-4 Mini compare event match and polarity sign internally; English | Trains no layer; no double negation or dialogue |
+| [Same Judgment, Different Yes](https://arxiv.org/html/2610.28066) (Huang, Lu, Cai; preprint) | Measures which “yes” models produce after negative questions, in six languages | Does not test understanding of another speaker’s answer; Korean uses long negation only |
+| [Polarity inversion operators in PLM](https://aclanthology.org/2025.conll-1.20) (Kletz, Amsili, Candito; CoNLL 2025) | Learns operators that flip a verb’s polarity in English BERT | They are not their own inverse, repeated use degrades representations, and no double-negation sentence is tested |
+| Thunder-KoNUBench (Jung et al.; Findings of ACL 2026) | 4,784 Korean items, 47 models, fine-tuning | No double negation, negative questions or dialogue found in it; proposes no layer |
+| [R-BSL](https://aclanthology.org/2023.findings-acl.379) (Wu, Sun; Findings of ACL 2023) | Finds the scope of each negation word separately | Does not combine scopes into a decision |
+| [CL-GSAN](https://www.sciencedirect.com/science/article/pii/S0950705123003258) (Zhu et al.; Knowledge-Based Systems 2023) | Detects negated biomedical facts with gated attention and contrastive learning | Not established: only the abstract and introduction were open |
+| Sullivan (EACL 2024) | Stacks “it is not true that” up to five times and more; trains on shallow depths, tests deeper ones | English prefixes only, no new layer. The nearest precedent for our held-out test |
+| [ScoNe](https://arxiv.org/pdf/2305.19426) (She et al.; ACL 2023) | Tests zero, one and two negations, in and out of scope | Two negations are in the training data; no layer |
+| [Differentiable natural logic](https://aclanthology.org/2020.coling-main.101.pdf) (Feng et al.; COLING 2020) | Projects logical relations softly through a sentence | Suppresses the negation relation, partly because its data lack double negation |
+
+### Comparisons the paper now needs
+
+- **Product-layer baseline:** a QuasiNet-style layer on the same features. Without it, a reviewer can call the head a known layer applied to Korean.
+- **Counting rule:** flip once per relevant negator, as in Choi and Cardie.
+- **Fine-tuned Korean encoder:** trained on at most one negation and tested on two, following Sullivan. Frozen-feature heads alone are weak opponents.
+- **No negator labels:** the head is told in training which negators matter. Show how much of the gain depends on that.
+
+### What this means for a Q1 paper
+
+The contribution is stronger as a study of generalisation in Korean decisions than as a new architecture. A paper that presents the layer itself as the main novelty is likely to be rejected once a reviewer finds QuasiNet or the 2008 sentiment rules.
+
+### Limits of this check
+
+- Texts were read by targeted extraction from their full pages, not line by line. Check quotations against the PDF before citing.
+- **Not read in full:** CL-GSAN (behind a paywall) and [Learning High-Dimensional Parity Functions with Product Networks](https://arxiv.org/html/2605.28612) (the page could not be opened). The second may be another precedent for the layer.
+- **Not read beyond the abstract:** [Park’s 2023 dissertation](https://scholarcommons.sc.edu/etd/7347) on answers to negative questions in English and Korean.
+- QuasiNet and the two late-2026 studies are preprints, so cite them as competing work, not as indexed evidence.
+
+## Form- and turn-dependent negation, 24 December 2026: not a new layer, but a strong new test
+
+A layer whose negation effect depends on its form (안 or -지 않-) and on the speaker’s turn does not hold up as a new mechanism. The language pattern behind it is real, though, and it can be measured in ordinary Korean conversations with no human checking. The models tested misread it.
+
+### Why it is not a new mechanism
+
+The question is whether an event happened, and 응 and 아니 push the answer in opposite directions. Let a be +1 for 응 and −1 for 아니. If the two words mirror each other, every rule based on form, turn, speaker or context can be written as:
+
+> score = a × g(context), with g between −1 and 1, which equals a × (1 − 2q(context))
+
+That is the existing layer, whose q is already computed from context. Two routes were considered:
+
+| Version | Outcome |
+| --- | --- |
+| A separate strength per negation form or turn | Same as the existing layer with a different q |
+| Choosing which statement the answer refers to, “went” or “did not go”, as linguists describe it | The weighted choice gives a × (1 − 2 × weight on “did not go”), again the same layer |
+
+The one escape is a pattern where 응 and 아니 do not mirror each other. The data below hold too few 아니 answers after -지 않- to show that (3 cases).
+
+### Closest work
+
+| Work | Overlap |
+| --- | --- |
+| [Teng, Vo and Zhang, EMNLP 2016](https://preview.aclanthology.org/moar-dois/D16-1169.pdf) | A signed weight for each negation word, computed from context, for sentiment |
+| [Qian et al., ACL 2017](https://aclanthology.org/P17-1154/) | A separate learned transformation for each negation word, for sentiment |
+| [Roelofsen and Farkas, Language 2015](https://projects.illc.uva.nl/inquisitivesemantics/assets/files/papers/RoelofsenFarkas2014_Language-final.pdf) and [Krifka, SALT 2013](https://journals.linguisticsociety.org/proceedings/index.php/SALT/article/download/2676/2422/) | Linguistic theories of how yes and no pick up an earlier statement; not neural models |
+| [Circa, EMNLP 2020](https://aclanthology.org/2020.emnlp-main.601.pdf) | English indirect answers; bare yes and no are left out by design |
+
+The searches found no neural model that handles bare 응/아니 by negation form. That gap is in the task and the evidence, not in the layer.
+
+### What Korean speakers do
+
+Many speakers explain themselves after a bare yes or no. Their own next clause supplies the label, and removing it leaves a bare answer. A script searched 2.3 million utterances for questions whose final verb is negated and whose answer repeats that verb.
+
+| Question form | Answer | Cases | Event is true | 95% interval |
+| --- | --- | --- | --- | --- |
+| 안 | 응/네 | 359 | 26% | 21% to 30% |
+| 안 | 아니 | 34 | 94% | 81% to 98% |
+| -지 않- | 응/네 | 155 | 90% | 84% to 94% |
+| -지 않- | 아니 | 3 | 3 of 3 | too few |
+| -진/-지는/-지도 않- | 응/네 | 43 | 44% | 30% to 59% |
+| -진/-지는/-지도 않- | 아니 | 4 | 2 of 4 | too few |
+
+The same word 네 usually means “no, it did not happen” after 안 and “yes, it is so” after -지 않-. Adding the particle 는 or 도 makes the answer unpredictable from form alone. This supports the direction reported in Lingua 2024, using conversations instead of ratings.
+
+### What the models do with the bare answer
+
+Accuracy against the speaker’s own clarification, no training, up to 110 cases per row.
+
+| Case | 0.8B, bare | 2B, bare | 0.8B, with the clause | 2B, with the clause |
+| --- | --- | --- | --- | --- |
+| 안 + 네 (110) | 36% | 70% | 63% | 84% |
+| 안 + 아니 (34) | 56% | 12% | 82% | 85% |
+| -지 않- + 네 (110) | 65% | 56% | 92% | 99% |
+
+The 2B model again fails on 안 + 아니, now in real questions. After -지 않- it is close to guessing, although speakers agree 90% of the time.
+
+### Recommendation
+
+- **Stop** point 3 as an architecture claim.
+- **Keep** the pattern as the paper’s Korean-specific evidence and as a test on real questions. It answers the criticism that all test sentences were written by script.
+- **Cheap test that could still revive it:** find at least 50 cases of -지 않- + 아니. If the event is true at least 40% of the time, 응 and 아니 do not mirror each other and the present layer cannot represent the pattern with one shared q. If it is near 10%, the idea is finished.
+
+### Limits
+
+- **Label noise:** labels come from a script. Some are wrong, mostly “true” labels after 안 + 네, so 26% is probably too high. The checking was done by script and by Claude reading samples.
+- **Selection:** only speakers who repeated the verb are counted. People who give a bare answer may behave differently.
+- **Source:** the [dialogue set](https://huggingface.co/datasets/nayohan/141_korean_multi_session_dialogue) states no licence. Its name suggests AI Hub data, which was not confirmed. Settle the terms before using it in the paper, and do not put its text in the public repository.
+- **Models:** only two sizes of one model family were tested.
+
+## Replacement idea, 24 December 2026: what 네 and 아니 mean in real Korean conversation
+
+The double-negation layer was stopped under its own rules. The best replacement found is a study on real data: read what a bare Korean yes or no means, using labels that speakers supply themselves. The data have a clear licence, and the problem is still there at 4B. It is a new-data and new-finding paper, not a new architecture.
+
+### The data are real and licensed
+
+| Source | Can the paper use it? | Why |
+| --- | --- | --- |
+| [kr-hearings-data v10.3](https://github.com/kyusik-yang/kr-hearings-data): minutes of the Korean National Assembly | Yes, with attribution | Its README releases the data under CC BY 4.0. The Assembly’s [copyright policy](https://open.assembly.go.kr/portal/policy/copyRightPage.do) also allows free use of its own marked works |
+| The multi-session dialogues used in the previous section | No | They match the name of an [AI Hub dataset](https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&dataSetSn=71630) that only Korean nationals can request, and AI Hub’s [policy](https://www.aihub.or.kr/intrcn/guid/usagepolicy.do?currMenu=151&topMenu=105) bars passing its data on without approval |
+
+Six Assembly terms were searched, about 14 million speaker turns. These are formal hearings, so the results describe that register, not casual chat.
+
+### What speakers mean
+
+The label comes from the speaker’s own next clause: "검토 안 하셨습니까?" "아닙니다. 검토를 했습니다." Generic verbs such as 그렇다 and 맞다 are left out.
+
+| Question form | Answer | Cases | Event is true | 95% interval |
+| --- | --- | --- | --- | --- |
+| 안 | 예 | 1,573 | 16% | 15% to 18% |
+| 안 | 아니 | 178 | 86% | 80% to 90% |
+| -지 않- | 예 | 1,456 | 85% | 83% to 87% |
+| -지 않- | 아니 | 68 | 69% | 57% to 79% |
+
+After -지 않-, both yes and no usually mean the event is true. The two words do not mirror each other there. That passes the revival test set in the previous section, on 68 cases, but an ordinary trained head can also learn it, so it does not justify a new layer.
+
+### The problem is still there at 4B
+
+Untrained models, 20 to 30 cases per cell, so each figure is rough.
+
+| Case | 2B, bare | 4B, bare | 2B, with the clause | 4B, with the clause |
+| --- | --- | --- | --- | --- |
+| 안 + 예 | 87% | 86% | 90% | 95% |
+| 안 + 아니 | 23% | 29% | 65% | 85% |
+| -지 않- + 예 | 77% | 91% | 95% | 100% |
+| -지 않- + 아니 | 47% | 38% | 80% | 90% |
+
+### The main weakness
+
+A table with four rows (question form by answer word) is right 83.9% of the time. Small heads trained on 0.8B features reached 77% to 81%, and a word-pattern classifier 82%. They rank cases better than the table (area under the curve 0.85 to 0.88 against 0.83), so the wording carries extra information, but accuracy does not yet show it. This used 1,146 cases, split by meeting.
+
+**Gate before building the paper:** train on all usable cases and test on unseen meetings. Continue only if the model beats the four-row table by at least 3 points, with the 95% interval above 0. Otherwise stop.
+
+### Novelty
+
+The searches found linguistic experiments on this question, a study of how models themselves say yes, and English work on indirect answers. None used speakers’ own explanations as labels for bare Korean answers, and no corpus count of this pattern was found. A [Korean journal article](https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE06521633) on replying to negative questions in English and Korean was seen only as a title and must be read first.
+
+### Ideas checked and dropped
+
+| Idea | Why it was dropped |
+| --- | --- |
+| Read Korean word by word: keep only the last token of each word after the early layers | No better than dropping tokens at random. At layer 8, agreement with the full model was 87% against 90% on film reviews (68 texts) |
+| Decide before the sentence-final verb | The core method is published: [Incremental Sequence Classification with Temporal Consistency](https://arxiv.org/pdf/2505.16548), NeurIPS 2025 |
+| Free word order and case markers | [Already studied for Korean](https://arxiv.org/html/2407.09184), COLM 2024. Missing case markers barely mattered, though shuffling did hurt inference |
+| Korean number units (만, 억) | [A September 2026 preprint](https://arxiv.org/html/2609.25009) measures the general problem, and a simple converter solves the Korean part |
+
+### Limits
+
+- Labels come from a script and contain errors. Claude read samples; no one else checked them.
+- Only speakers who explained themselves are counted. People who answer with one word may differ.
+- Speakers’ names should be removed from any released test set.
+
+## Architecture search from published limitations, 24 December 2026
+
+The 예/아니 study above was not chosen. The search now starts from weaknesses stated in published papers. Three problems were tested and no new layer has passed yet. The third problem is still open and is the best one to continue.
+
+| Problem | Published source | Quick result | Verdict |
+| --- | --- | --- | --- |
+| Same spelling, different Hanja (연패: 連霸 or 連敗) | [HanjaBridge](https://ojs.aaai.org/index.php/AAAI/article/view/40294), AAAI, says its method depends on dictionary coverage | Qwen3.5-4B chose the right Hanja in 23 of 26 real Wikipedia cases; 2B in 48 of 61 | Dropped: shrinks with model size, and the closest method is published |
+| Typing errors inside a Korean syllable | [Lee and Lee](https://aclanthology.org/2026.emnlp-main.1659/), EMNLP 2026: “Developing methods that explicitly repair such representational distortions remains an important direction for future work.” | On 68 KoBEST COPA items, 2B fell from 88% to 71%. A word list plus a small model outside the network brought it back to 88% | Dropped: no new layer is needed |
+| Who ranks above whom in a Korean conversation | [SCRIPTS](https://aclanthology.org/2026.acl-long.1074/), ACL 2026: language and culture features such as honorifics and kinship terms were the largest group (46%) of 30 GPT-4o errors examined in Korean | See below | Open, but the first layer form failed |
+
+The third source is an error analysis, not the paper’s formal limitations section. That section names only language coverage, movie scripts and reasoning traces.
+
+### Speaker rank: what was measured
+
+The data are the Korean dialogues of SCRIPTS with a clear label: A above B, equal, or B above A. The labels were published with the paper. Its licence is CC BY-NC-ND 4.0, so it suits non-commercial evaluation, but changed copies cannot be released.
+
+| Method | Accuracy | Dialogues |
+| --- | --- | --- |
+| Always “equal” | 43% | 412 |
+| Qwen3.5-2B, untrained | 23% to 25%, because it nearly always picks the third option | 60 |
+| Count polite endings per speaker | 64% | 412 |
+| Ordinary trained head on 2B | 59% to 63% | 412 |
+| Antisymmetric head, first form of the new layer | 48% to 52% | 412 |
+| Ordinary head plus the ending counts | 68% to 69% | 412 |
+
+An ordinary head does not beat a simple count of polite endings, so the model does not make full use of information that is in the text. Adding the counts gains 4 to 5 points over counts alone (95% intervals between 2 and 7). A new layer must therefore beat 69%, not the untrained model.
+
+### Limits
+
+- The typing test was told where the errors were, and the errors were made by a script.
+- The 4B run on speaker rank covered 13 dialogues, too few to report.
+- Results by layer were compared on the same 412 dialogues, so they are for screening only.
+
+## Two more layer tests, 24 December 2026 (evening)
+
+Both layers failed rules written before the run. Neither idea continues. The problem now also has to suit Jev: a choice, yes/no or score in one reading.
+
+### Speaker rank, second and last form
+
+Each sentence ending adds to speaker A’s score or subtracts for speaker B, so swapping the speakers flips the answer exactly. Frozen Qwen3.5-2B, 410 dialogues, features after layer 12.
+
+| Method | Accuracy |
+| --- | --- |
+| New layer | 68.7% |
+| Ordinary head plus polite-ending counts | 69.0% |
+| Polite-ending counts alone | 65.3% |
+| Ordinary head on the same sentence endings | 53.4% |
+
+The rule required more than 69% and a clear lead over the head with counts. The layer matched that head without being given the counts. It also led the ordinary head on the same inputs by 15 points (95% interval 11 to 20), though that head was not tuned.
+
+### Comments whose meaning depends on context
+
+[KOCOH](https://aclanthology.org/2026.lrec-1.324/) (LREC 2026) reports that GPT-5 finds only 52% of context-dependent hateful Korean comments, against 84% for people. Its data set is marked CC BY-NC 4.0 on [Hugging Face](https://huggingface.co/datasets/E-Park/KOCOH), while its GitHub page still says the licence is to be decided.
+
+The layer read only the change that comment and context cause together. The test used 600 items from 73 posts.
+
+| Method | Balanced accuracy |
+| --- | --- |
+| New layer | 70.7% |
+| Ordinary head, comment with context | 73.9% |
+| Ordinary head, all four readings | 75.5% |
+| Character patterns, no neural model | 64.0% |
+
+**A flaw in the test set:** a head that sees only the context picks the hateful member of a same-comment pair 92% of the time. The altered contexts give the answer away, so scores on this set overstate how well a model combines comment and context.
+
+### What the failures have in common
+
+When the training examples resemble the test, an ordinary head or a simple rule matched or beat every new layer tried. The new layers did better in two narrower places: carrying double negation over to dialogue it had not seen (96.5% against 50%), and learning speaker rank from a few hundred dialogues. Correction, later the same evening: neither lead held up. See the next section.
+
+## Back to how Jev decides: probabilities in Korean, 24 December 2026
+
+Jev’s product is a probability from one reading. In Korean that probability is much less reliable than in English. The gap is confirmed on public data, but the first new mechanism failed and an ordinary head already closes part of the gap.
+
+### The two earlier leads did not hold
+
+- **Speaker rank with 32 to 128 examples:** the layer scored 59.7%, the best rival 65.9%. The 15-point lead reported above vanished once the ordinary head was tuned.
+- **Double negation on real speech:** on 356 real National Assembly answers the layer scored 38%, a hand rule 84%. The 96.5% figure holds only for script-made dialogue.
+
+Both layers are stopped.
+
+### The published limitation
+
+[Beyond the Final Layer](https://aclanthology.org/2026.emnlp-main.958/) (EMNLP 2026) finds that confidence is worse outside English. For LLaMA3 in Korean, the calibration error is 30.86% at the last layer and 14.76% at layer 29. The authors state that their fix “is post-hoc and requires a small per-language validation set”, and that “a per-instance scoring mechanism could further improve robustness for code-mixed inputs.”
+
+### Test on public data
+
+The same 1,002 questions in English ([MMLU](https://huggingface.co/datasets/cais/mmlu)) and Korean ([MMMLU](https://huggingface.co/datasets/openai/MMMLU)), both under the MIT licence, with Qwen3.5-2B. Methods learned from English questions only and were tested on Korean questions from other subjects. Calibration error is the average gap between stated confidence and actual accuracy. In English the untouched model had 58.6% accuracy and an error of 0.082.
+
+| Method, scored on Korean | Accuracy | Log loss (lower is better) | Calibration error |
+| --- | --- | --- | --- |
+| Untouched model | 42.7% | 1.575 | 0.255 |
+| Temperature set on English | 42.7% | 1.343 | 0.161 |
+| New readout across layers | 44.8% | 1.377 | 0.163 |
+| Ordinary head trained on English | 42.8% | 1.287 | 0.077 |
+| Reference: temperature set with Korean labels | 42.7% | 1.231 | 0.047 |
+
+The new readout was meant to discount layers that only repeat the current preference. Training switched that discount off, so the mechanism added nothing.
+
+### What decides whether this continues
+
+The ordinary head improved as English training questions rose from 125 to about 500: log loss went from 1.351 to 1.303 in a follow-up run. Training it on thousands of public English questions is the next check. If it reaches the Korean-label reference, no new architecture is needed and this idea stops. If a gap remains, that gap is the target.
+
+### Limits
+
+- One model size, one question format, and about 1,000 questions.
+- MMLU may have been seen in training, and the Korean version is a translation.
+- The follow-up runs were exploratory. A final claim needs questions not used here; about 10,000 remain.
+
+## Deciding test on Korean probabilities, 24 December 2026
+
+The problem passed its stop rule, but a one-number correction then solved it without Korean labels. **There is no case for a new architecture here.** The result could support a method paper instead.
+
+### Results
+
+The ordinary head was trained on 2,293 and 2,507 public English questions (two subject halves) and tested on the same 1,002 Korean questions.
+
+| Method, scored on Korean | Uses Korean labels | Log loss | Calibration error |
+| --- | --- | --- | --- |
+| Untouched model | No | 1.558 | 0.252 |
+| Temperature set on English | No | 1.329 | 0.153 |
+| Ordinary head, thousands of English questions | No | 1.543 | 0.232 |
+| **Temperature set with question pairs** | No | 1.229 | 0.042 |
+| Reference: temperature set with Korean labels | Yes | 1.228 | 0.048 |
+
+More English training made the ordinary head more overconfident in Korean, not less. That reverses the trend seen earlier with up to 500 questions.
+
+The pair method gives the model the same unlabelled question in English and Korean. It then sets one number so that the Korean probabilities match the corrected English ones. It still needs English labels and a Korean translation of each question. The difference from the Korean-label reference is 0.002 (95% interval 0.000 to 0.004).
+
+The pair method was tried after the planned test, on data already used for screening. It needs fresh questions, other public data sets and other models before any claim.
+
+### Closest work found so far
+
+- [Cross-lingual recalibration transfer](https://aclanthology.org/2026.latell-1.37/) (2026) moves an English temperature to other languages. That is the 0.153 row above.
+- [Beyond the Final Layer](https://aclanthology.org/2026.emnlp-main.958/) (EMNLP 2026) uses labelled questions in each language.
+- Two searches found no paper that sets the correction from unlabelled question pairs. Several related papers, including [Calibration Across Languages](https://arxiv.org/html/2311.08669v2) and [Test-Time Discriminative Distillation](https://aclanthology.org/2026.emnlp-main.96/), have not been read in full, so novelty is not established.
+
+### What is still open in Korean
+
+The correction fixes the probabilities, not the answers. On the same questions the model is right 58.4% of the time in English and 42.7% in Korean.
+
+## Question-pair correction on new questions: did not pass, 24 December 2026
+
+The method paper was chosen, so the correction was repeated on 1,000 Korean questions no model had read here before, under a rule written first. It failed: its lead over the simplest rival is too small to carry a paper.
+
+| Method, Qwen3.5-2B on new Korean questions | Log loss | Calibration error |
+| --- | --- | --- |
+| Untouched model | 1.363 | 0.187 |
+| Temperature set on English | 1.191 | 0.085 |
+| Temperature set with question pairs | 1.166 | 0.062 |
+| Reference: temperature set with Korean labels | 1.163 | 0.052 |
+
+The rule asked for a log loss at least 0.03 lower than the English temperature, with the 95% interval below 0. The result was 0.026 lower, with an interval from 0.054 lower to 0.002 higher. The method still nearly matches Korean labels, but on these questions the plain English temperature is almost as good.
+
+The rule says to stop when the main model fails, so the tests on other models and on Belebele were not completed. The Korean model from Kakao did not load in this software version.
+
+### What has not been tried
+
+The architecture tests since the double-negation study kept the language model frozen and added a small readout on top. A change inside the model, trained on public data on the RTX 5050, is still untested. The clearest target is accuracy: on the same 1,002 questions the model is right 58.4% of the time in English and 42.7% in Korean. Work on cross-language consistency is a crowded field, so the mechanism needs a novelty check before any training.
+
+## Changing the inside of the model: first tests
+
+**Source of the problem.** “From Representation to Choice: Tracing Decision Emergence Across Languages in LLMs” (Findings of ACL 2026, paper 2105) studies four-option MMMLU questions, Korean included. It says that “English-aligned steering provides only a partial correction for cross-lingual disparities” and leaves training-time interventions to future work.
+
+All tests below use public MMLU/MMMLU pairs and no training. Each rule was written before its run.
+
+| Test | Result | Decision |
+| --- | --- | --- |
+| Replace the Korean Gated DeltaNet memory with the memory from the same question in English | Recovers 0.054 of a 0.097 accuracy gap on Qwen3.5-2B (258 pairs) and 0.055 of 0.118 on 0.8B (238 pairs). Both intervals are only just above 0. Replacing the attention memory recovers as much. | Memory matters, but not more than attention |
+| Correct the Korean memory after reading: size, spectrum, or a constant offset (0.8B, 271 pairs) | Log-loss gains of -0.003, 0.000 and -0.006, against 0.082 for the full English memory | Failed, dropped |
+| Read a second time starting from the first read’s memory (0.8B, 212 pairs) | Korean log-loss gain -0.012, interval -0.043 to 0.019 | Failed, dropped |
+
+**Reading.** The three corrections tried do not recover the loss, so it probably lies in what is written while the Korean text is read. These tests do not show whether training can reduce it.
+
+**Already published.** A learned constant initial memory for Qwen3.5 (arXiv 2604.01168) and a constant state offset for state space models (arXiv 2503.03499). A linear map applied to the memory after reading is equivalent to changing the query and output projections, which LoRA can already do. A preprint on steering recurrent states (arXiv 2612.32584) could not be opened and still has to be read.
 
 # Paper records
 

@@ -1,0 +1,39 @@
+SCRIPTS Korean part (CC BY-NC-ND 4.0, ACL 2026). Evaluation only; do not redistribute the text.
+414 Counter({np.int64(1): 176, np.int64(0): 120, np.int64(2): 118}) fixed rule 0.633 [np.float64(0.43), np.float64(0.86), np.float64(0.49)]
+4 numbers, 5-fold 0.633 [np.float64(0.49), np.float64(0.76), np.float64(0.59)]
+text+numbers 0.686
+/tmp/q4 ko 13 acc 0.154 [np.float64(0.0), np.float64(0.0), np.float64(1.0)] swapped 0.231 [np.float64(1.0), np.float64(0.0), np.float64(0.0)] same answer after swap 0.0 averaged 0.308 [np.float64(0.67), np.float64(0.0), np.float64(1.0)]
+/tmp/q2 ko 60 acc 0.233 [np.float64(0.07), np.float64(0.0), np.float64(1.0)] swapped 0.25 [np.float64(1.0), np.float64(0.0), np.float64(0.08)] same answer after swap 0.033 averaged 0.367 [np.float64(0.79), np.float64(0.0), np.float64(0.85)]
+layer 4 {'ordinary': 0.54, 'ordinary+swapped examples': 0.615, 'antisymmetric': 0.483}
+layer 8 {'ordinary': 0.521, 'ordinary+swapped examples': 0.599, 'antisymmetric': 0.477}
+layer 12 {'ordinary': 0.532, 'ordinary+swapped examples': 0.609, 'antisymmetric': 0.488}
+layer 16 {'ordinary': 0.536, 'ordinary+swapped examples': 0.616, 'antisymmetric': 0.517}
+layer 20 {'ordinary': 0.55, 'ordinary+swapped examples': 0.639, 'antisymmetric': 0.523}
+layer index 1 {'counts only': np.float64(0.643), 'model only': np.float64(0.589), 'model+counts': np.float64(0.69)} combined minus counts 0.047 [0.025 0.069]
+layer index 3 {'counts only': np.float64(0.643), 'model only': np.float64(0.612), 'model+counts': np.float64(0.682)} combined minus counts 0.039 [0.018 0.062]
+layer index 4 {'counts only': np.float64(0.643), 'model only': np.float64(0.634), 'model+counts': np.float64(0.682)} combined minus counts 0.039 [0.018 0.061]
+--- second form, rule in RULE_second_form.md: FAILED conditions 1 and 2 (main setting layer 12) ---
+n 410 layer 12 {'new layer': 0.687, 'ordinary, same endings': 0.534, 'ordinary + counts': 0.69, 'counts': 0.653}
+  new minus ordinary, same endings 0.153 [0.106 0.202]
+  new minus ordinary + counts -0.002 [-0.046  0.037]
+n 410 layer 8 {'new layer': 0.678, 'ordinary, same endings': 0.532, 'ordinary + counts': 0.687, 'counts': 0.653}
+  new minus ordinary, same endings 0.146 [0.098 0.195]
+  new minus ordinary + counts -0.009 [-0.054  0.035]
+n 410 layer 20 {'new layer': 0.677, 'ordinary, same endings': 0.582, 'ordinary + counts': 0.676, 'counts': 0.653}
+  new minus ordinary, same endings 0.095 [0.045 0.145]
+  new minus ordinary + counts 0.001 [-0.046  0.042]
+--- few examples / longer dialogues, RULE_few_examples.md: FAILED both tests ---
+(32,) {'layer': np.float64(0.552), 'endings': np.float64(0.554), 'words': np.float64(0.466), 'counts': np.float64(0.645), 'words+counts': np.float64(0.637)}
+(64,) {'layer': np.float64(0.607), 'endings': np.float64(0.609), 'words': np.float64(0.521), 'counts': np.float64(0.66), 'words+counts': np.float64(0.658)}
+(128,) {'layer': np.float64(0.63), 'endings': np.float64(0.638), 'words': np.float64(0.575), 'counts': np.float64(0.65), 'words+counts': np.float64(0.683)}
+(32, 64, 128) {'layer': np.float64(0.597), 'endings': np.float64(0.6), 'words': np.float64(0.521), 'counts': np.float64(0.652), 'words+counts': np.float64(0.659)}
+   layer minus endings -0.004 [-0.031  0.025]
+   layer minus words 0.075 [0.045 0.106]
+   layer minus counts -0.055 [-0.092 -0.016]
+   layer minus words+counts -0.063 [-0.097 -0.027]
+(300,) {'layer': np.float64(0.685), 'endings': np.float64(0.707), 'words': np.float64(0.632), 'counts': np.float64(0.65), 'words+counts': np.float64(0.686)}
+('long',) {'layer': np.float64(0.691), 'endings': np.float64(0.667), 'words': np.float64(0.576), 'counts': np.float64(0.644), 'words+counts': np.float64(0.675)}
+   layer minus endings 0.024 [-0.051  0.101]
+   layer minus words 0.115 [0.04  0.191]
+   layer minus counts 0.047 [-0.035  0.132]
+   layer minus words+counts 0.016 [-0.056  0.088]

@@ -1,0 +1,19 @@
+layer, no discount params [-1.16  1.97 -1.09  0.  ] best single 24
+NEW LAYER params [ -1.16   1.97  -1.09 -16.7 ] best single 24
+layer, no discount params [-1.25  1.73 -0.9   0.  ] best single 22
+NEW LAYER params [ -1.25   1.73  -0.9  -17.4 ] best single 22
+n 1002 English acc 0.586 English raw NLL 1.054 ECE 0.082
+final layer as is                Korean acc 0.427 NLL 1.5745 ECE 0.255
+temperature, English             Korean acc 0.427 NLL 1.3431 ECE 0.161
+[ref] temperature, Korean labels Korean acc 0.427 NLL 1.2305 ECE 0.047
+best layer, English              Korean acc 0.400 NLL 1.4002 ECE 0.183
+layer, no discount               Korean acc 0.448 NLL 1.3766 ECE 0.163
+NEW LAYER                        Korean acc 0.448 NLL 1.3766 ECE 0.163
+hidden-state head                Korean acc 0.428 NLL 1.2869 ECE 0.077
+ temperature, English minus [ref] temperature, Korean labels: 0.1126 [0.0796 0.1482]
+ NEW LAYER minus final layer as is: -0.1979 [-0.2426 -0.1524]
+ NEW LAYER minus temperature, English: 0.0335 [0.0037 0.064 ]
+ NEW LAYER minus [ref] temperature, Korean labels: 0.1461 [0.1034 0.1944]
+ NEW LAYER minus best layer, English: -0.0235 [-0.0659  0.0208]
+ NEW LAYER minus layer, no discount: -0.0000 [-0. -0.]
+ NEW LAYER minus hidden-state head: 0.0898 [0.0353 0.1484]

@@ -1,19 +1,20 @@
 # Record of the project discussion, 24 December 2026
 
 This records what was asked, found and decided, so the work can continue without the original chat.
-It is a summary, not a transcript; Jessie's short messages are quoted as written.
+It is a summary, not a transcript; the owner's short messages are quoted as written.
 
 To continue on another laptop, follow [LANJUTKAN.md](../LANJUTKAN.md).
 
 ## The three reports
 
-These are copies made on 24 December 2026. Later edits to the online versions do not appear here.
+These are copies made on 24 December 2026. The literature review was copied again at 22:30 Jakarta time and includes the
+afternoon and evening tests.
 
 1. [Literature review and research gaps](1-literature-review.md): 48 paper records, eight directions, 12 gaps.
 2. [Source-level analysis of Jev-inspired and Korean models](2-code-analysis.md): comparison and five designs.
 3. [Experiment plan](3-experiment-plan.md): tests, baselines, statistics, time budget and ranking of ideas.
 
-## What Jessie asked for
+## What was asked for
 
 - An original, Korean-adaptive, Jev-inspired architecture for a Scopus Q1 journal, in PyTorch.
 - Architectural novelty before application novelty. No commercial API, and no idea that only combines existing models.
@@ -38,21 +39,35 @@ These are copies made on 24 December 2026. Later edits to the online versions do
 
 ## Decisions, in order
 
-1. **Revise the repository.** Jessie: "current implementation doesnt meet requirement of scopus, i want you to revise all
+1. **Revise the repository.** The owner: "current implementation doesnt meet requirement of scopus, i want you to revise all
    based on your recommendation. remember the hardware is loq essential 15 with rtx 5050 therefore the research should be
    realistic and didnt take up to 2 days for training." The limit was read as the total for the whole study.
 2. **Word memory was tried first**, as the top-ranked direction: a recurrent memory that does not depend on how a Korean
    word is split into tokens. It failed its no-training test. Undoing the extra memory decay removed 4.3% of the change in
    answers, and the rule set beforehand required 20%. See [WORD_MEMORY.md](../WORD_MEMORY.md).
-3. **Jessie chose "Coherence across linked questions" next**, over Korean double negation and case-marked phrases.
-4. **Why two Qwen sizes.** Jessie asked: "why need Qwen3.5-0.8B and Qwen3.5-2B?" They are the base models the new layer
+3. **The owner chose "Coherence across linked questions" next**, over Korean double negation and case-marked phrases.
+4. **Why two Qwen sizes.** The owner asked: "why need Qwen3.5-0.8B and Qwen3.5-2B?" They are the base models the new layer
    sits on, because training a Korean language model from scratch is not realistic on an RTX 5050. The 0.8B model is the
    main one. The 2B model checks that a result is not a fluke of one size. Xevn-4B and K-Decision use the same family. If
    2B is too slow, the study can run on 0.8B alone with a weaker claim.
-5. **Move to another laptop.** Jessie asked to stop, push everything and save the discussion in GitHub.
-6. **Jessie chose Korean double negation**, starting with a test that needs no training.
-7. **No human checking or annotation in the study.** Labels come from public benchmarks or from how a sentence is
-   built. The paper must describe its data that way.
+5. **Move to another laptop.** The owner asked to stop, push everything and save the discussion in GitHub.
+6. **The owner chose Korean double negation**, starting with a test that needs no training.
+7. **No human checking or annotation in the study.** Labels come from public datasets.
+8. **Double negation was extended to bare 응/아니 answers**, then stopped at 18:59 when the layer lost more than the allowed
+   2 points on sentence forms it had been trained on. The formula was also not new.
+9. **"korea is korean language, we focus on nlp deep learning and jev."** Topics about Korean society were dropped.
+10. **A data-and-finding paper on 예/아니 was declined** in favour of a new architecture.
+11. **Problems must come from published limitations:** "seharusnya problem itu diambil dari limitation paper scopus sebelumnnya".
+12. **The problem must suit Jev:** "saya mau problemnya yang bisa di tackle oleh jev".
+13. **Public data only:** "semua harus pakai dataset dari public bukan buatan sendiri".
+14. **Stop early:** "jika ada tanda tanda hasilnya tidak sesuai ekspektasi, maka langsung ganti ide saja".
+15. **Probability correction from question pairs** was chosen as a method paper at 21:33 and stopped at 21:41, after it missed its
+    rule on 1,000 new questions.
+16. **Changing the inside of the model** was chosen at 21:45. Two memory ideas failed by 22:14. Measuring ordinary LoRA training on
+    the laptop was chosen next, but it had not run when the search was widened at 22:27.
+17. **Now:** save everything here so the same mistakes are not repeated, and look for ideas more widely.
+
+Every direction, its numbers and the lessons: [RIWAYAT_ARAH.md](../RIWAYAT_ARAH.md) (in Indonesian).
 
 ## Where the coherence test stands
 
@@ -64,7 +79,8 @@ These are copies made on 24 December 2026. Later edits to the online versions do
 
 ## Open questions
 
-- Which direction comes next. The remaining options on the last card were Korean double negation and case-marked phrases
-  in memory. Jessie has since chosen double negation; see [DOUBLE_NEGATION.md](../DOUBLE_NEGATION.md).
-- Real speed and memory on the RTX 5050. Nothing has been measured there yet.
-- The manuscript still describes the old negation head. Rewrite it after a direction passes its first test.
+- Which direction comes next. Nothing has passed yet.
+- Whether ordinary LoRA training already shrinks the gap between Korean and English accuracy.
+- The manuscript describes the stopped double-negation layer and must not be submitted.
+
+The RTX 5050 has been measured on reading speed only: at least 86 short texts per second with Qwen3.5-0.8B and 27 with 2B.

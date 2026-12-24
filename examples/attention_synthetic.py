@@ -11,10 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import torch
 from transformers import Qwen3Config, Qwen3Model
 from korean_decision.qwen import QwenBackbone, config_from_qwen, load_qwen3
-from korean_decision.scope_head import ScopeConfig, ScopeHead, scope_parameter_count
-from korean_decision.scope_model import ScopeDecisionModel
-from korean_decision.scope_loss import scope_loss
-from korean_decision.scope_checkpoint import save_scope_head, load_scope_head
+from korean_decision.attention_head import AttentionConfig, AttentionHead, attention_parameter_count
+from korean_decision.attention_model import AttentionDecisionModel
+from korean_decision.attention_loss import classification_loss
+from korean_decision.attention_checkpoint import save_attention_head, load_attention_head
 
 
 # Memeriksa forward/backward dan melaporkan penggunaan memori yang benar-benar diukur.
@@ -49,24 +49,24 @@ def main():
         encoder, _ = load_qwen3(max_length=args.length, gradient_checkpointing=False,
             local_files_only=args.local_files_only,
             load_dtype="bfloat16" if device.type == "cuda" else "float32")
-    config = ScopeConfig(encoder.config.hidden_size, 3, min(32, encoder.config.hidden_size))
-    model = ScopeDecisionModel(encoder, config).to(device).train()
+    config = AttentionConfig(encoder.config.hidden_size, 3, min(32, encoder.config.hidden_size))
+    model = AttentionDecisionModel(encoder, config).to(device).train()
     inputs = torch.randint(3, 128, (args.batch_size, args.length), device=device)
     mask = torch.ones_like(inputs, dtype=torch.bool)
     labels = torch.arange(args.batch_size, device=device) % 3
     # Target buatan ini hanya menguji aliran tensor, bukan anotasi linguistik.
-    cue = torch.zeros_like(inputs)
-    cue[:, 1] = 1
+    negation = torch.zeros_like(inputs)
+    negation[:, 1] = 1
     predicate = torch.zeros_like(inputs)
     predicate[:, 2] = 1
-    scopes = torch.full((args.batch_size, args.length, args.length), -100,
+    attention_targets = torch.full((args.batch_size, args.length, args.length), -100,
                         dtype=torch.long, device=device)
-    scopes[:, 1, :] = 0
-    scopes[:, 1, 2] = 1
+    attention_targets[:, 1, :] = 0
+    attention_targets[:, 1, 2] = 1
     optimizer = torch.optim.AdamW(model.head.parameters(), lr=1e-3)
     output = model(inputs, mask, mask)
-    loss, parts = scope_loss(output, labels, mask, cue_targets=cue,
-                            predicate_targets=predicate, scope_targets=scopes)
+    loss, parts = classification_loss(output, labels, mask, negation_targets=negation,
+                            predicate_targets=predicate, attention_targets=attention_targets)
     loss.backward()
     for name, parameter in model.named_parameters():
         if parameter.requires_grad:
@@ -81,9 +81,9 @@ def main():
         expected = model.head(features, mask).logits
     backbone_id = encoder.provenance.get("checkpoint", "random-tiny-qwen")
     revision = encoder.provenance.get("revision") or "diagnostic-only"
-    save_scope_head(model.head, "artifacts/scope_smoke/head.pt",
+    save_attention_head(model.head, "artifacts/attention_smoke/head.pt",
                     backbone_id=backbone_id, revision=revision)
-    loaded = load_scope_head("artifacts/scope_smoke/head.pt",
+    loaded = load_attention_head("artifacts/attention_smoke/head.pt",
                     backbone_id=backbone_id, revision=revision).to(device)
     with torch.no_grad():
         torch.testing.assert_close(expected, loaded(features, mask).logits)
@@ -91,16 +91,16 @@ def main():
         torch.cuda.synchronize()
     parameter_bytes = sum(p.numel() * p.element_size() for p in model.parameters())
     head_parameters = sum(p.numel() for p in model.head.parameters())
-    if head_parameters != scope_parameter_count(config):
+    if head_parameters != attention_parameter_count(config):
         raise RuntimeError("parameter count formula differs")
-    reference = ScopeHead(ScopeConfig(1024, 3, 32))
-    variants = {name: sum(p.numel() for p in ScopeHead(config, name).parameters())
-                for name in ("linear", "mlp", "attention", "auxiliary", "scope")}
+    reference = AttentionHead(AttentionConfig(1024, 3, 32))
+    variants = {name: sum(p.numel() for p in AttentionHead(config, name).parameters())
+                for name in ("linear", "mlp", "attention_pooling", "auxiliary", "sigmoid_attention")}
     report = {
         "diagnostic_only": True, "device": str(device),
         "random_tiny_backbone": not args.pretrained, "backbone_id": backbone_id,
         "batch_size": args.batch_size, "length": args.length, "head_parameters": head_parameters,
-        "head_parameters_at_hidden_1024_relation_32": sum(p.numel() for p in reference.parameters()),
+        "head_parameters_at_hidden_1024_ffn_32": sum(p.numel() for p in reference.parameters()),
         "variant_parameters": variants,
         "total_parameters": sum(p.numel() for p in model.parameters()),
         "parameter_bytes": parameter_bytes,
@@ -117,7 +117,7 @@ def main():
             if device.type == "cuda" and args.pretrained
             else "not measured on a pretrained CUDA model"),
     }
-    Path("artifacts/scope_smoke/report.json").write_text(
+    Path("artifacts/attention_smoke/report.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 

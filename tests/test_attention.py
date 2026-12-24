@@ -6,44 +6,44 @@ import pytest
 import torch
 from transformers import Qwen3Config, Qwen3Model
 from korean_decision.qwen import QwenBackbone, config_from_qwen
-from korean_decision.scope_head import ScopeConfig, ScopeHead, scope_parameter_count
-from korean_decision.scope_loss import scope_loss
-from korean_decision.scope_model import ScopeDecisionModel
-from korean_decision.scope_data import make_scope_targets
-from korean_decision.scope_checkpoint import save_scope_head, load_scope_head
+from korean_decision.attention_head import AttentionConfig, AttentionHead, attention_parameter_count
+from korean_decision.attention_loss import classification_loss
+from korean_decision.attention_model import AttentionDecisionModel
+from korean_decision.attention_data import make_token_targets
+from korean_decision.attention_checkpoint import save_attention_head, load_attention_head
 
 
 # Menyediakan fitur dan anotasi buatan dengan padding untuk menguji semua komponen.
 def sample():
     features = torch.randn(2, 5, 16)
     mask = torch.tensor([[True, True, True, False, False], [True] * 5])
-    cue = torch.full((2, 5), -100, dtype=torch.long)
-    predicate = cue.clone()
-    cue[mask] = 0
+    negation = torch.full((2, 5), -100, dtype=torch.long)
+    predicate = negation.clone()
+    negation[mask] = 0
     predicate[mask] = 0
-    cue[:, 0] = 1
+    negation[:, 0] = 1
     predicate[:, 1] = 1
-    scopes = torch.full((2, 5, 5), -100, dtype=torch.long)
+    attention_targets = torch.full((2, 5, 5), -100, dtype=torch.long)
     for row in range(2):
-        scopes[row, 0, mask[row]] = 0
-        scopes[row, 0, 1] = 1
-    return features, mask, {"cue_targets": cue, "predicate_targets": predicate,
-                            "scope_targets": scopes}
+        attention_targets[row, 0, mask[row]] = 0
+        attention_targets[row, 0, 1] = 1
+    return features, mask, {"negation_targets": negation, "predicate_targets": predicate,
+                            "attention_targets": attention_targets}
 
 
 # Memastikan setiap varian dapat belajar dan probabilitasnya dinormalisasi.
-@pytest.mark.parametrize("variant", ["linear", "mlp", "attention", "auxiliary", "scope"])
+@pytest.mark.parametrize("variant", ["linear", "mlp", "attention_pooling", "auxiliary", "sigmoid_attention"])
 def test_variants_forward_backward(variant):
     features, mask, annotations = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4), variant)
+    head = AttentionHead(AttentionConfig(16, 3, 4), variant)
     output = head(features, mask)
-    if variant not in ("scope", "auxiliary"):
+    if variant not in ("sigmoid_attention", "auxiliary"):
         annotations = {}
-    loss, parts = scope_loss(output, torch.tensor([0, 2]), mask, **annotations)
+    loss, parts = classification_loss(output, torch.tensor([0, 2]), mask, **annotations)
     loss.backward()
     assert output.logits.shape == (2, 3)
     torch.testing.assert_close(output.probabilities.sum(-1), torch.ones(2))
-    assert torch.equal(output.token_weights[~mask], torch.zeros(2))
+    assert torch.equal(output.pooling_weights[~mask], torch.zeros(2))
     for name, parameter in head.named_parameters():
         assert parameter.grad is not None, name
         assert torch.isfinite(parameter.grad).all(), name
@@ -51,10 +51,10 @@ def test_variants_forward_backward(variant):
 
 
 # Memastikan padding tidak mengubah keluaran dan tidak mendapat gradien.
-@pytest.mark.parametrize("variant", ["linear", "mlp", "attention", "auxiliary", "scope"])
+@pytest.mark.parametrize("variant", ["linear", "mlp", "attention_pooling", "auxiliary", "sigmoid_attention"])
 def test_padding_invariance(variant):
     features, mask, _ = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4), variant)
+    head = AttentionHead(AttentionConfig(16, 3, 4), variant)
     changed = features.clone()
     changed[~mask] = 1000
     torch.testing.assert_close(head(features, mask).logits, head(changed, mask).logits)
@@ -67,66 +67,66 @@ def test_padding_invariance(variant):
 
 
 # Memeriksa bahwa update benar-benar mengikuti perhitungan hubungan yang diprediksi.
-def test_scope_update_matches_operations():
+def test_attention_residual_update_matches_operations():
     features, mask, _ = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4))
+    head = AttentionHead(AttentionConfig(16, 3, 4))
     output = head(features, mask)
     hidden = features.masked_fill(~mask[..., None], 0)
-    small = torch.nn.functional.gelu(head.down(head.norm(hidden)))
-    hidden = hidden + head.up(small)
-    active = output.relation_weights * output.cue_logits.sigmoid()[..., None]
-    message = active.transpose(1, 2) @ head.operator(small)
-    message = message / (1 + active.sum(1)[..., None])
-    change = head.up(torch.nn.functional.gelu(head.target(small)) * message)
-    expected = (hidden + output.predicate_logits.sigmoid()[..., None] * change)
+    ffn_features = torch.nn.functional.gelu(head.ffn_in(head.ffn_norm(hidden)))
+    hidden = hidden + head.ffn_out(ffn_features)
+    negation_attention_weights = output.attention_weights * output.negation_logits.sigmoid()[..., None]
+    attention_output = negation_attention_weights.transpose(1, 2) @ head.value(ffn_features)
+    attention_output = attention_output / (1 + negation_attention_weights.sum(1)[..., None])
+    residual_update = head.ffn_out(torch.nn.functional.gelu(head.residual_projection(ffn_features)) * attention_output)
+    expected = (hidden + output.predicate_logits.sigmoid()[..., None] * residual_update)
     expected = expected.masked_fill(~mask[..., None], 0)
-    torch.testing.assert_close(output.updated_features, expected)
-    assert (output.updated_features[mask] - features[mask]).abs().max() > 0
-    assert (output.relation_weights[0, 3:, :] == 0).all()
-    assert (output.relation_weights[0, :, 3:] == 0).all()
+    torch.testing.assert_close(output.token_features, expected)
+    assert (output.token_features[mask] - features[mask]).abs().max() > 0
+    assert (output.attention_weights[0, 3:, :] == 0).all()
+    assert (output.attention_weights[0, :, 3:] == 0).all()
 
 
 # Memastikan kontrol memakai proyeksi token bersama tanpa update dari hubungan.
 def test_auxiliary_control_preserves_features():
     features, mask, _ = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4), "auxiliary")
+    head = AttentionHead(AttentionConfig(16, 3, 4), "auxiliary")
     output = head(features, mask)
     hidden = features.masked_fill(~mask[..., None], 0)
-    small = torch.nn.functional.gelu(head.down(head.norm(hidden)))
-    expected = (hidden + head.up(small)).masked_fill(~mask[..., None], 0)
-    torch.testing.assert_close(output.updated_features, expected)
-    assert output.scope_logits is not None
+    ffn_features = torch.nn.functional.gelu(head.ffn_in(head.ffn_norm(hidden)))
+    expected = (hidden + head.ffn_out(ffn_features)).masked_fill(~mask[..., None], 0)
+    torch.testing.assert_close(output.token_features, expected)
+    assert output.attention_logits is not None
 
 
 # Menguji ablasi hubungan seragam dan pengacakan, termasuk gradien yang tetap valid.
-@pytest.mark.parametrize("mode", ["uniform", "shuffled"])
-def test_relation_ablations(mode):
+@pytest.mark.parametrize("mode", ["uniform", "shifted"])
+def test_attention_ablations(mode):
     features, mask, annotations = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4), binding_mode=mode)
+    head = AttentionHead(AttentionConfig(16, 3, 4), attention_mode=mode)
     output = head(features, mask)
     reference = copy.deepcopy(head)
-    reference.binding_mode = "learned"
-    original = reference(features, mask).relation_weights
+    reference.attention_mode = "learned"
+    original = reference(features, mask).attention_weights
     if mode == "uniform":
-        row = output.relation_weights[0, :3, :3]
+        row = output.attention_weights[0, :3, :3]
         torch.testing.assert_close(row, row.mean(-1, keepdim=True).expand_as(row))
-        torch.testing.assert_close(output.relation_weights.sum(-1), original.sum(-1))
+        torch.testing.assert_close(output.attention_weights.sum(-1), original.sum(-1))
     else:
-        torch.testing.assert_close(output.relation_weights[0, :3, :3],
+        torch.testing.assert_close(output.attention_weights[0, :3, :3],
                                    original[0, :3, :3][:, torch.tensor([2, 0, 1])])
-    loss, _ = scope_loss(output, torch.tensor([0, 1]), mask, **annotations)
+    loss, _ = classification_loss(output, torch.tensor([0, 1]), mask, **annotations)
     loss.backward()
     assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in head.parameters())
 
 
-# Memastikan rumus jumlah parameter sesuai tensor aktual dan MLP mendekati anggaran scope.
-@pytest.mark.parametrize("hidden,relation,classes", [(16, 4, 3), (32, 8, 2), (1024, 32, 3)])
-def test_parameter_counts(hidden, relation, classes):
-    config = ScopeConfig(hidden, classes, relation)
-    head = ScopeHead(config)
+# Memastikan rumus jumlah parameter sesuai tensor aktual dan MLP mendekati anggaran sigmoid attention.
+@pytest.mark.parametrize("hidden,ffn,classes", [(16, 4, 3), (32, 8, 2), (1024, 32, 3)])
+def test_parameter_counts(hidden, ffn, classes):
+    config = AttentionConfig(hidden, classes, ffn)
+    head = AttentionHead(config)
     count = sum(p.numel() for p in head.parameters())
-    assert count == scope_parameter_count(config)
-    mlp_count = sum(p.numel() for p in ScopeHead(config, "mlp").parameters())
+    assert count == attention_parameter_count(config)
+    mlp_count = sum(p.numel() for p in AttentionHead(config, "mlp").parameters())
     assert abs(mlp_count - count) <= (hidden + classes + 1) / 2 + 1
 
 
@@ -136,21 +136,21 @@ def test_nonfinite_features(value):
     features, mask, _ = sample()
     features[0, 0, 0] = value
     with pytest.raises(FloatingPointError):
-        ScopeHead(ScopeConfig(16, 3, 4))(features, mask)
+        AttentionHead(AttentionConfig(16, 3, 4))(features, mask)
 
 
 # Menolak ukuran konfigurasi yang salah.
 @pytest.mark.parametrize("settings", [{"hidden_size": 0}, {"num_classes": 1},
-                                    {"relation_size": True}, {"relation_size": 2.5}])
+                                    {"ffn_size": True}, {"ffn_size": 2.5}])
 def test_invalid_config(settings):
     with pytest.raises(ValueError):
-        ScopeConfig(**settings)
+        AttentionConfig(**settings)
 
 
 # Menolak mask kosong, tipe salah, dan fitur dengan bentuk yang keliru.
 def test_invalid_features_and_masks():
     features, mask, _ = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4))
+    head = AttentionHead(AttentionConfig(16, 3, 4))
     for bad in (features[:, :, :8], features[0], features[:0]):
         with pytest.raises(ValueError):
             head(bad, mask)
@@ -161,51 +161,51 @@ def test_invalid_features_and_masks():
     with pytest.raises(ValueError):
         head(features, torch.zeros_like(mask))
     with pytest.raises(ValueError):
-        ScopeHead(ScopeConfig(16), "linear", "uniform")
+        AttentionHead(AttentionConfig(16), "linear", "uniform")
     with pytest.raises(ValueError):
-        ScopeHead(ScopeConfig(16), "unknown")
+        AttentionHead(AttentionConfig(16), "unknown")
 
 
 # Memeriksa loss hanya memakai label anotasi yang tersedia.
 def test_partial_and_missing_annotations():
     features, mask, _ = sample()
-    output = ScopeHead(ScopeConfig(16, 3, 4))(features, mask)
+    output = AttentionHead(AttentionConfig(16, 3, 4))(features, mask)
     labels = torch.tensor([1, 2])
-    base, _ = scope_loss(output, labels, mask)
+    base, _ = classification_loss(output, labels, mask)
     unknown = torch.full_like(mask, -100, dtype=torch.long)
-    total, parts = scope_loss(output, labels, mask, cue_targets=unknown)
+    total, parts = classification_loss(output, labels, mask, negation_targets=unknown)
     torch.testing.assert_close(base, total)
-    assert parts["cue"].item() == 0
+    assert parts["negation"].item() == 0
     partial = unknown.clone()
     partial[0, 0] = 1
-    _, parts = scope_loss(output, labels, mask, cue_targets=partial)
-    expected = torch.nn.functional.softplus(-output.cue_logits[0, 0])
-    torch.testing.assert_close(parts["cue"], expected)
+    _, parts = classification_loss(output, labels, mask, negation_targets=partial)
+    expected = torch.nn.functional.softplus(-output.negation_logits[0, 0])
+    torch.testing.assert_close(parts["negation"], expected)
 
 
 # Menolak label salah, anotasi pada padding, dan bobot loss yang tidak valid.
 def test_invalid_losses():
     features, mask, annotations = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4))
+    head = AttentionHead(AttentionConfig(16, 3, 4))
     output = head(features, mask)
     for labels in (torch.tensor([-1, 2]), torch.tensor([0, 3])):
         with pytest.raises(ValueError):
-            scope_loss(output, labels, mask)
+            classification_loss(output, labels, mask)
     with pytest.raises(TypeError):
-        scope_loss(output, torch.tensor([0., 1.]), mask)
+        classification_loss(output, torch.tensor([0., 1.]), mask)
     for weight in (-1, float("nan"), float("inf")):
         with pytest.raises(ValueError):
-            scope_loss(output, torch.tensor([0, 1]), mask, annotation_weight=weight)
+            classification_loss(output, torch.tensor([0, 1]), mask, annotation_weight=weight)
     for bad in (2, 0):
-        targets = annotations["cue_targets"].clone()
+        targets = annotations["negation_targets"].clone()
         if bad == 2:
             targets[0, 0] = 2
         else:
             targets[0, 4] = 0
         with pytest.raises(ValueError):
-            scope_loss(output, torch.tensor([0, 1]), mask, cue_targets=targets)
+            classification_loss(output, torch.tensor([0, 1]), mask, negation_targets=targets)
     with pytest.raises(ValueError):
-        scope_loss(ScopeHead(ScopeConfig(16), "linear")(features, mask),
+        classification_loss(AttentionHead(AttentionConfig(16), "linear")(features, mask),
                    torch.tensor([0, 1]), mask, **annotations)
 
 
@@ -220,7 +220,7 @@ def tiny_encoder():
 
 # Memastikan backbone dipanggil sekali, tetap eval, dan tidak mendapat gradien.
 def test_frozen_qwen_integration():
-    model = ScopeDecisionModel(tiny_encoder(), ScopeConfig(16, 3, 4)).train()
+    model = AttentionDecisionModel(tiny_encoder(), AttentionConfig(16, 3, 4)).train()
     assert not model.encoder.training
     assert not model.encoder.backbone.training
     ids = torch.tensor([[3, 4, 5, 6, 0]])
@@ -231,7 +231,7 @@ def test_frozen_qwen_integration():
         assert call.call_count == 1
     second = model(ids, attention, text)
     torch.testing.assert_close(first.logits, second.logits)
-    loss, _ = scope_loss(first, torch.tensor([1]), text)
+    loss, _ = classification_loss(first, torch.tensor([1]), text)
     loss.backward()
     assert all(p.grad is None and not p.requires_grad for p in model.encoder.parameters())
     assert all(p.grad is not None for p in model.head.parameters())
@@ -240,62 +240,62 @@ def test_frozen_qwen_integration():
 
 
 # Memastikan checkpoint hanya memuat head yang sesuai identitas backbone.
-@pytest.mark.parametrize("variant", ["linear", "mlp", "attention", "auxiliary", "scope"])
+@pytest.mark.parametrize("variant", ["linear", "mlp", "attention_pooling", "auxiliary", "sigmoid_attention"])
 def test_checkpoint_roundtrip(tmp_path, variant):
     features, mask, _ = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4), variant).eval()
+    head = AttentionHead(AttentionConfig(16, 3, 4), variant).eval()
     path = tmp_path / "head.pt"
-    save_scope_head(head, path, backbone_id="diagnostic", revision="test")
-    loaded = load_scope_head(path, backbone_id="diagnostic", revision="test")
+    save_attention_head(head, path, backbone_id="diagnostic", revision="test")
+    loaded = load_attention_head(path, backbone_id="diagnostic", revision="test")
     torch.testing.assert_close(head(features, mask).logits, loaded(features, mask).logits)
     with pytest.raises(ValueError):
-        load_scope_head(path, backbone_id="other", revision="test")
-    head = ScopeHead(ScopeConfig(16, 3, 4))
+        load_attention_head(path, backbone_id="other", revision="test")
+    head = AttentionHead(AttentionConfig(16, 3, 4))
     with torch.no_grad():
         head.classifier.weight[0, 0] = float("nan")
     with pytest.raises(FloatingPointError):
-        save_scope_head(head, path, backbone_id="diagnostic", revision="test")
+        save_attention_head(head, path, backbone_id="diagnostic", revision="test")
     # Checkpoint valid sebelumnya tetap dapat dibaca setelah penolakan NaN.
-    load_scope_head(path, backbone_id="diagnostic", revision="test")
+    load_attention_head(path, backbone_id="diagnostic", revision="test")
 
 
 # Memeriksa target dari offset karakter dan kalimat tanpa negasi.
 def test_annotation_alignment():
     mask = torch.tensor([True, True, False])
-    targets = make_scope_targets("안 먹다", [(0, 1), (2, 4), (0, 0)], mask,
+    targets = make_token_targets("안 먹다", [(0, 1), (2, 4), (0, 0)], mask,
                                  [(0, 1)], [(2, 4)], [[(2, 4)]])
-    assert targets["cue_targets"].tolist() == [1, 0, -100]
+    assert targets["negation_targets"].tolist() == [1, 0, -100]
     assert targets["predicate_targets"].tolist() == [0, 1, -100]
-    assert targets["scope_targets"][0].tolist() == [0, 1, -100]
-    assert (targets["scope_targets"][1:] == -100).all()
-    empty = make_scope_targets("안 먹다", [(0, 1), (2, 4), (0, 0)], mask, [], [], [])
-    assert (empty["scope_targets"] == -100).all()
+    assert targets["attention_targets"][0].tolist() == [0, 1, -100]
+    assert (targets["attention_targets"][1:] == -100).all()
+    empty = make_token_targets("안 먹다", [(0, 1), (2, 4), (0, 0)], mask, [], [], [])
+    assert (empty["attention_targets"] == -100).all()
 
 
 # Menolak anotasi yang terpotong tokenizer, di luar teks, atau tidak lengkap.
 def test_invalid_annotations():
     args = ("안 먹다", [(0, 1), (2, 4)], torch.tensor([True, True]))
-    for cues, predicates, scopes in (
+    for negation_spans, predicate_spans, attention_targets in (
         ([(0, 1)], [], []), ([(0, 1)], [], [[(2, 3)]]),
         ([(0, 5)], [], [[]]), ([(1, 2)], [], [[]]),
         ([(0, 1), (0, 1)], [], [[], []]),
     ):
         with pytest.raises(ValueError):
-            make_scope_targets(*args, cues, predicates, scopes)
+            make_token_targets(*args, negation_spans, predicate_spans, attention_targets)
 
 
 # Membuktikan anotasi kontrol melatih fitur yang benar-benar dipakai classifier.
 def test_auxiliary_supervision_reaches_decision_features():
     features, mask, annotations = sample()
-    head = ScopeHead(ScopeConfig(16, 3, 4), "auxiliary")
+    head = AttentionHead(AttentionConfig(16, 3, 4), "auxiliary")
     optimizer = torch.optim.SGD(head.parameters(), lr=0.1)
     before = head(features, mask).logits.detach().clone()
     output = head(features, mask)
-    _, parts = scope_loss(output, torch.tensor([0, 1]), mask, **annotations)
-    annotation_only = parts["cue"] + parts["predicate"] + parts["scope"]
+    _, parts = classification_loss(output, torch.tensor([0, 1]), mask, **annotations)
+    annotation_only = parts["negation"] + parts["predicate"] + parts["attention"]
     annotation_only.backward()
-    assert head.down.weight.grad.abs().sum() > 0
-    assert head.up.weight.grad.abs().sum() > 0
+    assert head.ffn_in.weight.grad.abs().sum() > 0
+    assert head.ffn_out.weight.grad.abs().sum() > 0
     assert head.classifier.weight.grad is None
     optimizer.step()
     assert not torch.allclose(before, head(features, mask).logits)
@@ -304,23 +304,23 @@ def test_auxiliary_supervision_reaches_decision_features():
 # Menolak mask loss yang berbeda, termasuk ketika bobot token mengalami underflow.
 def test_loss_requires_exact_forward_mask():
     features, mask, _ = sample()
-    output = ScopeHead(ScopeConfig(16, 3, 4))(features, mask)
-    output.token_weights[0, 1] = 0
+    output = AttentionHead(AttentionConfig(16, 3, 4))(features, mask)
+    output.pooling_weights[0, 1] = 0
     changed = mask.clone()
     changed[0, 1] = False
     with pytest.raises(ValueError):
-        scope_loss(output, torch.tensor([0, 1]), changed)
+        classification_loss(output, torch.tensor([0, 1]), changed)
 
 
 # Memastikan head FP32 menerima fitur BF16 dari backbone beku.
 def test_bfloat16_backbone_with_float32_head():
     encoder = tiny_encoder().to(dtype=torch.bfloat16)
-    model = ScopeDecisionModel(encoder, ScopeConfig(16, 3, 4)).train()
+    model = AttentionDecisionModel(encoder, AttentionConfig(16, 3, 4)).train()
     ids = torch.tensor([[3, 4, 5]])
     mask = torch.ones_like(ids, dtype=torch.bool)
     output = model(ids, mask, mask)
     assert output.logits.dtype == torch.float32
-    loss, _ = scope_loss(output, torch.tensor([1]), mask)
+    loss, _ = classification_loss(output, torch.tensor([1]), mask)
     loss.backward()
     assert all(p.grad is None for p in encoder.parameters())
     assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.head.parameters())

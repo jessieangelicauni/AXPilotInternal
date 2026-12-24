@@ -5,14 +5,14 @@ from pathlib import Path
 import os
 import tempfile
 import torch
-from .scope_head import ScopeConfig, ScopeHead
+from .attention_head import AttentionConfig, AttentionHead
 from .validation import finite
 
 
 # Menyimpan head secara atomik agar file lama tidak rusak jika penulisan terhenti.
-def save_scope_head(head, path, *, backbone_id, revision):
-    if not isinstance(head, ScopeHead):
-        raise TypeError("ScopeHead required")
+def save_attention_head(head, path, *, backbone_id, revision):
+    if not isinstance(head, AttentionHead):
+        raise TypeError("AttentionHead required")
     if not isinstance(backbone_id, str) or not backbone_id.strip():
         raise ValueError("backbone_id must be nonempty")
     if not isinstance(revision, str) or not revision.strip():
@@ -20,8 +20,8 @@ def save_scope_head(head, path, *, backbone_id, revision):
     weights = {name: value.detach().cpu() for name, value in head.state_dict().items()}
     for name, value in weights.items():
         finite(value, name)
-    payload = {"format": "scope-head-v1", "config": asdict(head.config),
-               "variant": head.variant, "binding_mode": head.binding_mode,
+    payload = {"format": "attention-head-v1", "config": asdict(head.config),
+               "variant": head.variant, "attention_mode": head.attention_mode,
                "backbone_id": backbone_id, "revision": revision, "weights": weights}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -35,13 +35,13 @@ def save_scope_head(head, path, *, backbone_id, revision):
 
 
 # Memuat head hanya jika identitas backbone cocok; optimizer dan training belum dilanjutkan.
-def load_scope_head(path, *, backbone_id, revision):
+def load_attention_head(path, *, backbone_id, revision):
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    if payload.get("format") != "scope-head-v1":
+    if payload.get("format") != "attention-head-v1":
         raise ValueError("unsupported checkpoint")
     if payload["backbone_id"] != backbone_id or payload["revision"] != revision:
         raise ValueError("checkpoint backbone identity differs")
-    head = ScopeHead(ScopeConfig(**payload["config"]), payload["variant"], payload["binding_mode"])
+    head = AttentionHead(AttentionConfig(**payload["config"]), payload["variant"], payload["attention_mode"])
     head.load_state_dict(payload["weights"], strict=True)
     for name, value in head.state_dict().items():
         finite(value, name)

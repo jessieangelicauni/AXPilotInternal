@@ -1,9 +1,9 @@
-# Scope prototype verification
+# FFN and Sigmoid Attention Classifier verification
 
-Final combined suite: **153 passed, 3 skipped, 34 upstream warnings in 50.49 seconds**.
-The scope implementation and executed checks are recorded in
-[SCOPE_VERIFICATION.md](docs/SCOPE_VERIFICATION.md).
-The report below preserves verification records from before the scope prototype.
+Final combined suite: **153 passed, 3 skipped, 34 upstream warnings in 30.52 seconds**.
+The FFN and Sigmoid Attention implementation and executed checks are recorded in
+[ATTENTION_VERIFICATION.md](docs/ATTENTION_VERIFICATION.md).
+The report below preserves verification records from before the FFN and Sigmoid Attention prototype.
 
 # Actual verification: context-direction design
 

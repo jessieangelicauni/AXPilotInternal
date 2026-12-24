@@ -3,7 +3,7 @@
 **Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
 Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
 
-1. Belum ada arah aktif. Baca [RIWAYAT_ARAH.md](RIWAYAT_ARAH.md) sebelum memilih ide: 15 arah sudah diuji atau diperiksa dan dihentikan.
+1. Belum ada arah aktif. Baca [RIWAYAT_ARAH.md](RIWAYAT_ARAH.md) sebelum memilih ide: 17 arah sudah diuji atau diperiksa dan dihentikan.
 2. Untuk arah baru, jalankan uji singkat dengan aturan yang di-commit lebih dahulu, sebelum memakai laptop.
 3. Kecepatan RTX 5050 yang terukur: 86 teks pendek per detik dan puncak 1,6 GiB pada Qwen3.5-0.8B beku.
 4. Pakai ulang runner, pembagian data, segel, dan perbandingan berpasangan di `study.py` untuk arah baru.

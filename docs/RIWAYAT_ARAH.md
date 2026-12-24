@@ -1,6 +1,6 @@
 # Riwayat arah riset: apa yang sudah dicoba dan kenapa berhenti
 
-**Status 24 Desember 2026, 22:30 WIB: belum ada arsitektur yang lolos.** Baca halaman ini sebelum mengusulkan ide baru.
+**Status 24 Desember 2026, 22:45 WIB: belum ada arsitektur yang lolos.** Baca halaman ini sebelum mengusulkan ide baru.
 Semua angka di bawah berasal dari uji yang benar-benar dijalankan. Sebagian besar ujinya kecil, jadi angkanya untuk menyaring ide, bukan bukti paper.
 
 ## Pelajaran: periksa ini sebelum menguji ide baru
@@ -48,9 +48,11 @@ Semua angka di bawah berasal dari uji yang benar-benar dijalankan. Sebagian besa
 | 13 | Koreksi probabilitas dari pasangan soal Inggris dan Korea | Data pertama 0,042. Pada 1.000 soal baru 0,062 lawan 0,085; selisih log loss 0,026, syaratnya 0,03 | Keunggulan terlalu kecil dan belum pasti |
 | 14 | Mengoreksi memori Gated DeltaNet setelah membaca | Perbaikan log loss paling besar 0,000; memori Inggris penuh memberi 0,082 | Koreksi tidak memulihkan apa pun |
 | 15 | Membaca ulang dengan memori dari bacaan pertama | Perubahan pada bahasa Korea -0,012, interval -0,043 sampai 0,019 | Tidak ada perbaikan yang pasti |
+| 16 | Satu vektor per kata Korea setelah lapisan 4 atau 8 | Akurasi turun 7,0 sampai 7,5 poin (batas 2); tidak pasti lebih baik daripada blok berukuran sama (186 soal) | Batas kata tidak menambah apa pun; versi yang dilatih belum diuji |
+| 17 | Bobot 4-bit lebih merusak bahasa Korea | Jawaban berubah 54% dalam bahasa Korea dan 60% dalam bahasa Inggris (280 soal) | Tidak benar pada 4-bit; 3-bit tidak selesai dan sudah dibahas di preprint |
 
 Rincian: [memori kata](WORD_MEMORY.md) · [koherensi](COHERENCE_TEST.md) · [negasi ganda dan 응/아니](DOUBLE_NEGATION.md) ·
-[uji nomor 6 sampai 15](discussion/1-literature-review.md) · [skrip, aturan, dan angka](../research/direction_tests/README.md).
+[uji nomor 6 sampai 15](discussion/1-literature-review.md) · nomor 16 dan 17 hanya di folder skrip · [skrip, aturan, dan angka](../research/direction_tests/README.md).
 
 Arah sebelum hari ini (adapter, transfer kalibrasi, gaya premis, penghapusan premis) ada di [Q1_RESEARCH_ASSESSMENT.md](Q1_RESEARCH_ASSESSMENT.md).
 
@@ -74,6 +76,7 @@ Mengganti memori attention memberi hasil yang sama besar, jadi memori Gated Delt
 ## Yang belum pernah diuji
 
 - Apakah LoRA biasa sudah mengecilkan selisih Korea dan Inggris. Pembanding ini wajib untuk ide yang mengubah bagian dalam model.
+  Pengukurannya sedang berjalan di RTX 5050; hasilnya belum ada.
 - Perubahan di dalam model yang benar-benar dilatih. Semua uji sejauh ini memakai model beku.
 - Calon ide cadangan dari analisis kode: partikel kasus yang mengatur cara frasa disimpan di memori.
 

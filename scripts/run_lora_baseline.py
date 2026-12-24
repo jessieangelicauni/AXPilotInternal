@@ -223,6 +223,8 @@ def main():
             print("dev accuracy", {l: round(float((np.array(v).argmax(1) == truth).mean()), 3) for l, v in result[name].items()})
         if name == "test":
             result["answers"], result["ids"] = [x["answer"] for x in items], [x["id"] for x in items]
+    if a.arm != "none" and not a.dev_only:
+        torch.save({n: v.detach().cpu() for n, v in model.named_parameters() if v.requires_grad}, target.with_suffix(".pt"))
     target.write_text(json.dumps(result))
     print(f"wrote {target}")
 

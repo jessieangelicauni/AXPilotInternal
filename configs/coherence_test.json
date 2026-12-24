@@ -1,0 +1,33 @@
+{
+  "version": "coherence-test-v1",
+  "purpose": "Stop test before any training: does forcing linked answers to agree, using correct hand-given relations, improve probabilities more than asking the same question again in other words?",
+  "models": {
+    "small": {"name": "Qwen/Qwen3.5-0.8B", "revision": "2fc06364715b967f1860aea9cf38778875588b17"},
+    "large": {"name": "Qwen/Qwen3.5-2B", "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"}
+  },
+  "dtype": "bfloat16",
+  "data": "official train rows only; one row per source text; no validation or test row is read",
+  "tasks": ["ynat", "nli", "boolq", "wic", "copa"],
+  "items_per_task": 240,
+  "max_tokens": 256,
+  "item_seed": 1234,
+  "folds": 3,
+  "bias_penalty": 0.01,
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 7,
+  "arms": {
+    "single": "the original question alone",
+    "paraphrase": "the original question plus the same number of rewordings of it, combined by the same rule",
+    "coherent": "the original question plus logically linked questions, projected onto the answers that satisfy the true relations",
+    "wrong": "the same linked answers projected with shifted, false relations"
+  },
+  "calibration": "every asked question gets a temperature and answer biases, and every arm a final temperature, fitted on the other folds only",
+  "measure": "log loss of the original question on held-out folds, averaged over tasks with equal weight; intervals resample items within tasks",
+  "rules": {
+    "useful": "coherent minus single: log loss at least 0.01 nats lower and 95% interval below 0, on each model",
+    "specific": "coherent minus paraphrase: 95% interval below 0 on the pooled mean of both models, and lower on each model",
+    "relations": "coherent minus wrong: 95% interval below 0 on each model",
+    "decision": "build the training version only if useful, specific and relations all hold; otherwise stop this direction"
+  },
+  "minimum_gain": 0.01
+}

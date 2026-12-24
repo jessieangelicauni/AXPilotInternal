@@ -33,10 +33,36 @@ memenuhinya. [Hasil agregat](../research/results/double_negation_test.json) · [
   menilai apakah peristiwanya terjadi.
 - 48 peristiwa ini sekarang menjadi data pengembangan dan tidak boleh dipakai sebagai test akhir.
 
+## Uji kedua: head biasa melawan layer pembatal
+
+**Hasil: lulus, dengan satu peringatan besar.** Semua head dilatih di atas fitur beku pada kalimat yang memuat paling
+banyak satu kata negasi, lalu diuji pada kalimat dengan dua kata negasi dan kata kerja baru (40 kata kerja, 10 seed).
+[Aturan](../configs/cancellation_test.json) di-commit sebelum head apa pun dinilai pada negasi ganda.
+
+Ukuran utama adalah balanced accuracy: pasangan negasi yang saling membatalkan (jawaban ya) dan kalimat dengan dua kata
+negasi tetapi hanya satu yang mengenai orang yang ditanyakan (jawaban tidak). Selalu menjawab "ya" menghasilkan 50%.
+
+| Head | 0.8B | 2B |
+|---|---|---|
+| Biasa (pooling + MLP) | 42,2% | 39,8% |
+| Pembanding belajar (detektor sama, jumlah negasi, MLP) | 48,6% | 41,6% |
+| **Layer pembatal** | **83,8%** | **82,1%** |
+| Acuan: head biasa yang dilatih juga dengan negasi ganda | 95,8% | 94,8% |
+
+Selisih terkecil terhadap pembanding adalah 35,2 poin [30,6; 39,3]; syaratnya 5 poin. Pada bentuk yang sudah dilihat,
+layer kehilangan kurang dari 1 poin.
+
+**Peringatan.** Menambahkan contoh negasi ganda ke training lebih baik daripada layer ini. Paper tidak boleh mengklaim
+bahwa layer ini cara terbaik untuk negasi ganda. Klaim yang mungkin hanya generalisasi tanpa contoh kombinasi tersebut.
+Kelemahan lain: hanya 59% dan 65% benar bila negasi orang lain muncul lebih dahulu, dan 52% pada negasi tiga lapis di 2B.
+Semua label di sini sama dengan paritas negasi, yaitu kondisi yang paling menguntungkan layer.
+
+[Hasil lengkap](../research/results/cancellation_test.json) · Ulangi: `python scripts/run_cancellation_test.py --device cuda`
+
 ## Berikutnya
 
-Latih head biasa dan head pembatal negasi hanya pada kalimat dengan nol atau satu negasi, lalu uji pada negasi ganda.
-Ukur balanced accuracy, karena selalu menjawab "ya" membuat semua negasi ganda tampak benar. Sertakan kalimat yang tidak
-bisa dijawab dengan menghitung kata negasi. Jika head biasa sama baiknya, arah ini dihentikan.
+Jessie memilih memperluas arah ini ke arti jawaban "응/아니" setelah pertanyaan negatif. Satu layer diuji pada keduanya.
 
-Ulangi uji: `python scripts/run_double_negation_test.py --device cuda`
+## Mengulang uji pertama
+
+`python scripts/run_double_negation_test.py --device cuda`

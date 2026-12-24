@@ -22,25 +22,17 @@ Perintah kedua untuk Windows PowerShell; di Linux gunakan `source .venv/bin/acti
 
 Baris kedua harus mencetak `True` untuk memakai GPU.
 
-## 3. Jalankan uji koherensi
+Di Ubuntu (termasuk WSL), pasang compiler C lebih dahulu: `sudo apt install build-essential`. Tanpa itu `torch.compile`
+berhenti dengan "Failed to find C compiler". Bila unduhan Hugging Face sangat lambat, jalankan `export HF_HUB_DISABLE_XET=1`.
 
-**Disarankan, dengan GPU.** Mulai dari awal agar semua angka berasal dari satu perangkat:
+## 3. Jalankan uji negasi
 
-    python scripts/run_coherence_test.py --device cuda
+    export PYTHONPATH=src
+    python scripts/run_composition_test.py --config configs/composition_dev2.json --run-dir runs/composition_dev2 --device cuda
 
-Bobot (sekitar 6 GB) dan data diunduh otomatis. Bila terputus, jalankan perintah yang sama lagi. Hasil akhir ada di
-`runs/coherence_test/report.json`. Kecukupan memori 8 GB untuk model 2B belum diukur.
-
-**Tanpa GPU.** Lanjutkan catatan parsial dari CPU cloud:
-
-    python scripts/run_coherence_test.py --run-dir research/run_records/coherence_test
-
-## 4. Ukur kecepatan RTX 5050
-
-    python scripts/run_study.py speed
-
-Langkah training lain diblokir karena arah memori kata gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md).
-`research/budget/study_budget.py` menghitung ulang jam studi dari kecepatan yang terukur.
+Bobot (sekitar 6 GB) diunduh otomatis. Bila terputus, jalankan perintah yang sama; head yang sudah selesai dilewati.
+Kecepatan dan memori tercatat di `runs/composition_dev2/*_speed.json`. Uji akhir belum boleh dijalankan sebelum
+aturannya di-commit, karena 300 kata kerja test hanya boleh dibuka sekali.
 
 ## Yang tidak ada di Git
 

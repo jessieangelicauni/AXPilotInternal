@@ -5,6 +5,7 @@ training dan dihentikan: memulihkan peluruhan asli hanya mengurangi perubahan ja
 syaratnya 20%. Lihat [WORD_MEMORY.md](docs/WORD_MEMORY.md). Uji koherensi antarpertanyaan
 belum selesai, tetapi model kecil sudah tidak memenuhi aturannya; lihat [COHERENCE_TEST.md](docs/COHERENCE_TEST.md).
 Untuk melanjutkan di laptop lain, ikuti [LANJUTKAN.md](docs/LANJUTKAN.md).
+Catatan diskusi dan tiga laporan riset: [docs/discussion](docs/discussion/README.md).
 
 Runner studi dengan batas 48 jam: `scripts/run_study.py`. Ukur dahulu kecepatan laptop:
 

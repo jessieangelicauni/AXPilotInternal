@@ -1,0 +1,92 @@
+{
+  "version": "short-answer-test-v1",
+  "purpose": "Third stop test: does one cancellation layer handle both unseen double negation and unseen bare 아니 after a negative question?",
+  "models": {
+    "small": {
+      "name": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+    },
+    "large": {
+      "name": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+    }
+  },
+  "dtype": "bfloat16",
+  "data": "constructed sentences and two-turn dialogues; training and validation contain at most one negation word; 40 test verbs not used in either earlier test; labels follow from construction, reading bare answers to short-negation questions as agreeing or disagreeing with the negative statement (Kim, Kim and Nam, Lingua 310, 2024)",
+  "subjects_per_event": {
+    "train": 1,
+    "validation": 1,
+    "test": 2
+  },
+  "data_seed": 2,
+  "arms": {
+    "ordinary": "pooled summary and MLP, with the same negation-token labels as auxiliary loss",
+    "learned": "same detector; the MLP also receives the summed negator features and their count",
+    "cancel": "same detector; answer logit multiplied by the product of (1 - 2q)",
+    "ordinary_seen": "reference only: the ordinary head trained on the held-out forms too, with training verbs",
+    "cancel_seen": "reference only: the cancellation head trained on the held-out forms too"
+  },
+  "controls": [
+    "ordinary",
+    "learned"
+  ],
+  "rates": [
+    0.0003,
+    0.001,
+    0.003
+  ],
+  "tune_seeds": [
+    100,
+    101
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "epochs": 40,
+  "patience": 5,
+  "batch_size": 64,
+  "weight_decay": 0.01,
+  "label_weight": 1.0,
+  "selection": "learning rate and epoch by validation loss on sentences with at most one negation word; the _seen arms reuse their head's rate and validate on all forms",
+  "measure": "for each family, balanced accuracy over texts with two negation words: cancelling pairs (yes) against pairs where only one concerns the event asked about (no); always answering yes, or counting negation words, scores 50%",
+  "secondary": "triple negation; seen forms with new verbs; both reference arms",
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 11,
+  "minimum_gain": 0.05,
+  "maximum_seen_drop": 0.02,
+  "rule": "continue only if, in both models and both families, cancel beats ordinary and learned by at least 5 points with the 95% interval above 0, beats counting negation words by at least 5 points, and loses at most 2 points on seen forms; otherwise stop. One head per seed is trained on both families together.",
+  "limit": "every label equals the parity of relevant negations, the best case for the layer; hand-written rules that parse these templates would also solve them; a pass does not show value on natural text",
+  "families": {
+    "double_negation": {
+      "primary_yes": [
+        "double_cleft",
+        "double_claim"
+      ],
+      "primary_no": [
+        "both_not_first",
+        "both_not_last"
+      ]
+    },
+    "short_answer": {
+      "primary_yes": [
+        "neg_no",
+        "other_did_neg_no"
+      ],
+      "primary_no": [
+        "tag_no",
+        "other_neg_no"
+      ]
+    }
+  },
+  "layer_note": "The proposed anchor weight w in a * ((1 - w) + w * s) equals 1 - 2w for a negative question, which is the relevance q the layer already learns, so the layer is unchanged and the answer word is one more signed token.",
+  "excluded": "long-negation questions (-지 않았어?) are not scored, because published results show their bare answers vary"
+}

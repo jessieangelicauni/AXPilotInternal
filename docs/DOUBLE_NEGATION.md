@@ -110,9 +110,20 @@ masih 3,5 poin, dan skor negasi ganda turun ke 79,4%. Menurut aturan yang di-com
 percakapan dan dari dua ke tiga negasi. **Yang gagal.** Layer lebih buruk pada kalimat biasa, dan tidak membantu untuk
 pasangan negasi baru setelah head biasa melihat pasangan lain. Kesalahannya terkumpul pada negasi tentang orang lain.
 
-Versi pertama tanpa penyembunyian juga gagal pada aturan yang sama (turun 6,5 sampai 7,6 poin). Qwen3.5-2B tidak
-diselesaikan untuk uji ini, karena aturan harus dipenuhi pada kedua model. Model yang lebih besar, encoder Korea, dan
-kalibrasi belum diuji. [Hasil](../research/results/composition_dev2.json)
+Versi pertama tanpa penyembunyian juga gagal pada aturan yang sama (turun 6,5 sampai 7,6 poin). Model yang lebih besar,
+encoder Korea, dan kalibrasi belum diuji. [Hasil 0.8B dari cloud](../research/results/composition_dev2.json)
+
+**Ulangan di RTX 5050, termasuk 2B.** Keputusannya sama: uji A gagal. Pada bentuk yang sudah dilihat, layer turun 3,8 poin
+(0.8B) dan 5,8 poin (2B). Angka berikut disalin dari laporan di laptop; file mentahnya belum ada di repo.
+
+| Layer / head biasa | 0.8B | 2B |
+|---|---|---|
+| A: negasi ganda tanpa contoh | 93% / 50% | 93% / 50% |
+| A: 응/아니 tanpa contoh | 99% / 50% | 92% / 50% |
+| B: pasangan negasi baru, data sama | 96,4% / 98,5% | 98,2% / 98,4% |
+| C: dari kalimat ke percakapan | 96% / 50% | 98% / 50% |
+| C: dari percakapan ke kalimat | 87% / 50% | 96% / 50% |
+| Bentuk yang sudah dilihat | 94,1% / 97,9% | 93,2% / 98,9% |
 
 ## Mengulang uji pertama
 

@@ -1,4 +1,7 @@
-"""Train small negation heads on frozen features and apply the committed rule."""
+"""Train small negation heads on frozen features and apply the committed rule.
+
+The default config tests double negation; configs/short_answer_test.json adds bare 응/아니 answers.
+"""
 
 import argparse
 import json
@@ -6,8 +9,17 @@ from pathlib import Path
 import torch
 from huggingface_hub import snapshot_download
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from korean_decision.cancellation import HELD_OUT, SEEN, encode, judge, make_items, train_head
+from korean_decision import cancellation, short_answers
+from korean_decision.cancellation import encode, judge, train_head
 from run_split_test import FILES
+
+
+# Memilih bentuk kalimat: negasi ganda saja, atau ditambah jawaban 응/아니.
+def get_forms(config):
+    if "families" in config:
+        return list(short_answers.ALL_SEEN), list(short_answers.FORMS), short_answers.make_items
+    seen = list(cancellation.SEEN)
+    return seen, seen + list(cancellation.HELD_OUT), cancellation.make_items
 
 
 # Menghitung fitur sekali; backbone tidak pernah dilatih.
@@ -20,7 +32,7 @@ def load_features(source, config, models, device):
         raise RuntimeError("incomplete weights: " + str(info))
     model, result = model.to(device).eval(), {}
     for split, count in config["subjects_per_event"].items():
-        items = make_items(split, count, config["data_seed"])
+        items = get_forms(config)[2](split, count, config["data_seed"])
         result[split] = items, [x.to(device) for x in encode(model, tokenizer, items)]
         print(split, len(items), "encoded", flush=True)
     return result
@@ -35,10 +47,9 @@ def choose(split, forms):
 
 # Menyusun jawaban benar/salah sebagai [event][form], dirata-ratakan atas nama orang.
 @torch.no_grad()
-def score(head, split):
+def score(head, split, forms):
     items, (features, mask, _, labels) = split
     right = ((head(features, mask)[0] > 0) == (labels > 0.5)).float().tolist()
-    forms = list(SEEN) + list(HELD_OUT)
     table = [[[] for _ in forms] for _ in range(max(i["event"] for i in items) + 1)]
     for item, value in zip(items, right):
         table[item["event"]][forms.index(item["form"])].append(value)
@@ -48,8 +59,8 @@ def score(head, split):
 # Learning rate dipilih per jenis head, lalu sepuluh seed dilatih dan dinilai sekali.
 def run_model(source, config, arguments):
     splits = load_features(source, config, arguments.models, arguments.device)
-    every = list(SEEN) + list(HELD_OUT)
-    train, validation = choose(splits["train"], SEEN), choose(splits["validation"], SEEN)
+    seen, every, _ = get_forms(config)
+    train, validation = choose(splits["train"], seen), choose(splits["validation"], seen)
     train_all, validation_all = choose(splits["train"], every), choose(splits["validation"], every)
     rates, tables = {}, {}
     for kind in ("ordinary", "learned", "cancel"):
@@ -58,9 +69,10 @@ def run_model(source, config, arguments):
         rates[kind] = config["rates"][losses.index(min(losses))]
         print(kind, "validation losses", losses, flush=True)
     for arm in config["arms"]:
-        kind = "ordinary" if arm == "ordinary_seen" else arm
-        data = (train_all, validation_all) if arm == "ordinary_seen" else (train, validation)
-        tables[arm] = [score(train_head(*data, kind, rates[kind], seed, config)[0], splits["test"]) for seed in config["seeds"]]
+        # Akhiran _seen menandai acuan yang juga dilatih pada bentuk yang disembunyikan.
+        kind = arm.removesuffix("_seen")
+        data = (train_all, validation_all) if arm.endswith("_seen") else (train, validation)
+        tables[arm] = [score(train_head(*data, kind, rates[kind], seed, config)[0], splits["test"], every) for seed in config["seeds"]]
         print(arm, "complete", flush=True)
     return dict(rates=rates, correct=tables)
 
@@ -84,7 +96,13 @@ def main():
         if not output.exists():
             output.write_text(json.dumps(run_model(source, config, arguments)) + "\n", encoding="utf-8")
         results[name] = json.loads(output.read_text(encoding="utf-8"))
-    report = judge({name: r["correct"] for name, r in results.items()}, config)
+    correct = {name: r["correct"] for name, r in results.items()}
+    if "families" in config:
+        items = short_answers.make_items("test", config["subjects_per_event"]["test"], config["data_seed"])
+        rule = {form: [short_answers.count_rule(i) == bool(i["label"]) for i in items if i["form"] == form] for form in short_answers.FORMS}
+        report = short_answers.judge_both(correct, {f: sum(v) / len(v) for f, v in rule.items()}, config)
+    else:
+        report = judge(correct, config)
     report["rates"] = {name: r["rates"] for name, r in results.items()}
     (folder / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))

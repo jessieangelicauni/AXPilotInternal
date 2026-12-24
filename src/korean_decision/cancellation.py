@@ -77,10 +77,11 @@ HELD_OUT = {
 
 
 # Menyusun satu contoh serta posisi karakter dari negasi yang relevan.
-def build(event, subject, other, form):
+def build(event, subject, other, form, forms=None, extra=None):
     thing, past, adn, ji = event
-    template, label = {**SEEN, **HELD_OUT}[form]
-    marked = template.format(s=subject, t=other, o=thing, past=past, adn=adn, ji=ji,
+    template, label = (forms or {**SEEN, **HELD_OUT})[form]
+    # Potongan tambahan dapat memuat tanda [] sendiri, misalnya "[안]".
+    marked = template.format(**(extra or {}), s=subject, t=other, o=thing, past=past, adn=adn, ji=ji,
                              but=past[:-1] + "지만", and_=past[:-1] + "고")
     prefix = f"질문: {subject}는 {thing} {past[:-1]}습니까?\n글: "
     text, spans = prefix, []
@@ -204,12 +205,12 @@ def train_head(train, validation, kind, rate, seed, config):
 
 
 # Menerapkan aturan yang di-commit pada tabel benar/salah [arm][seed][event][form].
-def judge(correct, config):
+def judge(correct, config, forms=None, seen_forms=None):
     import numpy
 
-    forms = list(SEEN) + list(HELD_OUT)
+    forms, seen_forms = forms or list(SEEN) + list(HELD_OUT), seen_forms or list(SEEN)
     yes, no = [forms.index(f) for f in config["primary_yes"]], [forms.index(f) for f in config["primary_no"]]
-    seen = [forms.index(f) for f in SEEN]
+    seen = [forms.index(f) for f in seen_forms]
     generator = numpy.random.default_rng(config["bootstrap_seed"])
     result = {}
     for model, arms in correct.items():

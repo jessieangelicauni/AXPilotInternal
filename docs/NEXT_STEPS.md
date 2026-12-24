@@ -3,9 +3,10 @@
 **Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
 Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
 
-1. Selesaikan uji koherensi; lihat [COHERENCE_TEST.md](COHERENCE_TEST.md). Hasil model kecil sudah tidak memenuhi
-   aturan, jadi arah berikutnya perlu dipilih lagi. Memori kata juga gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md).
-2. Tulis uji penghentian untuk arah baru beserta aturan lulusnya, lalu commit sebelum membaca hasil.
+1. Arah aktif: negasi ganda Korea. Uji tanpa training lulus; lihat [DOUBLE_NEGATION.md](DOUBLE_NEGATION.md).
+   Memori kata dan koherensi gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md) dan [COHERENCE_TEST.md](COHERENCE_TEST.md).
+2. Bandingkan head biasa dengan head pembatal negasi. Keduanya dilatih tanpa negasi ganda, dengan ukuran dan label
+   yang sama. Hentikan arah ini jika head biasa sama baiknya. Commit aturannya sebelum membaca hasil.
 3. Di laptop, jalankan `python scripts/run_study.py speed`. Perintah ini mengukur waktu per langkah
    dan memori pada RTX 5050, lalu memproyeksikan jam seluruh studi terhadap batas 48 jam.
 4. Pakai ulang runner, pembagian data, segel, dan perbandingan berpasangan di `study.py` untuk arah baru.

@@ -245,7 +245,7 @@ S_{\text{clause}} = (1-g)\, S_{\text{seq}} + g \Big( S_0 + \sum_{p} (S_p - S_0) 
 
 - **Why a gate:** unmarked phrases depend on order, and reordering can shift emphasis. Full invariance would be linguistically wrong.
 - **Closest work:** Set-LLM treats sets supplied by the user. No clause-level version for case-marking languages was found.
-- **Test:** meaning-preserving reorderings checked by native speakers, against sequential training with the same reordered data.
+- **Test:** meaning-preserving reorderings produced by fixed rules, against sequential training with the same reordered data.
 - **Stop if:** data augmentation alone gives the same robustness.
 
 ### Design 3: Verb endings as state operators
@@ -305,4 +305,4 @@ M is the probability that exactly one option holds, so a low M signals â€œnoneâ€
 - **No GPU was available.** Memory fit and training time are calculations.
 - **The novelty check is incomplete.** Several long papers were read only in part. Two could not be opened: arXiv 2611.16321 on adaptive computation, and 2612.23866 on jina-decision. Repeat the search before submission.
 - **The closest rivals are mostly arXiv preprints.** They are used here only to test novelty. They are not proposed as sources for your literature review.
-- **The Korean assumptions need checking.** A native speaker or linguist should confirm when reordering case-marked phrases keeps the meaning.
+- **The Korean assumptions need checking.** Limit reordering to case-marked patterns whose meaning is documented in published Korean grammar.

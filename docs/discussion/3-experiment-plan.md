@@ -71,7 +71,7 @@ These figures cover item sampling only; seed variation makes them larger. The KL
 
 **Leakage checks.** Remove exact and near duplicates between training and every test set, and publish the removed IDs. State that contamination of the backbone’s pretraining cannot be ruled out for any public benchmark.
 
-**New Korean items, if the claim needs them.** Write about 1,000 items as minimal pairs: one version changes the fact, the other changes only the wording. Three native speakers label each item before any model sees it, and the paper reports their agreement. No earlier project result can replace this step, because the style pilot’s 72 pairs were never checked by native speakers.
+**New Korean items, if the claim needs them.** Write about 1,000 items as minimal pairs: one version changes the fact, the other changes only the wording. Labels follow from the rule that builds each sentence, and the paper publishes the rules and says so. The style pilot’s 72 pairs do not meet this standard and stay exploratory.
 
 ## Baselines
 
@@ -181,7 +181,7 @@ The time budget covers three unseen families: CLIcK, KoNUBench and Belebele. The
 - **Unseen task family:** train on none of CLIcK, HAE-RAE, KoNUBench, Belebele and HellaSwag.
 - **Unseen wording:** rewrite each question and its options without changing the answer.
 - **Option changes:** shuffle the order, rename the labels, and vary the number of options from 2 to 10. Report how often the answer flips.
-- **Korean surface noise:** vary spacing, honorific level and common typos. A native speaker confirms that a sample of the labels is unchanged.
+- **Korean surface noise:** vary spacing, honorific level and common typos. Use only rule-based edits that cannot change the label.
 
 ## Calibration and selective prediction
 
@@ -246,7 +246,7 @@ The first three are the most likely to sink this project.
 | Baselines tuned less than the proposal | “The adapter baseline collapsed.” | Give every arm the same number of trials, and show them |
 | Different backbones or data across arms | “The gain comes from Qwen, not the method.” | Make the claim only within a backbone |
 | Contaminated Jev-style comparisons | “These models trained on your tests.” | Compare on unseen families and disclose unknown training data |
-| Korean claim with translated or unchecked data | “No native speaker verified this.” | Three native annotators, with agreement reported |
+| Korean claim with translated or generated data | “How are these labels known to be right?” | Public Korean benchmarks for the main claim; published construction rules for generated items |
 | Calibration shown by one number in one domain | “Expected calibration error depends on binning.” | Log loss, Brier, debiased error and shift tests |
 | Claiming to reproduce Jev | “Jev’s architecture is not public.” | Say “Jev-style interface” and claim nothing about its internals |
 | Speed claims from the head alone | “The backbone still has to run.” | Report end-to-end latency |
@@ -323,7 +323,7 @@ None of the five overtakes segmentation-consistent memory at 3.90. The designs c
 
 The code analysis puts the commutative option merge first. It scores lower here for two reasons: it has no Korean motivation, and it is essentially the option-write idea above, whose expected gain is too small to detect. In the code analysis’s own small synthetic test, a simpler block placed after the backbone did as well as the merge. The single evidence score fails the originality gate.
 
-The two Korean designs would sit third and fourth overall. Both need test items checked by native speakers, which the segmentation idea avoids.
+The two Korean designs would sit third and fourth overall. Both need new test items built by rule, which the segmentation idea avoids.
 
 ## Sources
 

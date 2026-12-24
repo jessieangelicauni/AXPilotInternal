@@ -35,7 +35,7 @@ Pilot membuat 72 pasangan dari 24 skenario sintetis dalam enam keluarga. Hipotes
 - RoBERTa menjawab 26,4% contoh literal dan 47,2% contoh alami.
 - Pada cakupan yang sama sebesar 50%, akurasi Qwen turun dari 75,0% ke 63,9%, dan RoBERTa turun dari 58,3% ke 38,9%.
 
-**Keputusan.** Arah perubahan cakupan berbeda antarbackbone, dan keluarga skenario tempat tinggal menyumbang banyak perubahan. Label yang dimaksudkan, kesetaraan makna, dan pemisahan gaya belum diperiksa penutur asli. Hasil ini dipertahankan sebagai eksplorasi. Konfirmasi memerlukan teks baru dari keluarga berbeda dan penilaian independen yang diselesaikan sebelum melihat prediksi model. [Hasil agregat](../research/results/korean_nli_style_pilot.json) · [Panduan penilai](../research/korean_nli_style/REVIEW.md)
+**Keputusan.** Arah perubahan cakupan berbeda antarbackbone, dan keluarga skenario tempat tinggal menyumbang banyak perubahan. Label dan kesetaraan makna berasal dari pembuat contoh dan tidak diverifikasi terpisah. Hasil ini hanya eksplorasi dan tidak dipakai sebagai bukti dalam paper. [Hasil agregat](../research/results/korean_nli_style_pilot.json)
 
 ## 5. Sinyal dari penghapusan dan penggantian premis
 
@@ -64,6 +64,6 @@ Gated DeltaNet meluruhkan memori pada setiap token. Kata Korea yang dipecah menj
 
 ## Posisi untuk pengembangan berikutnya
 
-Masalah yang sudah terukur adalah berubahnya cakupan dan keandalan prediksi ketika domain atau redaksi berubah. Kandidat yang belum diuji secara memadai adalah penggunaan bukti spesifik yang mendukung atau membantah hipotesis. Evaluasi yang dapat membedakan perubahan fakta dari perubahan redaksi akan menguji mekanisme tersebut secara langsung. Ukuran keberhasilan yang relevan adalah lebih sedikit jawaban salah pada cakupan dan jumlah label yang sama dibanding baseline terbaik, pada contoh baru dengan penilaian manusia.
+Masalah yang sudah terukur adalah berubahnya cakupan dan keandalan prediksi ketika domain atau redaksi berubah. Kandidat yang belum diuji secara memadai adalah penggunaan bukti spesifik yang mendukung atau membantah hipotesis. Evaluasi yang dapat membedakan perubahan fakta dari perubahan redaksi akan menguji mekanisme tersebut secara langsung. Ukuran keberhasilan yang relevan adalah lebih sedikit jawaban salah pada cakupan dan jumlah label yang sama dibanding baseline terbaik, pada benchmark publik atau contoh baru yang labelnya ditentukan oleh aturan pembentukannya.
 
 Kode dan hasil agregat tersedia di repository. Data mentah, cache fitur, bobot model, checkpoint, dan prediksi per contoh tetap mengikuti aturan pengecualian Git. [Peta kode dan artefak](../research/results/README.md)

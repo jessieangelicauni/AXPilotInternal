@@ -50,6 +50,9 @@ These are copies made on 24 December 2026. Later edits to the online versions do
    main one. The 2B model checks that a result is not a fluke of one size. Xevn-4B and K-Decision use the same family. If
    2B is too slow, the study can run on 0.8B alone with a weaker claim.
 5. **Move to another laptop.** Jessie asked to stop, push everything and save the discussion in GitHub.
+6. **Jessie chose Korean double negation**, starting with a test that needs no training.
+7. **No human checking or annotation in the study.** Labels come from public benchmarks or from how a sentence is
+   built. The paper must describe its data that way.
 
 ## Where the coherence test stands
 
@@ -62,6 +65,6 @@ These are copies made on 24 December 2026. Later edits to the online versions do
 ## Open questions
 
 - Which direction comes next. The remaining options on the last card were Korean double negation and case-marked phrases
-  in memory. Both need new test items checked by native speakers.
+  in memory. Jessie has since chosen double negation; see [DOUBLE_NEGATION.md](../DOUBLE_NEGATION.md).
 - Real speed and memory on the RTX 5050. Nothing has been measured there yet.
 - The manuscript still describes the old negation head. Rewrite it after a direction passes its first test.

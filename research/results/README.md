@@ -7,7 +7,7 @@
 | Pilot sumber SentiNeg | [Hasil per seed](sentineg_origin_pilot.json) dan prosedur di laporan |
 | Pilot transfer kalibrasi | [Pilot](../kornli_confidence/pilot.py) dan [hasil](kornli_confidence_pilot.json) |
 | Validasi dua backbone | [Runner](../kornli_confidence/validate.py), [analisis](../kornli_confidence/analyze.py), [hasil](kornli_confidence_validation.json), [interval](kornli_fixed_threshold_intervals.json) dan [grafik](kornli_risk_coverage.png) |
-| Pilot redaksi literal dan alami | [Runner](../korean_nli_style/pilot.py), [panduan penilai](../korean_nli_style/REVIEW.md), [hasil](korean_nli_style_pilot.json) dan [diagnostik](korean_nli_style_diagnostics.json) |
+| Pilot redaksi literal dan alami | [Runner](../korean_nli_style/pilot.py), [penjelasan](../korean_nli_style/README.md), [hasil](korean_nli_style_pilot.json) dan [diagnostik](korean_nli_style_diagnostics.json) |
 | Uji pemisahan token dan memori kata | [Runner](../../scripts/run_split_test.py), [aturan](../../configs/split_test.json), [penjelasan](../../docs/WORD_MEMORY.md) dan [hasil](word_split_stop_test.json) |
 | Intervensi premis | [Runner dan prasyarat](../premise_selective/README.md) dan [hasil](premise_selective.json) |
 

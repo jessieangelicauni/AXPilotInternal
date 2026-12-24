@@ -55,6 +55,6 @@ Head-only checkpoints do not resume optimizer/RNG state.
   No overfull boxes were reported. These are distinct from test failures.
 - PDF and Overleaf package use the current FFN and sigmoid attention names.
 
-No Korean benchmark training, native-reviewed annotation, accuracy improvement,
+No Korean benchmark training, new Korean annotation, accuracy improvement,
 probability calibration result, RTX 5050 measurement, or pretrained 8 GB fit has
 been established. No unresolved failure is known in the executed paths.

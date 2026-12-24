@@ -1,0 +1,8 @@
+{"questions": 450, "distractors": 14, "seed": 20261225, "batch": 4,
+ "source_limitation": "Attention Amnesia in Hybrid LLMs, EMNLP 2026 main.816: whether the damage and its repair extend beyond long reasoning training is open.",
+ "data": "Belebele (public, CC BY-SA 4.0), Korean and English. Long inputs join published passages unchanged; no text is written for this test.",
+ "rule": {"written": "2026-12-24, before any adapter was scored on Belebele",
+  "conditions": "SHORT: the passage alone. LONG: the same passage first, then 14 other Belebele passages, then the question.",
+  "loss": "accuracy on SHORT minus accuracy on LONG",
+  "problem_exists": "In Korean, for arm ko or both, the loss is at least 3 points larger than for the untrained model, with the 95% paired interval above 0.",
+  "otherwise": "Short-answer training does not damage distant recall enough to study. Direction 1 is dropped."}}

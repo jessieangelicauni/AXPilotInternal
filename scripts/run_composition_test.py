@@ -50,10 +50,18 @@ def load_features(name, source, config, arguments, folder):
     else:
         tokenizer, model = load_backbone(source, config, arguments)
         data = {}
+        begin = time.perf_counter()
         for split, rows in items.items():
             data[split] = encode(model, tokenizer, rows, dtype=torch.bfloat16)
             print(name, split, len(rows), "encoded", flush=True)
         torch.save(data, cache)
+        # Waktu dan memori nyata dipakai untuk memperkirakan jam seluruh studi.
+        count, seconds = sum(map(len, items.values())), time.perf_counter() - begin
+        memory = torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else None
+        speed = dict(model=name, texts=count, seconds=round(seconds, 1), per_second=round(count / seconds, 1), peak_gib=memory,
+                     device=torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu")
+        (folder / (name + "_speed.json")).write_text(json.dumps(speed) + "\n", encoding="utf-8")
+        print(speed, flush=True)
     # Data training berada di GPU; data test yang besar dipindahkan sedikit demi sedikit saat dinilai.
     device = {split: arguments.device if split in ("train", "validation") else "cpu" for split in data}
     return items, {split: [x.to(device[split]) for x in values] for split, values in data.items()}

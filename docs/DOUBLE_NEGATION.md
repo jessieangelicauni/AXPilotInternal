@@ -1,4 +1,8 @@
-# Uji awal negasi ganda Korea
+# Negasi ganda Korea dan jawaban 응/아니
+
+**Status: dihentikan sebelum uji akhir** (lihat uji keempat). Uji pertama dan kedua lulus, uji ketiga dan keempat gagal.
+
+## Uji pertama: apakah masalahnya ada?
 
 **Hasil: lulus.** Qwen3.5-0.8B dan 2B memahami kalimat biasa dan negasi tunggal, tetapi sering salah membaca negasi ganda.
 Uji ini hanya membuktikan bahwa masalahnya ada. Belum ada bukti bahwa layer baru dapat memperbaikinya.
@@ -81,6 +85,34 @@ memang tidak pernah memuat dua kata negasi sekaligus.
 
 Arti jawaban "응/아니" tanpa kalimat lanjutan disimpulkan dari Kim, Kim dan Nam (Lingua 310, 2024). Studi itu memakai
 응 atau 아니 yang diikuti kalimat lengkap, jadi pembacaan ini adalah inferensi, bukan temuan mereka.
+
+## Uji keempat: data training yang sama untuk semua head
+
+**Hasil: berhenti sebelum uji akhir.** 300 kata kerja test tidak pernah dibuka dan tidak ada training panjang di laptop.
+Semua angka di bawah berasal dari kata kerja pengembangan pada Qwen3.5-0.8B, 3 seed.
+
+Layer diperbaiki lebih dahulu: setiap kata negasi dinilai tanpa melihat kata negasi lain (`gated_head.py`).
+[Aturan](../configs/composition_dev2.json) meminta layer kehilangan paling banyak 2 poin pada bentuk yang sudah dilihat.
+Layer kehilangan 4,8 poin. Dengan data tiga kali lebih banyak ([gladi](../configs/composition_dev3.json)) kehilangannya
+masih 3,5 poin, dan skor negasi ganda turun ke 79,4%. Menurut aturan yang di-commit, uji A gagal dan arah ini berhenti.
+
+| Balanced accuracy, 0.8B | Biasa | Belajar | Ala QuasiNet | Layer |
+|---|---|---|---|---|
+| A: negasi ganda tanpa contoh | 50,0% | 50,0% | 54,3% | 95,0% |
+| A: 응/아니 tanpa contoh | 50,0% | 50,0% | 50,0% | 98,3% |
+| B: pasangan negasi baru, data sama | 98,5% | 99,7% | 98,9% | 96,0% |
+| C: dari kalimat ke percakapan | 50,0% | 49,8% | 55,0% | 96,5% |
+| C: dari percakapan ke kalimat | 50,0% | 50,0% | 52,5% | 81,8% |
+| E: dua lawan tiga negasi | 48,6% | 49,8% | 77,4% | 96,6% |
+| Bentuk yang sudah dilihat (uji A) | 97,3% | 96,6% | 96,7% | 92,5% |
+
+**Yang tetap benar.** Layer jauh lebih baik pada kombinasi yang tidak ada di training, termasuk pindah dari kalimat ke
+percakapan dan dari dua ke tiga negasi. **Yang gagal.** Layer lebih buruk pada kalimat biasa, dan tidak membantu untuk
+pasangan negasi baru setelah head biasa melihat pasangan lain. Kesalahannya terkumpul pada negasi tentang orang lain.
+
+Versi pertama tanpa penyembunyian juga gagal pada aturan yang sama (turun 6,5 sampai 7,6 poin). Qwen3.5-2B tidak
+diselesaikan untuk uji ini, karena aturan harus dipenuhi pada kedua model. Model yang lebih besar, encoder Korea, dan
+kalibrasi belum diuji. [Hasil](../research/results/composition_dev2.json)
 
 ## Mengulang uji pertama
 

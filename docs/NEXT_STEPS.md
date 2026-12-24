@@ -3,15 +3,12 @@
 **Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
 Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
 
-1. Arah aktif: negasi ganda Korea. Uji tanpa training lulus; lihat [DOUBLE_NEGATION.md](DOUBLE_NEGATION.md).
-   Memori kata dan koherensi gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md) dan [COHERENCE_TEST.md](COHERENCE_TEST.md).
-2. Head pembatal mengalahkan head biasa pada negasi ganda yang belum dilihat, tetapi melatih head biasa dengan negasi
-   ganda masih lebih baik. Uji gabungan dengan jawaban "응/아니" gagal pada satu syarat di 0.8B. Berikutnya: uji dengan data
-   training yang sama untuk semua head.
-3. Di laptop, jalankan `python scripts/run_study.py speed`. Perintah ini mengukur waktu per langkah
-   dan memori pada RTX 5050, lalu memproyeksikan jam seluruh studi terhadap batas 48 jam.
+1. Negasi ganda dan 응/아니 dihentikan sebelum uji akhir; lihat [DOUBLE_NEGATION.md](DOUBLE_NEGATION.md). Arah baru
+   belum dipilih. Memori kata dan koherensi juga gagal; lihat [WORD_MEMORY.md](WORD_MEMORY.md) dan [COHERENCE_TEST.md](COHERENCE_TEST.md).
+2. Untuk arah baru, jalankan uji singkat dengan aturan yang di-commit lebih dahulu, sebelum memakai laptop.
+3. Kecepatan RTX 5050 yang terukur: 86 teks pendek per detik dan puncak 1,6 GiB pada Qwen3.5-0.8B beku.
 4. Pakai ulang runner, pembagian data, segel, dan perbandingan berpasangan di `study.py` untuk arah baru.
-5. Naskah di `manuscript/` masih menjelaskan head negasi lama. Tulis ulang setelah suatu arah lulus uji awal.
+5. Naskah di `manuscript/` menjelaskan head hasil kali tanda yang sudah dihentikan. Jangan dikirim ke jurnal.
 
 Head negasi lama tetap tersedia: [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md). Tandai seluruh kata negasi
 saat menganotasi ("않았다", "없다", "아니다"), karena Qwen menggabungkan akar negasi dengan akhirannya.

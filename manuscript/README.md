@@ -1,5 +1,7 @@
 # Naskah: head hasil kali tanda untuk negasi Korea
 
+**Status: dihentikan.** Layer ini gagal pada aturannya sebelum uji akhir, jadi naskah ini belum boleh dikirim.
+
 Naskah menjelaskan `GatedHead` di `src/korean_decision/gated_head.py` dan uji A sampai E di
 `scripts/run_composition_test.py`. Angka di Tabel III dan IV berasal dari uji yang aturannya di-commit lebih dahulu:
 [DOUBLE_NEGATION.md](../docs/DOUBLE_NEGATION.md). Hasil uji akhir masih ditandai Pending dan hanya boleh diisi dari run

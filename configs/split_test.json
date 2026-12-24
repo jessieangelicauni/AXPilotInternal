@@ -10,6 +10,7 @@
   "item_seed": 42,
   "resplit_seeds": [1, 2],
   "resplit_rate": 0.5,
+  "dtype": "bfloat16",
   "bootstrap_draws": 5000,
   "bootstrap_seed": 7,
   "measure": "Jensen-Shannon divergence (nats) between answer probabilities on original and re-split tokens, after one temperature per model and task fitted on original tokens; mean over re-splits, then items, then tasks",

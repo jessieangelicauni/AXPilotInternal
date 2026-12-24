@@ -51,6 +51,9 @@ TEST_EVENTS = [tuple(line.split("|")) for line in """
 """.strip().splitlines()]
 NAMES = {"train": "민수 지우 현서 서아 은서 태호 수지 영재 미주 준서 유나 진우".split(),
          "validation": "세라 보라 민지 재희".split(), "calibration": "재호 은지 영수 지아".split(),
+         # Daftar panjang untuk training besar, agar head belajar mencocokkan orang dan bukan menghafal nama.
+         "train_many": """민수 지우 현서 서아 은서 태호 수지 영재 미주 준서 유나 진우 하나 지호 민호 서우 예나 도하 시우 은호 재이 태리 수아 지유
+         민주 윤아 현우 준호 상호 경미 영미 순이 철수 영희 동수 미나 가희 나래 다해 라희 보미 세나 아라 유리 주아 채아 태희 해나 혜미 효주""".split(),
          "test": "소라 윤서 경수 혜리 승호 나미 은주 상우".split()}
 
 # Tanda [] menandai negasi yang mengenai peristiwa yang ditanyakan; negasi orang lain tidak ditandai.

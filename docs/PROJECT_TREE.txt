@@ -1,4 +1,4 @@
-AXPilotInternal/
+AXPilotInternalProject/
 |-- configs/
 |   |-- cpu_qwen_smoke.json
 |   |-- data_sources.json
@@ -7,6 +7,8 @@ AXPilotInternal/
 |   |-- rtx5050_qwen.json
 |   `-- screening.json
 |-- docs/
+|   |-- ATTENTION_CLASSIFIER.md
+|   |-- ATTENTION_VERIFICATION.md
 |   |-- CODING_STYLE.md
 |   |-- COVERAGE.md
 |   |-- DATASETS.md
@@ -20,9 +22,12 @@ AXPilotInternal/
 |   |-- PILOT_RESULTS.md
 |   |-- PRD.md
 |   |-- PROJECT_TREE.txt
+|   |-- Q1_RESEARCH_ASSESSMENT.md
 |   |-- QWEN.md
-|   `-- SCREENING.md
+|   |-- SCREENING.md
+|   `-- TERMINOLOGY.md
 |-- examples/
+|   |-- attention_synthetic.py
 |   `-- qwen_synthetic.py
 |-- manuscript/
 |   |-- main.log
@@ -41,6 +46,27 @@ AXPilotInternal/
 |   |   |-- lora_study_status.py
 |   |   |-- run_lora_comparison.py
 |   |   `-- summarize_lora_comparison.py
+|   |-- korean_nli_style/
+|   |   |-- pilot.py
+|   |   `-- REVIEW.md
+|   |-- kornli_confidence/
+|   |   |-- analyze.py
+|   |   |-- pilot.py
+|   |   `-- validate.py
+|   |-- premise_selective/
+|   |   |-- README.md
+|   |   `-- run.py
+|   |-- results/
+|   |   |-- korean_nli_style_diagnostics.json
+|   |   |-- korean_nli_style_pilot.json
+|   |   |-- kornli_confidence_pilot.json
+|   |   |-- kornli_confidence_validation.json
+|   |   |-- kornli_fixed_threshold_intervals.json
+|   |   |-- kornli_risk_coverage.png
+|   |   |-- premise_selective.json
+|   |   |-- README.md
+|   |   `-- sentineg_origin_pilot.json
+|   |-- source_audit/
 |   `-- SOURCES.md
 |-- scripts/
 |   |-- build_references.py
@@ -75,6 +101,11 @@ AXPilotInternal/
 |   `-- korean_decision/
 |       |-- __init__.py
 |       |-- answer_order.py
+|       |-- attention_checkpoint.py
+|       |-- attention_data.py
+|       |-- attention_head.py
+|       |-- attention_loss.py
+|       |-- attention_model.py
 |       |-- config.py
 |       |-- controls.py
 |       |-- data.py
@@ -101,6 +132,7 @@ AXPilotInternal/
 |-- tests/
 |   |-- conftest.py
 |   |-- test_answer_order.py
+|   |-- test_attention.py
 |   |-- test_compare_runs.py
 |   |-- test_controls.py
 |   |-- test_data.py

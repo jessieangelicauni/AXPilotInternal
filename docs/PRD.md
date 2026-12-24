@@ -1,3 +1,22 @@
+# PRD aktif: FFN and Sigmoid Attention Classifier
+
+Nama layer dan API mengikuti [TERMINOLOGY.md](TERMINOLOGY.md).
+Implementasi dan batasnya: [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md).
+
+Tujuan: menguji apakah Attention-based Residual Update membantu keputusan Korea
+dibanding Linear Classifier, MLP Classifier, Attention Pooling Classifier, dan
+Bottleneck FFN with Auxiliary Supervision pada Frozen Qwen Backbone yang sama.
+Default: hidden size 1024, FFN size 32, tiga kelas, 77.862 parameter head.
+Negation/predicate token classification dan attention supervision hanya memakai
+anotasi training; forward tidak menerima anotasi.
+
+Kriteria implementasi: validasi tensor, pemeriksaan NaN/Inf, gradien finite,
+backbone beku/eval, checkpoint head, kontrol supervisi bersama, serta ablasi
+attention learned/uniform/shifted. Biaya GPU, manfaat pada data Korea nyata,
+dan perbedaan dari metode terdahulu masih harus diperiksa.
+
+## PRD studi empiris sebelumnya
+
 # PRD: Frozen Qwen dan ukuran data training
 
 Tujuan: menguji kapan classifier sederhana cukup dan apakah LoReFT membantu pada 10%, 25%, 50%, serta 100% train Korea. Qwen3-0.6B tetap beku; hanya head dilatih. Kontribusi empiris, bukan arsitektur baru.

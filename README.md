@@ -1,24 +1,33 @@
-# Korean scope-aware decision prototype
+# FFN and Sigmoid Attention Classifier
 
-Jalur baru menguji hubungan negasi dengan bagian teks yang dipengaruhinya pada
-backbone beku, tanpa LoRA. Statusnya adalah prototipe yang dapat diuji, bukan
-bukti novelty atau hasil benchmark.
+Arsitektur aktif: **Frozen Qwen with an FFN and Sigmoid Attention Classification Head**.
 
-Panduan arsitektur, anotasi, kontrol, dan perintah GPU:
-[SCOPE_DECISION.md](docs/SCOPE_DECISION.md).
+Frozen Qwen Backbone menghasilkan fitur token. Bottleneck FFN, Negation Token
+Classifier, Predicate Token Classifier, dan Sigmoid Attention mempelajari
+representasi untuk Attention-based Residual Update. Attention Pooling dan
+Classification Head menghasilkan probabilitas kelas tetap. Bobot Qwen beku
+dan jalur ini tidak memakai LoRA.
+
+Panduan: [ATTENTION_CLASSIFIER.md](docs/ATTENTION_CLASSIFIER.md).
+Istilah resmi: [TERMINOLOGY.md](docs/TERMINOLOGY.md).
+Hasil tes: [ATTENTION_VERIFICATION.md](docs/ATTENTION_VERIFICATION.md).
 
     python -m pip install -e ".[data,test]"
-    python -m pytest tests/test_scope.py -q
-    python examples/scope_synthetic.py
+    python -m pytest tests/test_attention.py -q
+    python examples/attention_synthetic.py
 
-Contoh default memakai Qwen acak kecil untuk memeriksa forward/backward dan
-checkpoint. Untuk pengukuran bobot asli di GPU, gunakan perintah pretrained
-pada panduan. Anotasi Korea dari penutur asli dan eksperimen konfirmasi masih
-diperlukan. Bobot dan dataset besar disiapkan kembali dari sumber resmi.
+Pemeriksaan GPU dengan bobot Qwen asli dan input/target sintetis:
 
-Bagian berikut merekam studi empiris sebelumnya. Runner screening dan benchmark
-lama bukan runner training untuk head scope. Catatan eksperimen lama dipertahankan
-agar kandidat yang sudah dihentikan tidak diklaim kembali sebagai hasil baru.
+    python examples/attention_synthetic.py --pretrained --device cuda --length 256 --batch-size 2
+
+Checkpoint head memakai format attention-head-v1 dan dibuat ulang melalui
+perintah baru. Contoh default tidak mengunduh bobot. Belum ada bukti peningkatan
+akurasi atau novelty yang terkonfirmasi. Anotasi Korea yang diperiksa penutur
+asli dan eksperimen konfirmasi masih diperlukan.
+
+Bagian berikut adalah studi empiris sebelumnya. Runner screening dan benchmark
+lama bukan runner training untuk classifier aktif. Catatan hasil historis
+dipertahankan agar temuan lama tidak dilaporkan sebagai hasil baru.
 
 ## Studi empiris sebelumnya
 

@@ -2,23 +2,23 @@
 
 import torch
 from torch import nn
-from .scope_head import ScopeConfig, ScopeHead
+from .attention_head import AttentionConfig, AttentionHead
 from .validation import shape
 
 
-class ScopeDecisionModel(nn.Module):
+class AttentionDecisionModel(nn.Module):
     # Membekukan backbone agar perbandingan head tidak bercampur dengan perubahan LoRA.
-    def __init__(self, encoder, config, variant="scope", binding_mode="learned"):
+    def __init__(self, encoder, config, variant="sigmoid_attention", attention_mode="learned"):
         super().__init__()
         if not isinstance(encoder, nn.Module):
             raise TypeError("encoder must be a PyTorch module")
-        if not isinstance(config, ScopeConfig):
-            raise TypeError("ScopeConfig required")
+        if not isinstance(config, AttentionConfig):
+            raise TypeError("AttentionConfig required")
         if any("LoRALinear" == type(layer).__name__ for layer in encoder.modules()):
             raise ValueError("use a clean shared backbone without LoRA")
         self.encoder = encoder.requires_grad_(False)
         self.encoder.eval()
-        self.head = ScopeHead(config, variant, binding_mode)
+        self.head = AttentionHead(config, variant, attention_mode)
 
     # Menjaga dropout backbone tetap mati saat head masuk mode training.
     def train(self, mode=True):

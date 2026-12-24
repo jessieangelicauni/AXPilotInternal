@@ -1,3 +1,20 @@
+# Menjalankan FFN and Sigmoid Attention Classifier di laptop lain
+
+Nama API dan file mengikuti [TERMINOLOGY.md](TERMINOLOGY.md).
+Setelah menyiapkan PyTorch CUDA sesuai petunjuk lingkungan di bawah, jalankan
+dari root repo:
+
+    python -m pip install -e ".[data,test]"
+    python -m pytest tests/test_attention.py -q
+    python examples/attention_synthetic.py
+    python examples/attention_synthetic.py --pretrained --device cuda --length 256 --batch-size 2
+
+Perintah terakhir dapat mengunduh bobot Qwen3-0.6B dan memakai input/target
+sintetis. Baca [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md) untuk arti
+angka memori, checkpoint baru, serta batas pengujian.
+
+## Lingkungan dan studi empiris sebelumnya
+
 # Menjalankan di laptop lain
 
 ## Clone dan lingkungan Python

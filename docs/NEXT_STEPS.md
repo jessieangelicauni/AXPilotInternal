@@ -1,3 +1,19 @@
+# Langkah aktif: FFN and Sigmoid Attention Classifier
+
+1. Ikuti [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md) dan gunakan nama dalam
+   [TERMINOLOGY.md](TERMINOLOGY.md).
+2. Jalankan `python -m pytest tests/test_attention.py -q` dan
+   `python examples/attention_synthetic.py`.
+3. Pada laptop CUDA, jalankan contoh dengan `--pretrained --device cuda`.
+   Ini pemeriksaan mekanisme/memori, bukan hasil benchmark.
+4. Siapkan anotasi negasi, predikat, dan scope yang diperiksa penutur asli.
+5. Tetapkan split berdasarkan sumber/konstruksi dan kontrol supervisi yang sama
+   sebelum eksperimen. Gunakan data konfirmasi baru.
+6. Periksa perbedaan mekanisme dari R-BSL, CL-GSAN, dan penelitian terdekat
+   sebelum membuat klaim novelty.
+
+## Catatan langkah studi empiris sebelumnya
+
 # Langkah berikutnya: screening sebelum benchmark lengkap
 
 ## Keputusan terakhir

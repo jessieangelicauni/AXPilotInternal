@@ -195,6 +195,8 @@ def main():
         if not output.exists():
             result = run_model(name, source, config, arguments, folder)
             output.write_bytes(gzip.compress(json.dumps(result).encode(), mtime=0))
+            # Fitur berukuran gigabyte dan dapat dibuat ulang, jadi tidak disimpan setelah model selesai.
+            (folder / (name + "_features.pt")).unlink(missing_ok=True)
         result = json.loads(gzip.decompress(output.read_bytes()))
         scores[name], seen[name], examples[name] = score_model(result, config)
     report = dict(judge(scores, seen, config), seen_forms=seen, examples=examples)

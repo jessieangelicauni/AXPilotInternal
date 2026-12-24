@@ -1,6 +1,7 @@
 """Equal-data tests of negation composition: every head trains on the same composed examples."""
 
 import random
+import re
 
 from .cancellation import NAMES, build
 from .short_answers import DIALOGUE_HELD, DIALOGUE_SEEN, short_negation
@@ -14,6 +15,7 @@ OUTER = {
     "wrong": "{fin}는 말은 [틀렸]다",
 }
 PAIRS = [(i, o) for i in INNER for o in OUTER]
+NEGATORS = re.compile(r"않|못|없|아니|거짓|틀렸|(?<![가-힣])안(?= )")
 WORDS = ("안", "않", "못", "없", "아니", "거짓", "틀렸")
 
 
@@ -52,6 +54,7 @@ def forms_for(event):
         other = inner_forms(event, i, False)[0]
         forms["one", "inner_" + i] = ("{s}는 {o} " + fin + ".", 0)
         forms["one", "inner_fact_" + i] = ("{s}가 {o} " + mod + " 것은 사실이다.", 0)
+        forms["one", "inner_claim_" + i] = ("{s}가 {o} " + fin + "는 말은 사실이다.", 0)
         # Negasi orang lain, di depan dan di belakang.
         forms["one", "other_first_" + i] = ("{t}는 {o} " + other[:-1] + "지만 {s}는 {o} " + past + ".", 1)
         forms["one", "other_last_" + i] = ("{s}는 {o} " + past[:-1] + "지만 {t}는 {o} " + other + ".", 1)
@@ -82,7 +85,9 @@ def make_items(events, names, amounts, seed):
         for group, name in chosen:
             subject, other = draw.sample(NAMES[names], 2)
             item = build(event, subject, other, name, {name: forms[group, name]})
-            items.append(dict(item, group=group, event=number))
+            # Kata negasi yang tidak relevan juga diberi label, karena head memisahkan "negasi" dari "relevan".
+            others = [m.span() for m in NEGATORS.finditer(item["text"]) if m.start() >= item["start"] and m.span() not in item["spans"]]
+            items.append(dict(item, others=others, group=group, event=number))
     return items
 
 

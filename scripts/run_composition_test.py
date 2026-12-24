@@ -3,15 +3,20 @@
 import argparse
 import gzip
 import json
+import time
 from pathlib import Path
 import torch
 from huggingface_hub import snapshot_download
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
 from korean_decision.cancellation import TEST_EVENTS, encode, train_head
 from korean_decision.composition import balanced, held_pairs, judge, make_items, training_rows
 from korean_decision.double_negation import EVENTS
+from korean_decision.gated_head import GatedHead, gated_loss
 from korean_decision.short_answers import FRESH_EVENTS
 from run_split_test import FILES
+
+# Ablasi hanya dijalankan pada uji A dan memakai learning rate milik layer utama.
+ONLY_A = ("cancel_free", "cancel_open")
 
 
 # Kata kerja pengembangan berasal dari uji lama; uji akhir membaca daftar baru dari file.
@@ -20,7 +25,19 @@ def load_events(config):
         old = [e[1:] for e in EVENTS]
         return dict(train=old[:40] + TEST_EVENTS[:30], validation=old[40:] + TEST_EVENTS[30:], test=FRESH_EVENTS)
     lists = json.loads(Path(config["events"]).read_text(encoding="utf-8"))
-    return {split: [tuple(e) for e in lists[split]] for split in ("train", "validation", "test")}
+    return {split: [tuple(e) for e in lists[split]] for split in config["amounts"]}
+
+
+# Memuat backbone beku; encoder Korea dan model bahasa memakai kelas berbeda.
+def load_backbone(source, config, arguments):
+    path = str(Path(arguments.models) / source["name"].split("/")[1]) if arguments.models else snapshot_download(
+        source["name"], revision=source["revision"], allow_patterns=FILES + source.get("files", []))
+    kind = AutoModel if source.get("encoder") else AutoModelForCausalLM
+    model, info = kind.from_pretrained(path, dtype=getattr(torch, config["dtype"]), output_loading_info=True)
+    # Encoder boleh kehilangan pooler, karena head hanya memakai token.
+    if [k for k in info["missing_keys"] if "pooler" not in k] or info["mismatched_keys"]:
+        raise RuntimeError("incomplete weights: " + str(info))
+    return AutoTokenizer.from_pretrained(path), model.to(arguments.device).eval()
 
 
 # Membaca setiap teks sekali dengan backbone beku, lalu menyimpan fiturnya.
@@ -31,18 +48,15 @@ def load_features(name, source, config, arguments, folder):
     if cache.exists():
         data = torch.load(cache, weights_only=True)
     else:
-        path = str(Path(arguments.models) / source["name"].split("/")[1]) if arguments.models else snapshot_download(
-            source["name"], revision=source["revision"], allow_patterns=FILES)
-        tokenizer = AutoTokenizer.from_pretrained(path)
-        model, info = AutoModelForCausalLM.from_pretrained(path, dtype=getattr(torch, config["dtype"]), output_loading_info=True)
-        if info["missing_keys"] or info["mismatched_keys"]:
-            raise RuntimeError("incomplete weights: " + str(info))
-        model, data = model.to(arguments.device).eval(), {}
+        tokenizer, model = load_backbone(source, config, arguments)
+        data = {}
         for split, rows in items.items():
-            data[split] = encode(model, tokenizer, rows)
+            data[split] = encode(model, tokenizer, rows, dtype=torch.bfloat16)
             print(name, split, len(rows), "encoded", flush=True)
         torch.save(data, cache)
-    return items, {split: [x.to(arguments.device) for x in values] for split, values in data.items()}
+    # Data training berada di GPU; data test yang besar dipindahkan sedikit demi sedikit saat dinilai.
+    device = {split: arguments.device if split in ("train", "validation") else "cpu" for split in data}
+    return items, {split: [x.to(device[split]) for x in values] for split, values in data.items()}
 
 
 # Memilih baris sesuai aturan satu uji.
@@ -51,42 +65,79 @@ def pick(items, data, *rule):
     return [x[rows] for x in data]
 
 
-# Menjalankan semua uji untuk satu model; setiap logit test disimpan untuk analisis kalibrasi.
+# Menghitung logit per potongan agar data test tidak memenuhi memori GPU.
+@torch.no_grad()
+def predict(head, data):
+    device, rows = next(head.parameters()).device, []
+    for begin in range(0, len(data[3]), 1024):
+        rows += head(data[0][begin:begin + 1024].to(device), data[1][begin:begin + 1024].to(device))[0].tolist()
+    return [round(x, 3) for x in rows]
+
+
+# Menyusun daftar run; urutannya tetap sehingga run yang terputus dapat dilanjutkan.
+def plan_runs(source, config):
+    seeds, tests = config["seeds"][:source.get("seeds")], source.get("tests", ["A", "B", "C_talk", "C_text", "D"])
+    arms, runs = [a for a in config["arms"] if a not in ONLY_A], []
+    for test in tests:
+        if test == "D":
+            runs += [(f"D{count}/{arm}/0", arm, seed, ("D", 0, count, seed)) for count in config["example_counts"]
+                     for arm in ("ordinary", "cancel") for seed in config["example_seeds"]]
+        else:
+            runs += [(f"{test}/{arm}/{fold}", arm, seed, (test, fold)) for arm in (list(config["arms"]) if test == "A" else arms)
+                     for fold in range(4 if test == "B" else 1) for seed in seeds]
+    return runs
+
+
+# Menjalankan semua uji untuk satu model; logit test dan calibration disimpan untuk analisis kalibrasi.
 def run_model(name, source, config, arguments, folder):
     items, data = load_features(name, source, config, arguments, folder)
-    arms = [a for a in config["arms"] if a != "cancel_free"]
+    log = folder / (name + "_runs.jsonl")
+    saved = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
 
-    # Melatih satu head lalu menghitung logit seluruh teks test.
-    def run(arm, rate, seed, *rule, score=True):
+    # Hasil setiap head langsung ditulis agar tidak hilang bila laptop berhenti.
+    def save(row):
+        saved.append(row)
+        with log.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(row) + "\n")
+
+    # Melatih satu head dengan aturan pemilihan data milik uji itu.
+    def fit(arm, rate, seed, rule):
         settings = dict(config, label_weight=0.0) if arm == "cancel_free" else config
-        head, loss = train_head(pick(items["train"], data["train"], *rule), pick(items["validation"], data["validation"], *rule),
-                                "cancel" if arm == "cancel_free" else arm, rate, seed, settings)
-        if not score:
-            return loss
-        with torch.no_grad():
-            return [round(x, 3) for x in head(*data["test"][:2])[0].tolist()]
+        return train_head(pick(items["train"], data["train"], *rule), pick(items["validation"], data["validation"], *rule),
+                          "cancel" if arm == "cancel_free" else arm, rate, seed, settings,
+                          *((GatedHead, gated_loss) if config.get("head") == "gated" else ()))
 
-    rates = {}
-    for arm in arms:
-        losses = [run(arm, rate, 100, "A", score=False) + run(arm, rate, 100, "B", 0, score=False) for rate in config["rates"]]
-        rates[arm] = config["rates"][losses.index(min(losses))]
-    rates["cancel_free"] = rates["cancel"]
-    print(name, "rates", rates, flush=True)
-    logits = {}
-    for test, folds in (("A", 1), ("B", 4), ("C_talk", 1), ("C_text", 1)):
-        for arm in list(config["arms"]) if test == "A" else arms:
-            for fold in range(folds):
-                logits[f"{test}/{arm}/{fold}"] = [run(arm, rates[arm], seed, test, fold) for seed in config["seeds"]]
-        print(name, test, "complete", flush=True)
-    for count in config["example_counts"]:
-        for arm in ("ordinary", "cancel"):
-            logits[f"D{count}/{arm}/0"] = [run(arm, rates[arm], seed, "D", 0, count, seed) for seed in config["example_seeds"]]
-    return dict(rates=rates, logits=logits, items=[{k: i[k] for k in ("group", "form", "event", "label")} for i in items["test"]])
+    rates = next((row["rates"] for row in saved if "rates" in row), None)
+    if rates is None:
+        rates = {}
+        for arm in [a for a in config["arms"] if a not in ONLY_A]:
+            losses = [fit(arm, rate, 100, ("A",))[1] + fit(arm, rate, 100, ("B", 0))[1] for rate in config["rates"]]
+            rates[arm] = config["rates"][losses.index(min(losses))]
+        rates.update({arm: rates["cancel"] for arm in ONLY_A})
+        save(dict(rates=rates))
+        print(name, "rates", rates, flush=True)
+    done = {(row["key"], row["seed"]) for row in saved if "key" in row}
+    for key, arm, seed, rule in plan_runs(source, config):
+        if (key, seed) not in done:
+            begin = time.perf_counter()
+            head = fit(arm, rates[arm], seed, rule)[0]
+            row = dict(key=key, seed=seed, seconds=round(time.perf_counter() - begin, 1), test=predict(head, data["test"]))
+            if "calibration" in data:
+                row["calibration"] = predict(head, data["calibration"])
+            save(row)
+    print(name, "complete", flush=True)
+    result = dict(rates=rates, logits={}, calibration={}, items={
+        split: [{k: i[k] for k in ("group", "form", "event", "label")} for i in items[split]] for split in ("test", "calibration") if split in items})
+    for row in saved:
+        if "key" in row:
+            result["logits"].setdefault(row["key"], []).append(row["test"])
+            result["calibration"].setdefault(row["key"], []).append(row.get("calibration"))
+    return result
 
 
 # Mengubah logit menjadi balanced accuracy per seed dan kata kerja.
 def score_model(result, config):
-    items, tests, seen, examples = result["items"], {}, {}, {}
+    items, tests, seen, examples = result["items"]["test"], {}, {}, {}
 
     # Jawaban dianggap "ya" bila logit positif.
     def right(row):

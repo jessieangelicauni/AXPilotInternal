@@ -50,7 +50,8 @@ TEST_EVENTS = [tuple(line.split("|")) for line in """
 음식을|주문했다|주문한|주문하지
 """.strip().splitlines()]
 NAMES = {"train": "민수 지우 현서 서아 은서 태호 수지 영재 미주 준서 유나 진우".split(),
-         "validation": "세라 보라 민지 재희".split(), "test": "소라 윤서 경수 혜리 승호 나미 은주 상우".split()}
+         "validation": "세라 보라 민지 재희".split(), "calibration": "재호 은지 영수 지아".split(),
+         "test": "소라 윤서 경수 혜리 승호 나미 은주 상우".split()}
 
 # Tanda [] menandai negasi yang mengenai peristiwa yang ditanyakan; negasi orang lain tidak ditandai.
 SEEN = {
@@ -110,9 +111,11 @@ def make_items(split, subjects_per_event, seed):
 
 # Menghitung fitur beku token kalimat; pertanyaan dibaca lebih dahulu oleh model.
 @torch.no_grad()
-def encode(model, tokenizer, items, batch_size=16):
+def encode(model, tokenizer, items, batch_size=16, dtype=torch.float32):
     features = targets = mask = None
-    rows = [tokenizer(i["text"], add_special_tokens=False, return_offsets_mapping=True) for i in items]
+    # Encoder memerlukan token khusus; posisinya (0, 0) sehingga tidak pernah masuk ke head.
+    special = not hasattr(model, "lm_head")
+    rows = [tokenizer(i["text"], add_special_tokens=special, return_offsets_mapping=True) for i in items]
     width = max(sum(end > item["start"] for _, end in row["offset_mapping"]) for item, row in zip(items, rows))
     order = sorted(range(len(items)), key=lambda n: len(rows[n]["input_ids"]))
     for begin in range(0, len(order), batch_size):
@@ -124,19 +127,27 @@ def encode(model, tokenizer, items, batch_size=16):
             ids[k, :len(rows[n]["input_ids"])] = torch.tensor(rows[n]["input_ids"])
             seen[k, :len(rows[n]["input_ids"])] = 1
         device = next(model.parameters()).device
-        hidden = model.model(input_ids=ids.to(device), attention_mask=seen.to(device), use_cache=False).last_hidden_state
+        # Model bahasa menyimpan backbone di `.model`; encoder Korea dipanggil langsung.
+        if hasattr(model, "lm_head"):
+            output = model.model(input_ids=ids.to(device), attention_mask=seen.to(device), use_cache=False)
+        else:
+            output = model(input_ids=ids.to(device), attention_mask=seen.to(device))
+        hidden = output.last_hidden_state
         hidden = hidden.float().cpu()
         if features is None:
-            features = torch.zeros(len(items), width, hidden.shape[-1])
+            features = torch.zeros(len(items), width, hidden.shape[-1], dtype=dtype)
             targets, mask = torch.zeros(len(items), width), torch.zeros(len(items), width, dtype=torch.bool)
         for k, n in enumerate(batch):
             keep = [p for p, (_, end) in enumerate(rows[n]["offset_mapping"]) if end > items[n]["start"]]
-            features[n, :len(keep)] = hidden[k, keep]
+            features[n, :len(keep)] = hidden[k, keep].to(dtype)
             mask[n, :len(keep)] = True
             for p, position in enumerate(keep):
                 left, right = rows[n]["offset_mapping"][position]
-                targets[n, p] = any(left < b and right > a for a, b in items[n]["spans"])
-            if targets[n].sum() < len(items[n]["spans"]):
+                relevant = any(left < b and right > a for a, b in items[n]["spans"])
+                other = any(left < b and right > a for a, b in items[n].get("others", []))
+                # Dengan daftar "others", 2 berarti relevan dan 1 berarti kata negasi yang tidak relevan.
+                targets[n, p] = (2 if relevant else int(other)) if "others" in items[n] else int(relevant)
+            if (targets[n] >= (2 if "others" in items[n] else 1)).sum() < len(items[n]["spans"]):
                 raise ValueError("a negator has no token: " + items[n]["text"])
     return features, mask, targets, torch.tensor([float(i["label"]) for i in items])
 
@@ -160,7 +171,7 @@ class NegationHead(nn.Module):
 
     # Jenis cancel mengalikan (1 - 2q); dua negasi yang pasti menghasilkan tepat +1.
     def forward(self, features, mask):
-        token = F.gelu(self.project(self.norm(features)))
+        token = F.gelu(self.project(self.norm(features.float())))
         weight = self.attend(token).squeeze(-1).masked_fill(~mask, -1e4).softmax(-1)
         summary = (weight[..., None] * token).sum(1)
         detected = self.detect(token).squeeze(-1)
@@ -185,21 +196,22 @@ def head_loss(head, data, label_weight):
 
 
 # Melatih satu head dan mengembalikan epoch terbaik menurut validation tanpa negasi ganda.
-def train_head(train, validation, kind, rate, seed, config):
+def train_head(train, validation, kind, rate, seed, config, make=None, measure=None):
     torch.manual_seed(seed)
-    head = NegationHead(train[0].shape[-1], kind).to(train[0].device)
+    head, measure = (make or NegationHead)(train[0].shape[-1], kind), measure or head_loss
+    head = head.to(train[0].device)
     optimizer = torch.optim.AdamW(head.parameters(), lr=rate, weight_decay=config["weight_decay"])
     best, saved, waited = float("inf"), None, 0
     for _ in range(config["epochs"]):
         head.train()
         for batch in torch.randperm(len(train[3])).split(config["batch_size"]):
             optimizer.zero_grad()
-            head_loss(head, [x[batch] for x in train], config["label_weight"]).backward()
+            measure(head, [x[batch] for x in train], config["label_weight"]).backward()
             nn.utils.clip_grad_norm_(head.parameters(), 1.0)
             optimizer.step()
         head.eval()
         with torch.no_grad():
-            loss = float(head_loss(head, validation, config["label_weight"]))
+            loss = float(measure(head, validation, config["label_weight"]))
         if loss < best - 1e-4:
             best, waited = loss, 0
             saved = {k: v.clone() for k, v in head.state_dict().items()}

@@ -1,16 +1,15 @@
-# Langkah aktif: FFN and Sigmoid Attention Classifier
+# Langkah aktif
 
-1. Ikuti [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md) dan gunakan nama dalam
-   [TERMINOLOGY.md](TERMINOLOGY.md).
-2. Jalankan `python -m pytest tests/test_attention.py -q` dan
-   `python examples/attention_synthetic.py`.
-3. Pada laptop CUDA, jalankan contoh dengan `--pretrained --device cuda`.
-   Ini pemeriksaan mekanisme/memori, bukan hasil benchmark.
-4. Siapkan anotasi negasi, predikat, dan scope yang diperiksa penutur asli.
-5. Tetapkan split berdasarkan sumber/konstruksi dan kontrol supervisi yang sama
-   sebelum eksperimen. Gunakan data konfirmasi baru.
-6. Periksa perbedaan mekanisme dari R-BSL, CL-GSAN, dan penelitian terdekat
-   sebelum membuat klaim novelty.
+**Melanjutkan di laptop lain:** ikuti [LANJUTKAN.md](LANJUTKAN.md).
+Catatan diskusi dan tiga laporan: [discussion/README.md](discussion/README.md).
+
+1. Belum ada arah aktif. Baca [RIWAYAT_ARAH.md](RIWAYAT_ARAH.md) sebelum memilih ide: 15 arah sudah diuji atau diperiksa dan dihentikan.
+2. Untuk arah baru, jalankan uji singkat dengan aturan yang di-commit lebih dahulu, sebelum memakai laptop.
+3. Kecepatan RTX 5050 yang terukur: 86 teks pendek per detik dan puncak 1,6 GiB pada Qwen3.5-0.8B beku.
+4. Pakai ulang runner, pembagian data, segel, dan perbandingan berpasangan di `study.py` untuk arah baru.
+5. Naskah di `manuscript/` menjelaskan head hasil kali tanda yang sudah dihentikan. Jangan dikirim ke jurnal.
+
+Head negasi lama tetap tersedia: [ATTENTION_CLASSIFIER.md](ATTENTION_CLASSIFIER.md).
 
 ## Catatan langkah studi empiris sebelumnya
 
@@ -24,7 +23,7 @@ Laptop target: Lenovo LOQ Essential 15 dengan RTX 5050. GPU dan durasi studi bel
 
 ## Status implementasi saat ini
 
-Mode screening khusus sudah diimplementasikan: scripts/run_screening.py, configs/screening.json, notebooks/Screening.ipynb. Runner hanya membuka train/selection dan tidak memanggil evaluator final atau temperature fitting. Panduan lengkap: SCREENING.md. Pengujian menggunakan data/bobot kecil; screening dataset asli di RTX5050 belum dijalankan.
+Mode screening khusus sudah diimplementasikan: scripts/run_screening.py, configs/screening.json, notebooks/Screening.ipynb. Runner hanya membuka train/selection dan tidak memanggil evaluator final atau temperature fitting. Panduan lengkap: SCREENING.md. Screening GPU sudah selesai dan dirangkum di Q1_RESEARCH_ASSESSMENT.md bagian 1.
 
 Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb tetap benchmark final terpisah. Jangan menjalankannya untuk screening.
 
@@ -62,7 +61,7 @@ Cache fitur bersama menghindari encoding backbone berulang pada setiap epoch. Se
 - [x] Tambahkan tes yang sengaja menggagalkan akses calibration/test untuk membuktikan keduanya tidak dibuka.
 - [x] Tambahkan ringkasan selection-only yang tidak dapat disalahartikan sebagai hasil test.
 - [x] Tambahkan notebook/sel screening dan tandai jelas perbedaan dengan benchmark lengkap.
-- [ ] Jalankan screening di laptop GPU setelah implementasi diuji.
+- [x] Jalankan screening di laptop GPU setelah implementasi diuji.
 
 ## Keputusan setelah screening
 
@@ -81,4 +80,4 @@ Sebelum implementasi mekanisme baru, periksa penelitian terdekat dan jelaskan pe
 - SCREENING.md: perintah runner/notebook screening dan batas interpretasi.
 - VERIFICATION.md: hasil tes yang benar-benar dieksekusi; jangan menyamakan tes kode dengan hasil penelitian.
 
-Catatan ini menyimpan keputusan dan status implementasi; screening data asli/GPU dan benchmark baru belum dijalankan.
+Catatan ini menyimpan keputusan dan status implementasi; screening GPU sudah selesai (lihat Q1_RESEARCH_ASSESSMENT.md), benchmark baru belum dijalankan.

@@ -1,0 +1,14 @@
+FAILED (RULE.md). Head code from PR 1 branch claude/project-thread-lcrq58.
+cancel     real balanced 0.378  안+예 0.331  안+아니 0.431 scripted talk, two negations 0.750
+ordinary   real balanced 0.440  안+예 0.697  안+아니 0.155 scripted talk, two negations 0.000
+learned    real balanced 0.274  안+예 0.393  안+아니 0.144 scripted talk, two negations 0.000
+product    real balanced 0.332  안+예 0.416  안+아니 0.240 scripted talk, two negations 0.250
+hand rule  real balanced 0.840  안+예 0.820  안+아니 0.860
+ cancel minus ordinary -0.062 [-0.103 -0.022]
+ cancel minus learned 0.104 [0.061 0.148]
+ cancel minus product 0.046 [0.008 0.082]
+ cancel minus hand rule -0.463 [-0.52  -0.401]
+cancel [(0.49958497285842896, 0.0003), (0.3720279335975647, 0.001)]
+learned [(0.12373568117618561, 0.0003), (0.13962121307849884, 0.001)]
+ordinary [(0.23885396122932434, 0.0003), (0.08630600571632385, 0.001)]
+product [(0.3699154257774353, 0.0003), (0.13433590531349182, 0.001)]

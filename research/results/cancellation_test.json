@@ -1,0 +1,343 @@
+{
+  "decision": "continue",
+  "models": {
+    "small": {
+      "passed": true,
+      "gains": {
+        "ordinary": {
+          "gain": 0.415625,
+          "interval95": [
+            0.3718671875,
+            0.45562500000000006
+          ],
+          "seen_drop": 0.004583333333333273,
+          "passed": true
+        },
+        "learned": {
+          "gain": 0.351875,
+          "interval95": [
+            0.30625,
+            0.3928203124999999
+          ],
+          "seen_drop": 0.001770833333333277,
+          "passed": true
+        }
+      },
+      "balanced_double": {
+        "ordinary": 0.4221874999999999,
+        "learned": 0.4859375,
+        "cancel": 0.8378125000000001,
+        "ordinary_seen": 0.9581250000000001
+      },
+      "balanced_double_by_seed": {
+        "ordinary": [
+          0.409375,
+          0.425,
+          0.434375,
+          0.475,
+          0.284375,
+          0.4625,
+          0.32499999999999996,
+          0.440625,
+          0.496875,
+          0.46875
+        ],
+        "learned": [
+          0.496875,
+          0.49375,
+          0.496875,
+          0.49375,
+          0.478125,
+          0.484375,
+          0.475,
+          0.484375,
+          0.471875,
+          0.484375
+        ],
+        "cancel": [
+          0.865625,
+          0.8374999999999999,
+          0.846875,
+          0.8374999999999999,
+          0.8375,
+          0.828125,
+          0.8343750000000001,
+          0.825,
+          0.840625,
+          0.825
+        ],
+        "ordinary_seen": [
+          0.9875,
+          0.909375,
+          0.765625,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.91875,
+          1.0
+        ]
+      },
+      "seen_forms": {
+        "ordinary": 0.9869791666666666,
+        "learned": 0.9841666666666666,
+        "cancel": 0.9823958333333334,
+        "ordinary_seen": 0.966875
+      },
+      "by_form": {
+        "ordinary": {
+          "plain": 0.99875,
+          "single": 1.0,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 1.0,
+          "single_inner_fact": 0.99375,
+          "both_did": 1.0,
+          "other_not_first": 0.96875,
+          "other_not_last": 0.945,
+          "self_not_first": 0.945,
+          "self_not_last": 0.9925,
+          "double_cleft": 0.0,
+          "double_claim": 0.01,
+          "both_not_first": 0.96875,
+          "both_not_last": 0.7100000000000001,
+          "triple": 1.0
+        },
+        "learned": {
+          "plain": 1.0,
+          "single": 1.0,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 1.0,
+          "single_inner_fact": 1.0,
+          "both_did": 1.0,
+          "other_not_first": 0.9275,
+          "other_not_last": 0.93,
+          "self_not_first": 0.96125,
+          "self_not_last": 0.99125,
+          "double_cleft": 0.0,
+          "double_claim": 0.0,
+          "both_not_first": 0.99875,
+          "both_not_last": 0.945,
+          "triple": 1.0
+        },
+        "cancel": {
+          "plain": 1.0,
+          "single": 1.0,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 1.0,
+          "single_inner_fact": 1.0,
+          "both_did": 1.0,
+          "other_not_first": 0.905,
+          "other_not_last": 0.90625,
+          "self_not_first": 0.9824999999999999,
+          "self_not_last": 0.9949999999999999,
+          "double_cleft": 1.0,
+          "double_claim": 0.8,
+          "both_not_first": 0.9574999999999999,
+          "both_not_last": 0.59375,
+          "triple": 0.8987499999999999
+        },
+        "ordinary_seen": {
+          "plain": 1.0,
+          "single": 0.98375,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 0.99375,
+          "single_outer_claim": 0.9974999999999999,
+          "single_inner_fact": 0.825,
+          "both_did": 0.99875,
+          "other_not_first": 0.9675,
+          "other_not_last": 0.925,
+          "self_not_first": 0.9375,
+          "self_not_last": 0.9737500000000001,
+          "double_cleft": 0.9175000000000001,
+          "double_claim": 0.91625,
+          "both_not_first": 0.99875,
+          "both_not_last": 1.0,
+          "triple": 1.0
+        }
+      }
+    },
+    "large": {
+      "passed": true,
+      "gains": {
+        "ordinary": {
+          "gain": 0.4225,
+          "interval95": [
+            0.3940546875,
+            0.44874999999999987
+          ],
+          "seen_drop": 0.008750000000000036,
+          "passed": true
+        },
+        "learned": {
+          "gain": 0.40499999999999997,
+          "interval95": [
+            0.37625,
+            0.43187499999999995
+          ],
+          "seen_drop": 0.007708333333333317,
+          "passed": true
+        }
+      },
+      "balanced_double": {
+        "ordinary": 0.3984375,
+        "learned": 0.41593750000000007,
+        "cancel": 0.8209375,
+        "ordinary_seen": 0.9484375
+      },
+      "balanced_double_by_seed": {
+        "ordinary": [
+          0.403125,
+          0.471875,
+          0.5,
+          0.359375,
+          0.25625,
+          0.484375,
+          0.43125,
+          0.2625,
+          0.378125,
+          0.4375
+        ],
+        "learned": [
+          0.396875,
+          0.459375,
+          0.4125,
+          0.371875,
+          0.415625,
+          0.4125,
+          0.428125,
+          0.49375,
+          0.378125,
+          0.390625
+        ],
+        "cancel": [
+          0.846875,
+          0.865625,
+          0.684375,
+          0.846875,
+          0.846875,
+          0.840625,
+          0.815625,
+          0.8343750000000001,
+          0.859375,
+          0.76875
+        ],
+        "ordinary_seen": [
+          0.975,
+          0.990625,
+          1.0,
+          0.95,
+          1.0,
+          0.98125,
+          0.75,
+          0.996875,
+          0.85625,
+          0.984375
+        ]
+      },
+      "seen_forms": {
+        "ordinary": 0.9895833333333334,
+        "learned": 0.9885416666666667,
+        "cancel": 0.9808333333333333,
+        "ordinary_seen": 0.9636458333333333
+      },
+      "by_form": {
+        "ordinary": {
+          "plain": 1.0,
+          "single": 0.99875,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 1.0,
+          "single_inner_fact": 1.0,
+          "both_did": 1.0,
+          "other_not_first": 0.945,
+          "other_not_last": 0.945,
+          "self_not_first": 0.99375,
+          "self_not_last": 0.9925,
+          "double_cleft": 0.0,
+          "double_claim": 0.0,
+          "both_not_first": 0.99375,
+          "both_not_last": 0.6,
+          "triple": 1.0
+        },
+        "learned": {
+          "plain": 1.0,
+          "single": 1.0,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 1.0,
+          "single_inner_fact": 1.0,
+          "both_did": 1.0,
+          "other_not_first": 0.9349999999999999,
+          "other_not_last": 0.9400000000000001,
+          "self_not_first": 0.9899999999999999,
+          "self_not_last": 0.9974999999999999,
+          "double_cleft": 0.0,
+          "double_claim": 0.0,
+          "both_not_first": 0.99375,
+          "both_not_last": 0.67,
+          "triple": 1.0
+        },
+        "cancel": {
+          "plain": 1.0,
+          "single": 1.0,
+          "affirm_fact": 1.0,
+          "affirm_claim": 1.0,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 1.0,
+          "single_inner_fact": 1.0,
+          "both_did": 1.0,
+          "other_not_first": 0.85,
+          "other_not_last": 0.93,
+          "self_not_first": 0.99875,
+          "self_not_last": 0.9912500000000002,
+          "double_cleft": 1.0,
+          "double_claim": 0.675,
+          "both_not_first": 0.95875,
+          "both_not_last": 0.65,
+          "triple": 0.52125
+        },
+        "ordinary_seen": {
+          "plain": 0.9962499999999999,
+          "single": 0.9862500000000001,
+          "affirm_fact": 0.99875,
+          "affirm_claim": 0.99875,
+          "single_outer_cleft": 1.0,
+          "single_outer_claim": 0.9962500000000001,
+          "single_inner_fact": 0.7675000000000001,
+          "both_did": 1.0,
+          "other_not_first": 0.94625,
+          "other_not_last": 0.9012499999999999,
+          "self_not_first": 0.9862500000000001,
+          "self_not_last": 0.9862500000000001,
+          "double_cleft": 0.82,
+          "double_claim": 0.97625,
+          "both_not_first": 1.0,
+          "both_not_last": 0.9974999999999999,
+          "triple": 1.0
+        }
+      }
+    }
+  },
+  "rates": {
+    "small": {
+      "ordinary": 0.003,
+      "learned": 0.0003,
+      "cancel": 0.0003
+    },
+    "large": {
+      "ordinary": 0.003,
+      "learned": 0.003,
+      "cancel": 0.003
+    }
+  }
+}

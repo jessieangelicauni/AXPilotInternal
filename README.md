@@ -1,4 +1,15 @@
-# FFN and Sigmoid Attention Classifier
+# Keputusan Korea dengan Qwen kecil
+
+**Status 24 Desember 2026.** Belum ada arsitektur yang lolos uji. Baca [RIWAYAT_ARAH.md](docs/RIWAYAT_ARAH.md) lebih dahulu:
+semua arah yang sudah dicoba, angkanya, alasan berhenti, pelajarannya, dan aturan proyek.
+Untuk memakai laptop, ikuti [LANJUTKAN.md](docs/LANJUTKAN.md).
+Catatan diskusi dan tiga laporan riset: [docs/discussion](docs/discussion/README.md).
+
+Runner studi dengan batas 48 jam: `scripts/run_study.py`. Ukur dahulu kecepatan laptop:
+
+    python scripts/run_study.py speed
+
+## Head sebelumnya: FFN and Sigmoid Attention Classifier
 
 Arsitektur aktif: **Frozen Qwen with an FFN and Sigmoid Attention Classification Head**.
 
@@ -22,8 +33,7 @@ Pemeriksaan GPU dengan bobot Qwen asli dan input/target sintetis:
 
 Checkpoint head memakai format attention-head-v1 dan dibuat ulang melalui
 perintah baru. Contoh default tidak mengunduh bobot. Belum ada bukti peningkatan
-akurasi atau novelty yang terkonfirmasi. Anotasi Korea yang diperiksa penutur
-asli dan eksperimen konfirmasi masih diperlukan.
+akurasi atau novelty yang terkonfirmasi. Eksperimen konfirmasi masih diperlukan.
 
 Bagian berikut adalah studi empiris sebelumnya. Runner screening dan benchmark
 lama bukan runner training untuk classifier aktif. Catatan hasil historis

@@ -1,4 +1,4 @@
-% FFN and Sigmoid Attention Classifier proposal. Benchmark results pending.
+% Sign-product head for Korean negation. Final-study values are marked pending until those runs exist.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -9,144 +9,161 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
 \renewcommand{\IEEEkeywordsname}{Keywords}
-\title{A Frozen Qwen Classifier with a Bottleneck FFN and Sigmoid Attention for Korean Negation}
+\title{Composing Unseen Korean Negation with a Gated Sign-Product Head on Frozen Language Models}
 \author{Author names and affiliations to be supplied}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Compact language models may identify negative words without making the correct decision about the part of a sentence affected by negation. This research investigates whether an FFN and Sigmoid Attention Classifier helps Korean classification under a limited computation budget. Qwen3-0.6B remains frozen and supplies contextual token embeddings. A Bottleneck FFN produces shared features for negation and predicate token classification. Sigmoid Attention predicts source-to-target token relationships, and an Attention-based Residual Update changes target features before Attention Pooling and a Classification Head. The proposed evaluation compares linear, MLP, attention-pooling, and equally supervised FFN controls using the same backbone features. Independent annotations, construction-held-out evaluation, and attention ablations are planned to test whether the predicted relationships explain any benefit. Unit tests and synthetic execution check computational behavior, while Korean benchmark results, probability calibration, and RTX 5050 measurements remain pending. No accuracy improvement or architectural originality is established by the implementation.
+Two negations in a Korean sentence can cancel, and a bare \emph{ani} (``no'') after a negative question can mean that the event happened. Small language models often misread both. We ask whether a decision head can combine negations that it never saw together in training. The proposed head reads frozen features in one pass. It estimates, for each token, the probability that the token is a negation word concerning the event asked about, and multiplies the resulting signs. The detected negation words are hidden from one another, so the head cannot learn that only one of them ever matters. Two earlier versions were tested under rules fixed in advance. The first beat ordinary heads by 35 to 42 points on unseen double negation. The second, trained jointly for dialogue answers, failed one rule on the smaller model. An ordinary head that trains on double negation matches or exceeds the layer on double negation itself. The claim is therefore about transfer to combinations and constructions absent from training. \pending{final results}
 \end{abstract}
 \begin{IEEEkeywords}
-Korean classification, feed-forward networks, sigmoid attention, negation scope, frozen language models
+Korean negation, compositional generalization, language models, decision heads, negative questions
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
-Many language tasks require a decision from a fixed set of labels. A classifier can return those labels and their probabilities without generating an explanation. System One and Xevn illustrate the broader decision-model interface~\cite{systemone,xevn}. They are software references, not evidence that this study reproduces proprietary Jev internals or its training method.
+A decision model answers a fixed question about a text in one pass and returns a probability instead of generated text. System One and Xevn illustrate this interface~\cite{systemone,xevn}; they are software references, and nothing here reproduces a proprietary system. Such a model is only useful if it does not reverse the facts. Negation is where a reversal is easiest.
 
-Negation can change which conclusion follows from a sentence. For example, \emph{not all students passed} does not mean \emph{all students failed}. The question is which expression the negation affects. Tang et al.~\cite{tang2021negation} distinguish information about negation in hidden representations from correct task outputs. Kamath et al.~\cite{kamath2024scope} and Yoo and Song~\cite{yoo2025koreanscope} motivate construction-sensitive evaluation.
+Korean offers two cases with the same logic. In \emph{chamseokhaji aneun geoseun anida} (``it is not that they did not attend''), two negations concern the same event and cancel. In a dialogue, the question \emph{an gasseo?} (``didn't you go?'') followed by a bare \emph{ani} (``no'') is generally understood to mean that the person went, unlike English ``no''. The first case lies inside one sentence. The second spans two turns, and its second sign is the answer word.
 
-This research objective is to test whether an Attention-based Residual Update helps a small Korean classifier use existing token features. The final Qwen prompt vector already has access to the entire prompt. We therefore do not argue that the decoder cannot read sentence-final negation. The hypothesis concerns how a lightweight head uses token relationships under a fixed backbone.
+In a test without training, Qwen3.5-0.8B and 2B answered 98.4\% and 99.5\% of sentences without negation correctly, and 94.8\% and 100\% with one negation. With two negations accuracy fell to 9.9\% and 49.5\%. Adding double negation to the training data repairs that specific failure. It does not show that a model has learned to combine negations, because the next combination may again be absent from the data. We therefore study what happens when a combination is missing.
 
-1) The first intended contribution is a testable FFN and Sigmoid Attention Classifier on a Frozen Qwen Backbone. Its proposed role is to update target token features using learned negation relationships before classification. FFNs, sigmoid activations, attention, and residual connections are established components; their use alone is not claimed as a new mathematical invention.
+1) The first contribution is a gated sign-product head for frozen language models. Each negation word is judged without access to the other negation words, and the resulting signs are multiplied. The product itself is established; the hiding of negation words from one another is the part we test as a design choice.
 
-2) The second intended contribution is a comparison that separates an attention-based update from extra supervision and parameter capacity. Linear, MLP, Attention Pooling, and auxiliary-supervision controls receive shared backbone features. The auxiliary control shares decision features with its annotation losses but does not apply the Attention-based Residual Update.
+2) The second contribution is a set of equal-data tests of negation in Korean decisions. Every head receives the same texts and labels, and is scored on a pair of negations, a construction, or a number of negations that its training did not contain.
 
-3) The third intended contribution is a construction-sensitive evaluation of predictive quality, attention behavior, and actual resource use. Held-out constructions, equal-supervision controls, and attention ablations must support the explanation before architectural novelty can be argued.
+3) The third contribution is evidence on one mechanism across sentence negation and bare answers to negative questions. To our knowledge, that transfer has not been tested before. Failed tests are reported together with successful ones.
 
-Section~\ref{sec:literature} reviews prior work. Section~\ref{sec:methods} describes the implementation and planned evaluation. Sections~\ref{sec:results} and~\ref{sec:conclusion} reserve empirical findings and conclusions until those experiments are complete.
+Section~\ref{sec:literature} reviews prior work, Section~\ref{sec:methods} describes the head and tests, Section~\ref{sec:results} gives the results, and Section~\ref{sec:conclusion} concludes.
 
 \section{Literature Review}\label{sec:literature}
-\subsection{Negation and token supervision}
-Tang et al.~\cite{tang2021negation} investigate negation in neural machine translation. Their findings motivate examining how representations support decisions, but do not establish that an extra attention head is needed. Kamath et al.~\cite{kamath2024scope} examine scope ambiguities in language models. Yoo and Song~\cite{yoo2025koreanscope} examine Korean scope interpretation; Korean evaluation alone is consequently not new.
+\subsection{Combining polarity}
+Flipping polarity once per negator is an old idea. Choi and Cardie~\cite{choi2008compositional} composed the sentiment of phrases with such rules. Product layers with trainable factors also exist: QuasiNet, a 2024 preprint, multiplies factors of the form $1-d(1-h)$ and learns parity.\footnote{K. Malinovsk\'a, S. Holenda and \v{L}. Malinovsk\'y, ``QuasiNet: a neural network with trainable product layers'', preprint 2401.06137, 2024.} With $h=-1$ this is the factor $1-2d$ used here. We therefore do not claim a new operator, and we include a trainable product layer as a baseline.
 
-R-BSL uses Boundary Shift Loss for negation-scope refinement~\cite{wu2023scope}. CL-GSAN uses gated structured attention and contrastive learning for biomedical knowledge negation~\cite{zhu2023negation}. These are close precedents. Predicting scope or applying structured attention cannot by itself establish originality. A mechanism-level comparison with these methods remains necessary.
+Kletz et al.~\cite{kletz2025polarity} trained operators that invert the polarity of an English verb inside BERT. Applying them twice did not restore the original representation. Our head acts on a decision instead of a representation, where two certain flips cancel exactly.
 
-\subsection{Representation adaptation and evaluation}
-ReFT changes hidden representations while retaining a frozen base model~\cite{wu2024reft}. LLM2Vec studies decoder-based text encoding with attention and training changes~\cite{behnamghader2024llm2vec}. We retain Qwen's causal backbone and train an external classifier. This placement difference describes the implementation; it does not prove scientific novelty.
+\subsection{Negation and generalization}
+Sullivan~\cite{sullivan2024external} added external negation prefixes to English inference data. Several fine-tuned encoders ignored them, and models that learned one prefix did not extend it to similar prefixes, although some large encoders extended the learned prefix to greater depth. ScoNe tests zero, one and two negations inside and outside the relevant scope~\cite{she2023scone}. Tang et al.~\cite{tang2021negation} separate knowing about negation in hidden states from producing a correct output. These studies motivate held-out combinations and controls that use the same features.
 
-Lin et al.~\cite{lin2023linear} motivate serious linear baselines. H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} distinguish uncertainty sources. T-Cal~\cite{lee2023tcal} motivates independent calibration assessment. Bartoldson et al.~\cite{bartoldson2023efficient} motivate reporting the full computational workload. These findings inform controls rather than predict an accuracy gain.
+R-BSL refines the scope of each negation word~\cite{wu2023scope}, and CL-GSAN detects negated biomedical facts with gated attention~\cite{zhu2023negation}. They locate negation. They do not address how several relevant negations combine into one decision.
+
+\subsection{Korean}
+Thunder-KoNUBench evaluates Korean negation in 47 models and shows that fine-tuning helps~\cite{jung2026thunder}; its published description does not mention double negation or dialogue. Yoo and Song~\cite{yoo2025koreanscope} compare human and model readings of Korean scope ambiguity, and Lee et al.~\cite{lee2025postverbal} study how readers process postverbal negation. Wang et al.~\cite{wang2023indirect} interpret indirect answers to yes-no questions in several languages.
+
+Kim et al.~\cite{kim2024answering} studied answers to Korean negative questions. Questions with short negation (\emph{an}) generally followed the truth of the negative statement. Questions with long negation (\emph{-ji an-}) overall followed the opposite pattern, and contextual bias interacted with both. We use only short negation in questions. Their answers contained a full clause after the answer word, so reading a bare \emph{ani} in the same way is our inference.
 
 \begin{table*}[t]
-\caption{Published journal evidence and its implications.}
+\caption{Closest work and the question it leaves for this study.}
 \label{tab:journal}
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}YY@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}YY@{}}
 \toprule
-Study & Relevant evidence & Implication \\
+Study & What it establishes & What remains here \\
 \midrule
-Tang et al.~\cite{tang2021negation} & Negation representation and correct output are different questions. & Test decisions, not just token detection. \\
-Kamath et al.~\cite{kamath2024scope} & Scope ambiguity has prior LLM research. & Do not claim the first scope-aware model. \\
-Yoo and Song~\cite{yoo2025koreanscope} & Korean interpretation depends on construction. & Use reviewed, held-out constructions. \\
-Zhu et al.~\cite{zhu2023negation} & Structured attention already supports negation modeling. & Compare mechanisms and supervision. \\
-H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} & Uncertainty has different sources. & Do not equate softmax with calibration. \\
-Lee et al.~\cite{lee2023tcal} & Calibration measurement is sensitive to finite samples. & Use independent assessment and intervals. \\
-Bartoldson et al.~\cite{bartoldson2023efficient} & Efficiency depends on the workload. & Include backbone and deployment costs. \\
+Choi and Cardie~\cite{choi2008compositional} & Polarity can flip once per negator. & Learning which negators matter from features. \\
+Kletz et al.~\cite{kletz2025polarity} & Learned inversion of a representation is not its own inverse. & Exact cancellation at the decision. \\
+Sullivan~\cite{sullivan2024external} & Learned negation often fails to extend to similar prefixes. & Equal-data tests in Korean, with a structured head. \\
+She et al.~\cite{she2023scone} & Scope decides whether a negation matters. & Pairs of negations absent from training. \\
+Jung et al.~\cite{jung2026thunder} & Korean negation is hard for many models. & Double negation and bare answers. \\
+Kim et al.~\cite{kim2024answering} & Korean answers depend on the form of negation. & Whether a model reads the bare answer. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-The unresolved question for this proposal is whether learned token relationships improve decisions beyond matched capacity and equal annotation supervision on new Korean constructions. The research objectives are to test that question, determine whether disrupting attention removes any benefit, and measure the added computation. No reviewed source directly demonstrates those outcomes for this implementation.
-
 \section{Methods}\label{sec:methods}
-\subsection{Frozen Qwen Backbone}
-Qwen3-0.6B supplies contextual token embeddings~\cite{qwen3model}. Its causal self-attention and SwiGLU FFNs remain present and frozen. The implementation calls the backbone once with gradients disabled and keeps it in evaluation mode. No LoRA or text-generation loop is used in this path.
+\subsection{Task and frozen features}
+The input is a yes-no question about one person and one event, followed by a sentence or a two-turn dialogue. The question comes first, so a causal model reads the text already knowing who is asked about. The main backbones are Qwen3.5-0.8B and Qwen3.5-2B~\cite{qwen35small,qwen35large}. Their weights never change. Only final-layer features of the text's own tokens reach the head.
 
-The head receives \texttt{[B,T,D]} features and a Boolean text mask. The mask selects evidence and excludes padding, task instructions, and option-label tokens. Evidence selection and truncation must be fixed before evaluation. Synthetic execution with pretrained weights measures a workload, not Korean-language performance.
+\subsection{Gated sign-product head}
+LayerNorm, a linear projection to 64 units and GELU give a vector for each token. A linear layer predicts $n_i$, the probability that token $i$ belongs to a negation word. A second predictor gives $r_i$, the probability that this word concerns the event asked about. It sees the token and a softmax attention summary of the text, in which each token is weighted down by $1-n_j$. Negation words are thus hidden from one another. Gradients do not flow through this gate.
 
-\subsection{Bottleneck FFN and token classifiers}
-A pre-normalized Bottleneck FFN applies LayerNorm, a linear projection from 1024 to 32, GELU, and a linear projection back to 1024. Its output is added through a residual connection. The output projection is also used by the Attention-based Residual Update.
+The flip probability is $q_i=n_i r_i$. A pooled summary, with the same gate, enters a small network that returns a content score $c$. The answer logit is $c\prod_i(1-2q_i)$. Two certain flips give a factor of exactly one, and an irrelevant negation word leaves the logit unchanged. In a dialogue, \emph{ani} is one more token that can flip the answer.
 
-The Negation Token Classifier and Predicate Token Classifier each apply a linear layer to shared token features. Sigmoid converts their logits to independent token probabilities. Annotations enter only the loss; the forward method does not accept annotated token identities.
+The gate addresses a specific shortcut. If training texts never contain two relevant negations, a detector that sees the whole text can learn that a second negation is irrelevant. When each negation is judged alone, that rule cannot be expressed through the head's own attention. Information about earlier words can still reach a token through the backbone.
 
-\subsection{Sigmoid Attention and residual update}
-Query and key projections operate on the 32-dimensional FFN features. Scaled dot products produce \texttt{[B,T,T]} attention logits. The first token axis denotes the source; the second denotes the target. Sigmoid permits several targets for one source. This operation is not row-normalized softmax self-attention.
+\subsection{Baselines and training}
+All heads share the projection, the detector and the negation labels, and their parameter counts differ by less than 3\%. The ordinary head applies a network to an ungated pooled summary. The learned combination also receives the summed negation features and the expected number of flips, so it can count. The trainable product layer has eight products with learned flip strengths, after QuasiNet. Two ablations remove the gate or the negation labels.
 
-Attention weights are multiplied by predicted negation probabilities. A value projection is aggregated from sources to each target and divided by one plus the incoming weight sum. The attention output is multiplied by transformed target features, projected back to the hidden size, and scaled by predicted predicate probabilities. The result is added as a residual update. There is no hard-coded rule that every negation reverses a task label.
+The loss is binary cross-entropy on the answer plus equally weighted losses for $n_i$ and $q_i$. Negation labels come from the script that builds each text. Learning rate and stopping epoch are chosen by loss on validation texts that lack the same combinations as the training texts.
 
-\subsection{Attention Pooling and Classification Head}
-Attention Pooling applies a scalar linear score and masked softmax across evidence tokens. The weighted summary enters a linear Classification Head. Softmax returns probabilities over fixed task labels, such as entailment, contradiction, and neutral. A two-class configuration is also possible; arbitrary zero-shot option scoring is not implemented.
+\subsection{Texts and labels}
+Fixed frames are filled with a person, an object and a past event. The label is the parity of the negations that concern the event: an even number means that it happened. Four inner negations (\emph{an}, \emph{-ji an-}, \emph{-ji mot-}, \emph{-n jeogi eop-}) combine with four outer ones (``it is not that'', ``it is not true that'', ``it is false that'', ``it is wrong that''). Each composed text has a counterpart with two negation words of which only one concerns the person asked about. Counting negation words, or always answering yes, scores 50\%.
+
+Verb-object pairs of the final test come from the Korean Kaist treebank and are conjugated and checked by a morphological analyser. No verb occurs in more than one part of the data. Of 800 verbs, 400 are for training and 300 for testing. These are constructed texts whose labels follow from the construction rule; they are not a sample of natural Korean.
 
 \begin{table}[t]
-\caption{Canonical component names and tensor roles.}
-\label{tab:architecture}
+\caption{Tests. All heads in a test train on the same texts.}
+\label{tab:tests}
 \centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{0.43\columnwidth}Y@{}}
+\begin{tabularx}{\columnwidth}{@{}lYY@{}}
 \toprule
-Component & Role \\
+Test & Missing from training & Scored on \\
 \midrule
-Frozen Qwen Backbone & Features \texttt{[B,T,1024]} \\
-Bottleneck FFN & Token transformation through width 32 \\
-Negation Token Classifier & Token logits \texttt{[B,T]} \\
-Predicate Token Classifier & Token logits \texttt{[B,T]} \\
-Sigmoid Attention & Weights \texttt{[B,T,T]} \\
-Attention-based Residual Update & Updated features \texttt{[B,T,1024]} \\
-Attention Pooling & Summary \texttt{[B,1024]} \\
-Classification Head & Logits and probabilities \texttt{[B,C]} \\
+A & Any two relevant negations & Sentences; dialogues \\
+B & 4 of 16 negation pairs & Those pairs \\
+C & Composed dialogues, or composed sentences & The missing construction \\
+D & All but 8 to 512 composed texts & Composed sentences \\
+E & Three relevant negations & Two against three negations \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Losses and controls}
-The main objective is cross-entropy on raw class logits. Available token and attention annotations supply separate mean binary cross-entropy losses. Their sum is multiplied by an annotation weight and added to the classification loss. Targets marked with minus 100 are ignored. Padding cannot receive an annotation. Character-span conversion rejects boundaries that cut a token.
-
-The Linear and MLP Classifiers use mean pooling. MLP capacity is chosen close to the complete head. The Attention Pooling Classifier uses learned pooling without the added FFN. The Bottleneck FFN with Auxiliary Supervision receives the same annotation losses and shares its FFN with classification, but omits the Attention-based Residual Update. This tests whether extra supervision explains a benefit.
-
-Uniform attention preserves each source's total weight while redistributing it across valid targets. Shifted attention applies a one-position cyclic permutation of valid targets. It is a deterministic perturbation, not an independent random shuffle. Both retain annotation predictors.
-
-\subsection{Planned data and evaluation}
-KLUE-NLI and a separately defined Korean decision task can supply task labels~\cite{kluedata,kobestdata}; they do not supply all required annotations for this prototype. Negation, predicate, and scope annotations must be independently reviewed. Public examples inspected while developing a hypothesis cannot serve as fresh confirmation.
-
-Training, selection, calibration, and confirmation must remain separate. Source groups and sentence variants must not cross splits. New constructions should be reserved for generalization tests. Planned reporting includes matched seeds, accuracy, macro-F1, token and attention metrics, NLL, Brier score, calibration diagnostics, and paired uncertainty intervals. Annotation supervision must be equal for the proposed head and its auxiliary control.
-
-A gain supports the proposed explanation only if it survives those controls and responds to attention perturbations. Otherwise the architectural interpretation must be rejected. Calibration experiments remain planned; this path currently returns raw softmax probabilities.
-
-\subsection{Implementation and resources}
-PyTorch validation covers shapes, masks, NaN, and Inf. Tests cover gradients, freezing, BF16 backbone features with an FP32 head, annotation alignment, controls, and head checkpoint roundtrips. Checkpoints record configuration, weights, variant, attention mode, and backbone identity; optimizer and RNG resume are not implemented for this path.
-
-With hidden size 1024, FFN size 32, and three classes, the head contains 77,862 parameters. FP32 weights occupy about 0.30 MiB. Activations, optimizer states, backbone weights, and CUDA overhead are additional. Attention storage grows quadratically with token length. Peak memory, full-input latency, and training time require RTX 5050 measurement. Parameter count alone does not establish speed or an 8 GB fit.
+\subsection{Evaluation}
+The main measure is balanced accuracy, the mean of accuracy on composed texts and on their counterparts. Intervals come from a paired bootstrap over test verbs, and in the final test also over seeds. Rules were committed to version control before scoring. In the final test the layer must beat both the ordinary head and the learned combination by at least 5 points in tests A, C and E on both backbones, with the 95\% interval above zero, and must lose at most 2 points on forms seen in training. Calibration is assessed with log loss, Brier score, and the error rate among answers given with at least 0.9 confidence, using temperatures fitted on separate verbs. The debiased view of calibration in~\cite{lee2023tcal} motivates reporting proper scores first.
 
 \section{Results and Discussion}\label{sec:results}
-\pending{Report real-data prediction, calibration, held-out constructions, attention ablations, uncertainty intervals, and measured resource costs.}
+\subsection{Double negation without training}
+Table~\ref{tab:zero} gives the first test, on 48 events. Both models read simple sentences and single negation well. The gap between double negation and same-length sentences with the same answer was 88.5 points for 0.8B (95\% interval 83.3 to 93.2) and 50.0 points for 2B (39.6 to 59.9).
+
 \begin{table}[t]
-\caption{Planned comparison; no benchmark values are available.}
-\label{tab:results}
+\caption{Accuracy without training (\%).}
+\label{tab:zero}
 \centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{0.48\columnwidth}YY@{}}
+\begin{tabularx}{\columnwidth}{@{}Yrrr@{}}
 \toprule
-Classifier & Prediction & GPU cost \\
+Backbone & No negation & One & Two \\
 \midrule
-Linear Classifier & Pending & Pending \\
-MLP Classifier & Pending & Pending \\
-Attention Pooling Classifier & Pending & Pending \\
-Bottleneck FFN with Auxiliary Supervision & Pending & Pending \\
-FFN and Sigmoid Attention Classifier & Pending & Pending \\
+Qwen3.5-0.8B & 98.4 & 94.8 & 9.9 \\
+Qwen3.5-2B & 99.5 & 100.0 & 49.5 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-The discussion must compare findings with the closest mechanisms and explain failures and annotation limits. Synthetic tests establish neither Korean reasoning gains nor scientific novelty.
+
+\subsection{Pilot tests with an ungated layer}
+Table~\ref{tab:pilot} reports two earlier tests of a simpler sign-product layer without the gate. Training texts had at most one negation word, and each test used 40 new verbs and ten seeds. In the first, the layer beat both controls on both backbones. In the second, one layer was trained for sentences and dialogues together. It again led by 24 to 44 points, but on 0.8B it lost 2.6 and 2.8 points on forms seen in training, against a limit of 2. By the rule fixed in advance, that test failed.
+
+\begin{table}[t]
+\caption{Pilot tests: balanced accuracy (\%) on texts with two negation words. The last row trained on such texts and is a reference.}
+\label{tab:pilot}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Yrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{First test} & \multicolumn{4}{c}{Second test} \\
+ & \multicolumn{2}{c}{Sentences} & \multicolumn{2}{c}{Sentences} & \multicolumn{2}{c}{Dialogues} \\
+Head & 0.8B & 2B & 0.8B & 2B & 0.8B & 2B \\
+\midrule
+Ordinary & 42.2 & 39.8 & 46.7 & 49.0 & 49.9 & 47.3 \\
+Learned & 48.6 & 41.6 & 47.0 & 45.2 & 50.0 & 50.0 \\
+Ungated layer & 83.8 & 82.1 & 80.4 & 72.6 & 90.6 & 91.1 \\
+\midrule
+Ordinary, seen & 95.8 & 94.8 & 97.8 & 94.9 & 98.1 & 99.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The reference row limits the claim. Once an ordinary head trains on double negation, it reads double negation at least as well as the layer. A development run on 0.8B confirmed this for unseen pairs: after training on 12 of the 16 pairs, ordinary heads also read the other four. The same run suggested that ordinary heads did not carry negation from sentences to dialogues, which became tests C and E. Development values are not reported as evidence.
+
+\subsection{Final tests}
+\pending{Tests A to E on 300 unseen verbs, with both backbones, ten seeds, intervals and the two ablations.}
+
+\pending{Fully trained Korean encoder, other backbones, and larger models prompted with worked examples.}
+
+\pending{Log loss, Brier score, confident errors, and measured time and memory on the RTX 5050.}
+
+\subsection{Limits}
+The texts are constructed, and their labels are the parity of relevant negations. That is the most favourable setting for a layer that multiplies signs, and a hand-written rule that parses the frames would also solve them. The result concerns factual events. It does not cover pragmatic uses in which double negation expresses reservation, or questions with long negation. The heads receive token-level negation labels, which natural corpora rarely provide. Larger models may not have the original problem.
 
 \section{Conclusion}\label{sec:conclusion}
-\pending{State conclusions after independent experiments. Report limits of annotations, fixed-label tasks, frozen features, quadratic attention storage, and transfer. Describe future work supported by observed findings.}
+A sign-product head can read combinations of Korean negation that ordinary heads with the same features and labels misread, when those combinations are absent from training. The operator is not new, and more training data removes the advantage on a combination that the data contain. \pending{State which of tests A, C and E held on unseen verbs, and what the strong baselines showed.}
 \input{references.tex}
 \end{document}

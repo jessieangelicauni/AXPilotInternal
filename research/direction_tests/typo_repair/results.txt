@@ -1,0 +1,23 @@
+KoBEST COPA (CC BY-SA 4.0), script-made typos in 40% of words. Lexicon: Korean Wikipedia. Splice = mid-layer swap; dr = correction outside the model.
+n 33 tokens 68.5 77.7 clean acc 0.879
+typo acc 0.667 agree 0.788 KL 0.1443
+L0 full acc 0.879 agree 1.0 KL 0.0007
+L0 one acc 0.727 agree 0.727 KL 0.1845
+L0 drop acc 0.697 agree 0.758 KL 0.1613
+L3 full acc 0.848 agree 0.97 KL 0.0079
+L3 one acc 0.697 agree 0.697 KL 0.1275
+L3 drop acc 0.576 agree 0.636 KL 0.1804
+L7 full acc 0.848 agree 0.97 KL 0.0254
+L7 one acc 0.727 agree 0.848 KL 0.111
+L7 drop acc 0.515 agree 0.636 KL 0.1588
+L11 full acc 0.697 agree 0.818 KL 0.0923
+L11 one acc 0.697 agree 0.818 KL 0.1174
+L11 drop acc 0.697 agree 0.758 KL 0.1563
+31 {'n': 1.0, 'freq': 0.698, 'lm': 0.881, 'cover': 0.929, 'conf': np.float64(0.937)} 126
+37 {'n': 1.0, 'freq': 0.682, 'lm': 0.757, 'cover': 0.818, 'conf': np.float64(0.927)} 148
+68
+clean acc 0.882 NLL 0.349 KL from clean 0.0
+typo acc 0.706 NLL 0.593 KL from clean 0.1609
+freq acc 0.765 NLL 0.504 KL from clean 0.0813
+lm hard acc 0.882 NLL 0.395 KL from clean 0.0402
+soft acc 0.853 NLL 0.403 KL from clean 0.0323

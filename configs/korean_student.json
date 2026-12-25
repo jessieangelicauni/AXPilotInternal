@@ -1,0 +1,24 @@
+{
+  "student": "Qwen/Qwen3.5-0.8B",
+  "teacher": "quevirus/Xevn-4B",
+  "rank": 16, "alpha": 32, "lr": 5e-5, "batch": 8, "epochs": 1, "max_tokens": 400, "split_seed": 20261225,
+  "train": {"kmmlu": 1500, "boolq": 700, "copa": 700, "hellaswag": 700, "wic": 700},
+  "dev": {"kmmlu": 200, "boolq": 200, "copa": 200, "hellaswag": 200, "wic": 200},
+  "test": {"kmmlu": 1000, "boolq": 1000, "copa": 1000, "hellaswag": 500, "wic": 1000},
+  "teacher_temperature": 1.1, "label_weight": 0.5,
+  "arms": {
+    "label": "correct answers only",
+    "smooth": "correct answers with 0.1 spread over all options",
+    "teacher": "half correct answer, half teacher probabilities for the order shown",
+    "teacher_avg": "half correct answer, half teacher probabilities averaged over two option orders"
+  },
+  "rule": {
+    "written": "2026-12-25, before any training or teacher scoring on these questions",
+    "score": "mean over the five tasks of accuracy, two option orders per test question",
+    "gate_1_room": "The teacher must beat the label student by at least 5 points on dev. Otherwise it has nothing to teach: stop.",
+    "gate_2_gain": "On test, the better teacher arm (chosen on dev) must beat BOTH label and smooth by at least 1.5 points, 95% paired interval above 0, with seed 0. Then seeds 1 and 2 must repeat it. Otherwise stop.",
+    "gate_3_order": "Needed for a method claim beyond plain distillation: teacher_avg changes its answer under the shift on fewer test questions than teacher, 95% paired interval above 0, with no lower accuracy (interval must not lie below 0). If only gate 2 passes, the paper is a plain Korean application of known distillation.",
+    "test_opened": "Test is scored once per arm and seed. No setting is changed after it is seen.",
+    "known_limits": "Xevn's training data are not fully disclosed and it may have seen these public sets. Averaging over option orders for a student is known (Findings of ACL 2024, 81), so gate 3 needs its own novelty check."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "lr": 5e-5, "head_lr": 1e-3, "gate_scale": 10, "batch": 8, "train_tokens": 1600, "score_tokens": 6000,
+  "screen": {"kmmlu": 1000, "boolq": 500, "copa": 500, "hellaswag": 700, "wic": 500},
+  "skip_after_train": {"kmmlu": 700, "boolq": 500, "copa": 500, "hellaswag": 500, "wic": 500},
+  "arms": {
+    "joint": "ordinary LoRA: all options in one prompt, read as letters",
+    "alone": "every option read alone after the question, score at the closing tokens (Rev style)",
+    "late": "alone, plus a small attention block that compares the options' final vectors (Jeva style)",
+    "rival": "alone, but in every Gated DeltaNet layer the closing tokens also read the summed option-only memories of the other options, one gate per head, starting at zero"
+  },
+  "rule": {
+    "written": "2026-12-25, before any training of these arms. The idea came from the KMMLU numbers of the memory agreement test, so it needs new questions.",
+    "data": "Training questions are those of configs/korean_student.json. The screen split takes rows never scored before from the same public training files (rows after the memory agreement screen).",
+    "score": "mean over the five tasks of accuracy; joint is averaged over two option orders",
+    "stage_1": "Seed 0, all four arms. rival goes on only if it is ahead of alone AND late by at least 1 point each and not behind joint. Otherwise stop.",
+    "stage_2": "Seed 1. rival must beat alone and late by at least 1 point averaged over both seeds, 95% paired interval above 0, and must not be behind joint. Otherwise stop.",
+    "secondary": "KMMLU alone is reported, but cannot rescue a failed rule.",
+    "claim_if_passed": "Same or better accuracy than ordinary training while option order cannot change the answer. A candidate only: needs fresh public data and a full novelty check.",
+    "no_tuning": "No setting is changed after the screen split is seen."
+  }
+}

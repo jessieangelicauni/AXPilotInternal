@@ -47,7 +47,7 @@ def convert(task, r):
 
 def encode(tokenizer, text, ask, options):
     """Xevn's own prompt, used for teacher and student alike."""
-    body = "\n".join(f"{'ABCD'[k]}. {o}" for k, o in enumerate(options))
+    body = "\n".join(f"{'ABCDEFG'[k]}. {o}" for k, o in enumerate(options))
     return [t for s in (f"{text}\n\n", f"{ask}\n{body}\nAnswer:") for t in tokenizer.encode(s, add_special_tokens=False)]
 
 
@@ -175,7 +175,7 @@ def train(model, head, tokenizer, items, arm, seed, teacher, device, params, max
     return {"steps": len(rows), "seconds": time.time() - start, "losses": losses}
 
 
-def load_model(name, device, gpu_gib=None):
+def load_model(name, device, gpu_gib=None, codes="ABCD"):
     """The letter rows of the tied head are read from the file, so an offloaded head is never needed."""
     from huggingface_hub import snapshot_download
     from safetensors import safe_open
@@ -188,7 +188,7 @@ def load_model(name, device, gpu_gib=None):
     model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.bfloat16, **where).eval()
     if not gpu_gib:
         model.to(device)
-    letters = [tokenizer.encode(" " + c, add_special_tokens=False) for c in "ABCD"]
+    letters = [tokenizer.encode(" " + c, add_special_tokens=False) for c in codes]
     assert all(len(t) == 1 for t in letters)
     head = None
     for f in sorted(folder.glob("*.safetensors")):

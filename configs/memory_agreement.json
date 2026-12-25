@@ -1,0 +1,21 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "lr": 5e-5, "head_lr": 1e-3, "batch": 8, "train_tokens": 1600, "score_tokens": 6000,
+  "screen": {"kmmlu": 500, "boolq": 500, "copa": 500, "hellaswag": 500, "wic": 500},
+  "arms": {
+    "joint": "ordinary LoRA: all options in one prompt, read as letters",
+    "alone": "every option read alone after the question, linear score on the last token (Rev style)",
+    "agree": "alone, plus one weight per memory head on how well the question's Gated DeltaNet memory predicts the option's own values",
+    "agree_metric": "agree, with one weight per value dimension instead of per head",
+    "mean_metric": "control: same size and place as agree_metric, but compares with the average question value instead of the memory recall"
+  },
+  "rule": {
+    "written": "2026-12-25, before any training of these arms",
+    "data": "Training questions are those of configs/korean_student.json. The screen split takes the next unused rows of the same public training files.",
+    "score": "mean over the five tasks of accuracy on the screen split; joint is averaged over two option orders",
+    "stage_1": "Seed 0, all five arms. A design (agree or agree_metric) goes on only if it is ahead of alone, mean_metric and joint by at least 1 point each. Otherwise stop.",
+    "stage_2": "Seed 1 for all arms. The design must beat each of the three by at least 1.5 points averaged over both seeds, 95% paired interval above 0. Otherwise stop.",
+    "after": "Two designs are screened, so a pass is only a candidate. It needs a fresh confirmation on other public Korean data, stronger rivals (Jeva-style comparison block, larger model) and a full novelty check.",
+    "no_tuning": "No setting is changed after the screen split is seen."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "rank": 16, "alpha": 32, "lr": 5e-5, "batch": 8, "epochs": 1, "max_tokens": 400, "split_seed": 20261226,
+  "skills": {"inference": ["klue_nli", "kornli"], "topic": ["ynat", "sib200"], "same_meaning": ["klue_sts", "korsts"]},
+  "train": {"klue_nli": 3000, "kornli": 3000, "ynat": 700, "sib200": 700, "klue_sts": 3000, "korsts": 3000},
+  "test_max": 1000,
+  "seeds": [0, 1, 2],
+  "rule": {
+    "written": "2026-12-25, before any of these runs",
+    "question": "When a small decision model is tuned on one Korean dataset, how much of the gain reaches another Korean dataset of the same skill?",
+    "design": "Within each skill the two datasets swap roles, with equal training size. This removes the objection that one dataset is simply harder.",
+    "own": "gain over the untrained model on the test split of the dataset it was tuned on",
+    "cross": "gain over the untrained model on the test split of the other dataset of the same skill",
+    "supported": "own minus cross, averaged over both directions and three seeds, is at least 3 points with a 95% paired interval above 0 in at least two of the three skills, and the mean over skills is also at least 3 points with an interval above 0",
+    "transfer_share": "mean cross divided by mean own; reported with an interval",
+    "if_not": "Then the gains of tuning do travel between datasets, and the paper may not claim that Korean tuning is mostly familiarity with the dataset.",
+    "fixed": "No setting is changed after the first test score. All 18 runs are reported.",
+    "limits": "One small model. KorNLI, SIB-200 and KorSTS are translations into Korean; KLUE is written in Korean or taken from Korean sources."
+  }
+}

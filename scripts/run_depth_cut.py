@@ -32,13 +32,15 @@ def fetch_cut(name, layers, folder):
     for f in ("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt"):
         shutil.copy(hf_hub_download(name, f), folder / f)
     config = json.loads(Path(hf_hub_download(name, "config.json")).read_text())
-    text = config["text_config"]
-    text["num_hidden_layers"], text["layer_types"] = layers, text["layer_types"][:layers]
+    text = config.get("text_config", config)
+    text["num_hidden_layers"] = layers
+    if "layer_types" in text:
+        text["layer_types"] = text["layer_types"][:layers]
     index = json.loads(Path(hf_hub_download(name, "model.safetensors.index.json")).read_text())["weight_map"]
     wanted = {}
     for key, file in index.items():
-        number = re.search(r"language_model\.layers\.(\d+)\.", key)
-        if (number and int(number[1]) < layers) or re.search(r"language_model\.(embed_tokens|norm)\.", key):
+        number = re.search(r"(?:language_model|^model)\.layers\.(\d+)\.", key)
+        if (number and int(number[1]) < layers) or re.search(r"(?:language_model|^model)\.(embed_tokens|norm)\.", key):
             wanted.setdefault(file, []).append(key)
     tensors, session = {}, requests.Session()
 

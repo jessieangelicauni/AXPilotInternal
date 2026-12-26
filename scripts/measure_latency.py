@@ -13,6 +13,7 @@ import torch
 
 import run_korean_student as student
 import run_two_way as study
+from measure_depth_latency import use_fast_kernels
 
 
 @torch.inference_mode()
@@ -55,6 +56,8 @@ def main():
     if a.arm == "two_way":
         reverse.to(a.device).gate.data.fill_(0.001)
     model.eval()
+    if a.device == "cuda":
+        use_fast_kernels(model)
     rows = [student.encode(tokenizer, x["text"], x["ask"], x["options"]) for x in screen]
     rows.sort(key=len)
     result = {"arm": a.arm, "questions": len(rows), "mean_tokens": round(float(np.mean([len(r) for r in rows])), 1),

@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "small": {"model": "Qwen/Qwen3.5-0.8B", "layers": 24, "about": "full 0.8B; the attention run of configs/two_way.json, same code, data and seed, is reused"},
+    "mid": {"model": "Qwen/Qwen3.5-2B", "layers": 24, "about": "full 2B, as fast as the 0.8B on one short question, so a required rival"},
+    "wide_cut": {"model": "Qwen/Qwen3.5-4B", "layers": 16, "about": "4B cut after layer 16 of 32"}
+  },
+  "rule": {
+    "written": "2026-12-26, before any training of these arms",
+    "training": "Data, screen, LoRA, learning rate, epochs and seed of configs/two_way.json, for every arm. The full-attention layers read both ways (published practice). Final norm and letter rows come from the model that is cut. No setting is changed per arm.",
+    "score": "mean over KMMLU, BoolQ, COPA, HellaSwag and WiC of accuracy, averaged over two option orders",
+    "stage_1": "Seed 0. wide_cut must beat small by at least 3 points AND mid by at least 1.5 points, both 95% paired intervals above 0. Otherwise the wide-and-shallow claim stops.",
+    "latency": "Measured before training, fast kernels, RTX 5050 laptop, one question of 100 tokens: small 37.3 ms, mid 38.5, wide_cut 34.9. With 300 tokens 39.1, 64.5, 82.5; with 16 questions at once 127.9, 251.5, 312.3. So any claim holds only for one short question at a time.",
+    "after": "A pass is a candidate only. It needs two more seeds, closed test splits, other cuts, longer texts and a full novelty check."
+  }
+}

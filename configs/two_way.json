@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "lr": 1e-4, "gate_scale": 100, "batch": 8, "epochs": 2,
+  "train": {"kmmlu": 1500, "boolq": 1000, "copa": 1000, "hellaswag": 1000, "wic": 2300},
+  "screen": {"kmmlu": 1000, "boolq": 700, "copa": 500, "hellaswag": 500, "wic": 610},
+  "kmmlu_screen_start": 3200,
+  "arms": {
+    "causal": "ordinary LoRA, every layer reads left to right",
+    "twice": "ordinary LoRA, the text is given twice",
+    "attention": "LoRA, the 6 full-attention layers read both ways, the 18 Gated DeltaNet layers stay left to right (published deciders and dQwen3.5)",
+    "two_way": "attention, plus every Gated DeltaNet layer also reads right to left with the same pretrained weights, added through one gate per head that starts at zero"
+  },
+  "rule": {
+    "written": "2026-12-26, before any training of these arms",
+    "data": "KMMLU and KoBEST (public). Screen: KoBEST validation splits and 1,000 KMMLU train rows not scored before. Up to 200 validation rows per KoBEST task and all WiC validation rows were scored in earlier tests of other ideas. Test splits stay closed.",
+    "score": "mean over the five tasks of accuracy, averaged over two option orders",
+    "stage_1": "Seed 0. two_way must beat causal, twice AND attention by at least 1.5 points each, with the 95% paired interval against attention above 0. Otherwise stop.",
+    "reference": "KLUE-RoBERTa base reaches 85.6% on the same WiC validation rows after training on 2,300 WiC rows. Reported beside two_way; if two_way passes, KLUE-RoBERTa is trained on all five tasks as the next rival.",
+    "after": "A pass is a candidate only. It needs more seeds, other public Korean data, a second model size and a full novelty check (HALO 2612.33231 and DeltaFlow 2608.01240 were not readable yet).",
+    "no_tuning": "No setting is changed after the screen is seen."
+  }
+}

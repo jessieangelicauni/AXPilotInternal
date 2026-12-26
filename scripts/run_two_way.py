@@ -35,6 +35,27 @@ def load_data(tokenizer):
     return train, screen
 
 
+class Split:
+    """Every second head of each Gated DeltaNet layer reads right to left. Each layer still runs once."""
+
+    def __init__(self, model):
+        heads = next(m for m in model.modules() if isinstance(m, modeling.Qwen3_5GatedDeltaNet))
+        assert heads.num_v_heads == heads.num_k_heads
+        self.kernel, self.mask = modeling.torch_chunk_gated_delta_rule, None
+        modeling.torch_chunk_gated_delta_rule = self.run
+
+    @staticmethod
+    def turn(x):
+        return torch.stack([x[:, :, 0::2], x[:, :, 1::2].flip(1)], 3).flatten(2, 3)
+
+    def run(self, query, key, value, g, beta, **kwargs):
+        # Nothing is written at the padding, which comes first for the reversed heads.
+        real = self.mask[..., None].to(beta.dtype)
+        out, state = self.kernel(*(self.turn(x) for x in (query, key, value)), g=self.turn(g * real),
+                                 beta=self.turn(beta * real), **kwargs)
+        return self.turn(out), state
+
+
 class Reverse(torch.nn.Module):
     """Adds a right-to-left pass of the same kernel to every Gated DeltaNet layer."""
 
@@ -60,12 +81,9 @@ class Reverse(torch.nn.Module):
 
 def prepare(model, arm):
     """Switches the reading direction and replaces the study's forward pass, which has no padding mask."""
-    reverse = Reverse(model) if arm == "two_way" else None
-    if arm in ("attention", "two_way"):
+    reverse = Reverse(model) if arm == "two_way" else Split(model) if arm == "split" else None
+    if arm != "causal":
         model.config.get_text_config().is_causal = False
-    if arm == "twice":
-        once = student.encode
-        student.encode = lambda tokenizer, text, ask, options: once(tokenizer, f"{text}\n\n{text}", ask, options)
     model.gradient_checkpointing_enable({"use_reentrant": False})
 
     def logits(model, head, rows, device):
@@ -98,7 +116,7 @@ def report(folder):
         print(f"{name:14s} {np.mean([right[g].mean() for g in groups]):.3f} | "
               + " ".join(f"{t} {right[g].mean():.3f}" for t, g in zip(TASKS, groups))
               + f" | {d['training']['seconds']:.0f}s, last losses {np.mean(d['training']['losses'][-100:]):.3f}")
-    for a, b in (("two_way", "causal"), ("two_way", "twice"), ("two_way", "attention"), ("attention", "causal"), ("twice", "causal")):
+    for a, b in (("two_way", "causal"), ("two_way", "attention"), ("split", "causal"), ("split", "attention"), ("attention", "causal")):
         seeds = sorted(set(arms.get(a, {})) & set(arms.get(b, {})))
         if seeds:
             v = np.mean([arms[a][s] - arms[b][s] for s in seeds], 0)
@@ -131,13 +149,13 @@ def main():
         data, screen = (v[::max(1, len(v) // a.limit)] for v in (data, screen))
     params, _ = student.base.add_lora(model)
     reverse = prepare(model, a.arm)
-    if reverse is not None:
+    if a.arm == "two_way":
         reverse.to(a.device)
         params = [*params, reverse.gate]
     print(f"{a.arm}: {len(data)} training, {len(screen)} screen questions", flush=True)
     training = student.train(model, head, tokenizer, data, "label", a.seed, {}, a.device, params, a.max_steps)
     z = student.score(model, head, tokenizer, screen, a.device, 16)
-    if reverse is not None:
+    if a.arm == "two_way":
         gate = CONFIG["gate_scale"] * reverse.gate.detach().abs()
         print(f"gate size: mean {gate.mean():.3f}, largest {gate.max():.3f}")
     if a.device == "cuda":

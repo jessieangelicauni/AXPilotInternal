@@ -52,7 +52,7 @@ def main():
     screen = screen[::max(1, len(screen) // a.questions)][:a.questions]
     student.base.add_lora(model)
     reverse = study.prepare(model, a.arm)
-    if reverse is not None:
+    if a.arm == "two_way":
         reverse.to(a.device).gate.data.fill_(0.001)
     model.eval()
     rows = [student.encode(tokenizer, x["text"], x["ask"], x["options"]) for x in screen]

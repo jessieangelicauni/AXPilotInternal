@@ -35,3 +35,8 @@ Spearman / mean loss at 20, 28, 40 ms: probe .83 / 0.0; probe at cut .83 / 0.0; 
 Weak point (after the fact): without 4B/8 and 4B/12: parameters 1.00, probe .81. Those two barely learned (loss of last 100 steps .954 and .918, others .35 to .56), cause unknown.
 Side finding: 2B/12 matches the full 0.8B (72.1 vs 71.4) at 19.7 vs 36.3 ms for one 100-token question; with 300 tokens 32.4 vs 38.3; with 16 questions 127 vs 124 (no gain).
 One-epoch check: 0.8B/24 66.7, 2B/24 77.5, 4B/16 82.6.
+
+### Collapse check, 2026-12-27 01:12 (eeb4e58, rule in configs/collapse_check.json): stage 1 passed, selector goes on
+Four-task accuracy, first run / seed 1 / lr 3e-5 / lr 3e-4: 4B/8 42.8 41.8 42.8 43.4; 4B/12 52.7 42.8 51.9 43.2 (chance 43.8). Best minus the probe's pick: -35.0 (2B/12 78.4), -31.9 (2B/16 84.6).
+Spearman with the best values: probe .85, parameters .58, latency .70. Why these cuts fail is unknown.
+Rival still to beat, found after the results: "most weights among cuts that keep at least half of the layers" makes the same right picks at 20, 28 and 40 ms. The next test must contain cuts where the two rules disagree.

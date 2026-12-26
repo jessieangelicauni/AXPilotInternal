@@ -1,0 +1,18 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "lr": 1e-4, "part_lr": 1e-3, "batch": 16, "epochs": 3, "train": 2300, "split_seed": 20261226,
+  "layers": [8, 11, 14, 17, 20], "width": 64,
+  "arms": {
+    "plain": "LoRA, sentences once, score at the last token (ordinary Jev)",
+    "word": "LoRA, sentences twice, plus a late comparison of the two word states from the chosen layers (standard for this task)",
+    "link": "LoRA, sentences twice, and inside the model the comparison of the two word states is written into the closing tokens at each chosen layer, starting at zero"
+  },
+  "rule": {
+    "written": "2026-12-26, before any training of these arms",
+    "data": "KoBEST WiC (public). 2,300 training rows; scored on the other 1,017 training rows plus the 610 validation rows. The test split stays closed.",
+    "bar": "klue/roberta-base (110M), fine-tuned the usual way in the cloud on the same 2,300 rows: 84.7% held-out, 85.6% validation after 4 epochs, 85.0% over all 1,627 questions.",
+    "stage_1": "Seed 0. link must reach at least 85.0% over all 1,627 questions AND beat word by at least 2 points. Otherwise stop: an ordinary small Korean encoder or a standard readout is enough.",
+    "after": "A pass is only a candidate. It then needs a second seed, the closed test split, other tasks and a full novelty check.",
+    "no_tuning": "No setting is changed after scores are seen."
+  }
+}

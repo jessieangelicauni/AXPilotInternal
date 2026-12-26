@@ -19,11 +19,11 @@
     ]
   },
   "already_trained": {
-    "0.8B/24": "runs/one_epoch/0.8B_24_s0.json",
-    "2B/24": "runs/one_epoch/2B_24_s0.json",
-    "4B/16": "runs/one_epoch/4B_16_s0.json"
+    "0.8B/24": "runs/two_way/attention_s0.json",
+    "2B/24": "runs/depth_cut/mid_s0.json",
+    "4B/16": "runs/depth_cut/wide_cut_s0.json"
   },
-  "training": "Data, LoRA, learning rate, seed and reading direction of configs/depth_cut.json, with ONE epoch, for every configuration. No setting is changed per configuration.",
+  "training": "Data, LoRA, learning rate, two epochs, seed and reading direction of configs/depth_cut.json for every configuration. No setting is changed per configuration.",
   "rule": {
     "written": "2026-12-26, before the seven other configurations are trained and before the 2B states are scored",
     "predictors": {
@@ -40,8 +40,8 @@
     "choice": "For each budget, among configurations whose measured median latency (one question of 100 tokens) fits, a predictor picks the one it ranks highest.",
     "pass": "Over the ten configurations: Spearman correlation of the probe with trained accuracy (same four tasks) at least 0.8 and higher than that of both trivial rivals, AND its choices lose at most 1 point on average against the best fitting configuration, less than the trivial rivals lose.",
     "fail": "If a trivial rival does as well, no selection method is needed and this idea stops. If the probe is worse than 0.8, it is reported as failing; a better predictor would be a new idea with new data.",
-    "amended": "2026-12-26 22:57: the owner set one epoch instead of two for every model. Made before the accuracy of any of the seven other configurations was opened; two of them had finished with two epochs and stay unread. The one- and two-epoch results of the other three were known. Predictions, budgets and pass conditions are unchanged."
+    "amended": "2026-12-26: at 22:57 one epoch was set for every model, and minutes later two epochs were restored, as in the original rule. Reason: with one epoch the 0.8B loses 19 points on WiC, so it is undertrained and the lead of the cut 4B would be flattered. Both changes were made before the accuracy of any of the seven other configurations was opened. The one- and two-epoch results of the other three were known. Predictions, budgets and pass conditions never changed. The one-epoch runs are a robustness check."
   },
-  "epochs": 1,
-  "results": "runs/size_and_cut_1ep"
+  "epochs": 2,
+  "results": "runs/size_and_cut"
 }

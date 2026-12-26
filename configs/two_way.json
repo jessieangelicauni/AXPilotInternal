@@ -16,6 +16,7 @@
     "score": "mean over the five tasks of accuracy, averaged over two option orders",
     "stage_1": "Seed 0. two_way must beat causal, twice AND attention by at least 1.5 points each, with the 95% paired interval against attention above 0. Otherwise stop.",
     "reference": "KLUE-RoBERTa base reaches 85.6% on the same WiC validation rows after training on 2,300 WiC rows. Reported beside two_way; if two_way passes, KLUE-RoBERTa is trained on all five tasks as the next rival.",
+    "cost": "Added 2026-12-26 12:30 at the owner's request, before any result was seen: scripts/measure_latency.py is run for every arm on the same questions. two_way also needs a median latency for one question of at most 1.5 times causal, and must not be slower than twice. If it is more accurate but fails this, it is reported as too expensive, not as a pass.",
     "after": "A pass is a candidate only. It needs more seeds, other public Korean data, a second model size and a full novelty check (HALO 2612.33231 and DeltaFlow 2608.01240 were not readable yet).",
     "no_tuning": "No setting is changed after the screen is seen."
   }

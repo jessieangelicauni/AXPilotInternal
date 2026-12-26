@@ -1,0 +1,23 @@
+{
+  "about": "Pick the model size and the cut layer for a latency budget before any training, from measured latency and frozen states. Checked against real training of every configuration.",
+  "configurations": {
+    "0.8B": [16, 20, 24],
+    "2B": [12, 16, 20, 24],
+    "4B": [8, 12, 16]
+  },
+  "already_trained": {"0.8B/24": "runs/two_way/attention_s0.json", "2B/24": "runs/depth_cut/mid_s0.json", "4B/16": "runs/depth_cut/wide_cut_s0.json"},
+  "training": "Data, LoRA, learning rate, epochs, seed and reading direction of configs/depth_cut.json for every configuration. No setting is changed per configuration.",
+  "rule": {
+    "written": "2026-12-26, before the seven other configurations are trained and before the 2B states are scored",
+    "predictors": {
+      "probe": "logistic probe on the last token's frozen state, best layer up to the cut by 5-fold cross-validation, mean of COPA, HellaSwag, WiC and BoolQ, 150 validation items each (LPASS and TransformerRanker style)",
+      "probe_at_cut": "the same probe on the cut layer only",
+      "parameters": "number of weights kept: the trivial rival",
+      "latency": "measured latency itself: the second trivial rival"
+    },
+    "budgets_ms": [20, 28, 40],
+    "choice": "For each budget, among configurations whose measured median latency (one question of 100 tokens) fits, a predictor picks the one it ranks highest.",
+    "pass": "Over the ten configurations: Spearman correlation of the probe with trained accuracy (same four tasks) at least 0.8 and higher than that of both trivial rivals, AND its choices lose at most 1 point on average against the best fitting configuration, less than the trivial rivals lose.",
+    "fail": "If a trivial rival does as well, no selection method is needed and this idea stops. If the probe is worse than 0.8, it is reported as failing; a better predictor would be a new idea with new data."
+  }
+}

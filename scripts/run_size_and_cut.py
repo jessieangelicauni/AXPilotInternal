@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "configs/size_and_cut.json").read_text())
 PAIRS = [(size, layers) for size, cuts in CONFIG["configurations"].items() for layers in cuts]
 SOURCE = {"0.8B": "Qwen/Qwen3.5-0.8B", "2B": str(ROOT / "runs/cut_models/mid"), "4B": str(ROOT / "runs/cut_models/wide_cut")}
+RESULTS = ROOT / CONFIG["results"]
 WEIGHTS = {"0.8B": 20.75, "2B": 57.22, "4B": 111.56}  # Million per layer.
 
 
@@ -45,14 +46,16 @@ def latency(a):
 
 
 def train(a):
+    RESULTS.mkdir(parents=True, exist_ok=True)
     for size, layers in PAIRS:
         name = f"{size}/{layers}"
-        file = a.out / f"{size}_{layers}_s0.json"
+        file = RESULTS / f"{size}_{layers}_s0.json"
         if name in CONFIG["already_trained"] or file.exists():
             continue
         torch.manual_seed(0)
         model, tokenizer, head = load_cut(size, layers, a.device)
         data, screen = study.load_data(tokenizer)
+        student.CONFIG["epochs"] = CONFIG["epochs"]  # After load_data, which sets its own number.
         if a.limit:
             data, screen = (v[::max(1, len(v) // a.limit)] for v in (data, screen))
         params, _ = student.base.add_lora(model)
@@ -79,7 +82,7 @@ def report(a):
     for size, layers in PAIRS:
         name = f"{size}/{layers}"
         d = json.loads((ROOT / CONFIG["already_trained"][name] if name in CONFIG["already_trained"]
-                        else a.out / f"{size}_{layers}_s0.json").read_text())
+                        else RESULTS / f"{size}_{layers}_s0.json").read_text())
         ids = ids or d["id"]
         assert d["id"] == ids
         right = np.array([np.mean([int(np.argmax(o)) == y for o in v]) for v, y in zip(d["logits"], d["answer"])])

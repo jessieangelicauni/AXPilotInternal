@@ -17,6 +17,7 @@ import run_size_and_cut as cuts
 import run_two_way as study
 
 PAIRS = [("0.8B", 24), ("2B", 24), ("4B", 16)]
+TWO = {"0.8B": "runs/two_way/attention_s0.json", "2B": "runs/depth_cut/mid_s0.json", "4B": "runs/depth_cut/wide_cut_s0.json"}
 
 
 def run(a):
@@ -51,7 +52,7 @@ def right(d):
 def report(a):
     rng = np.random.default_rng(0)
     for size, layers in PAIRS:
-        two = json.loads((cuts.ROOT / cuts.CONFIG["already_trained"][f"{size}/{layers}"]).read_text())
+        two = json.loads((cuts.ROOT / TWO[size]).read_text())
         one = json.loads((a.out / f"{size}_{layers}_s0.json").read_text())
         assert one["id"] == two["id"]
         groups = [np.flatnonzero(np.array(one["task"]) == t) for t in study.TASKS]

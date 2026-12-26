@@ -4,8 +4,8 @@
 Refuses to run on the slow reference kernels, so the numbers belong to the fast ones.
 """
 import argparse
-import importlib
 import json
+import logging
 import time
 from pathlib import Path
 
@@ -19,6 +19,18 @@ ARMS = (("Qwen/Qwen3.5-0.8B", 24), ("Qwen/Qwen3.5-2B", 12), ("Qwen/Qwen3.5-2B", 
         ("Qwen/Qwen3.5-4B", 12), ("Qwen/Qwen3.5-4B", 16))
 
 
+class NoSlowKernels(logging.Handler):
+    def emit(self, record):
+        if "falling back to its reference" in record.getMessage():
+            raise RuntimeError(record.getMessage())
+
+
+def use_fast_kernels(model):
+    """A model loaded for inference keeps the slow kernels until this call. Stops the run if they are used anyway."""
+    logging.getLogger("transformers.integrations.hub_kernels").addHandler(NoSlowKernels())
+    model.set_use_kernels(True)
+
+
 def build(name, layers, device):
     config = AutoConfig.from_pretrained(Path(hf_hub_download(name, "config.json")).parent).get_text_config()
     config.layer_types, config.num_hidden_layers = config.layer_types[:layers], layers
@@ -28,6 +40,8 @@ def build(name, layers, device):
         torch.set_default_dtype(torch.bfloat16)
         model = Qwen3_5TextModel(config).eval()
         torch.set_default_dtype(torch.float32)
+    if device == "cuda":
+        use_fast_kernels(model)
     return model
 
 
@@ -53,10 +67,6 @@ def main():
     p.add_argument("--arms", type=int, default=len(ARMS))
     p.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "runs/depth_latency.json")
     a = p.parse_args()
-    if a.device == "cuda":
-        # A failed import here is what makes transformers fall back silently.
-        importlib.import_module("fla")
-        importlib.import_module("causal_conv1d")
     results = []
     # The first model is measured again at the end, to show drift from heat or power limits.
     for name, layers in (*ARMS[:a.arms], ARMS[0]):

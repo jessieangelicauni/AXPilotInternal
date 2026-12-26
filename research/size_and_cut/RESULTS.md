@@ -40,3 +40,7 @@ One-epoch check: 0.8B/24 66.7, 2B/24 77.5, 4B/16 82.6.
 Four-task accuracy, first run / seed 1 / lr 3e-5 / lr 3e-4: 4B/8 42.8 41.8 42.8 43.4; 4B/12 52.7 42.8 51.9 43.2 (chance 43.8). Best minus the probe's pick: -35.0 (2B/12 78.4), -31.9 (2B/16 84.6).
 Spearman with the best values: probe .85, parameters .58, latency .70. Why these cuts fail is unknown.
 Rival still to beat, found after the results: "most weights among cuts that keep at least half of the layers" makes the same right picks at 20, 28 and 40 ms. The next test must contain cuts where the two rules disagree.
+
+### Selector stopped, 2026-12-27 01:30, no further training
+Over all budgets from 14 to 42 ms, "most weights, at least half of the layers" picks the best of the ten trained configurations every time. The probe is never better and loses 3.2 points near 24.5 to 25.6 ms (0.8B/16 instead of 2B/12). With probe scores for 15 more cuts it never chooses a cut below half depth where the simple rule has a choice, so new trainings could at best give a tie (compare.py; latencies of untrained cuts are interpolated).
+The simple rule was found after the results and needs a test on another model family.

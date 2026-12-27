@@ -84,7 +84,7 @@ Both readouts are trained with the cross-entropy over the options of each questi
 The exploratory study uses Qwen3.5 (0.8B, 2B, 4B), in which three of four layers are Gated DeltaNet layers~\cite{yang2025}, and Qwen3 (0.6B, 1.7B), in which every layer uses attention. The attention layers of Qwen3.5 read in both directions, and Qwen3 reads left to right. The confirmation study adds two Korean-made models: EXAONE-4.0-1.2B cut to 15 of 30 layers, and HyperCLOVA~X SEED 0.5B uncut.
 
 \subsection{Data and training}
-All questions are public and in Korean: KMMLU~\cite{son2025} and the BoolQ, COPA, HellaSwag and WiC tasks of KoBEST~\cite{kim2022}. Training uses 6,795 questions. The exploratory results use 3,310 other questions. The confirmation study uses the KoBEST test splits and 2,000 KMMLU test questions, 6,164 in all.
+All questions are public and in Korean: KMMLU~\cite{son2025} and the BoolQ, COPA, HellaSwag and WiC tasks of KoBEST~\cite{kim2022}. They cover two of the three output types: BoolQ and WiC ask for yes or no, the other three for a choice. A score can be read in the same way, as the expected value over its levels, but no score question is used in training or in these results. Training uses 6,795 questions. The exploratory results use 3,310 other questions. The confirmation study uses the KoBEST test splits and 2,000 KMMLU test questions, 6,164 in all.
 
 Every model gets the same settings: LoRA~\cite{hu2022} of rank 16, learning rate 0.0001, batches of 8 and two epochs. All training and timing runs on one laptop with an RTX 5050 (8~GB).
 
@@ -96,6 +96,25 @@ Part of the KoBEST test splits had been scored once with the 0.8B model in an ea
 \section{Results}\label{sec:results}
 \subsection{Letters fail while content still works}
 Table~\ref{tab:main} compares both readouts. With letters, Qwen3-1.7B cut to 14 layers stays close to chance. With content it beats the uncut Qwen3-0.6B read by letters by 4.2 points (2.6 to 5.8). The uncut models gain nothing from content, and Qwen3.5-0.8B loses 5.7 points. The content readout is a repair for cut models, not a better readout in general.
+
+Table~\ref{tab:tasks} splits the scores by task. The gain appears for both output types, yes or no questions and choices.
+
+\begin{table}[t]
+\caption{Accuracy (\%) by task for two cut models, letters / content, exploratory run. Chance is 50 for BoolQ, WiC and COPA and 25 for the others.}
+\label{tab:tasks}
+\centering\footnotesize
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Type & Task & Qwen3-1.7B, 14 & Qwen3.5-4B, 12 \\
+\midrule
+Yes or no & BoolQ & 51.2 / 71.1 & 48.6 / 83.9 \\
+Yes or no & WiC & 45.8 / 61.6 & 48.0 / 73.5 \\
+Choice & COPA & 53.2 / 82.2 & 81.1 / 89.8 \\
+Choice & HellaSwag & 24.8 / 80.6 & 33.2 / 87.4 \\
+Choice & KMMLU & 26.4 / 39.8 & 27.8 / 47.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 The repair is partial. The full Qwen3-1.7B with 28 layers reaches 74.8\% with letters, so the cut model read by content still loses 7.7 points to its own full version.
 

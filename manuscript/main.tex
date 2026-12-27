@@ -1,152 +1,172 @@
-% FFN and Sigmoid Attention Classifier proposal. Benchmark results pending.
+% Content readout for depth-cut decision models. Confirmation results pending.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{cite}
+\usepackage{amsmath}
 \usepackage{booktabs,tabularx,array}
-\usepackage{graphicx,xcolor}
+\usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
 \renewcommand{\IEEEkeywordsname}{Keywords}
-\title{A Frozen Qwen Classifier with a Bottleneck FFN and Sigmoid Attention for Korean Negation}
+\title{Why Depth-Cut Decision Models Fail and How to Repair Them}
 \author{Author names and affiliations to be supplied}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Compact language models may identify negative words without making the correct decision about the part of a sentence affected by negation. This research investigates whether an FFN and Sigmoid Attention Classifier helps Korean classification under a limited computation budget. Qwen3-0.6B remains frozen and supplies contextual token embeddings. A Bottleneck FFN produces shared features for negation and predicate token classification. Sigmoid Attention predicts source-to-target token relationships, and an Attention-based Residual Update changes target features before Attention Pooling and a Classification Head. The proposed evaluation compares linear, MLP, attention-pooling, and equally supervised FFN controls using the same backbone features. Independent annotations, construction-held-out evaluation, and attention ablations are planned to test whether the predicted relationships explain any benefit. Unit tests and synthetic execution check computational behavior, while Korean benchmark results, probability calibration, and RTX 5050 measurements remain pending. No accuracy improvement or architectural originality is established by the implementation.
+Removing the upper layers of a language model makes one-pass decisions cheaper, but models cut to half depth can fall to chance when they answer by option letter. We show that much of the lost accuracy comes from the readout. We train the same cut models with the same prompts and score each option at its own last token instead. On five public Korean tasks, Qwen3-1.7B with 14 of 28 layers rises from 40.3\% to 67.1\%, and Qwen3.5-4B with 12 of 32 layers from 47.8\% to 76.3\%. Training the letter rows, training three times longer, changing the settings and supervising the content directly do not close the gap. The content readout adds at most 0.7~ms per question. It does not help full models, and letter models with more layers remain better when time allows. These figures come from one training run per model. \pending{result of the confirmation study with three new runs, held-out test data and a Korean-made model}
 \end{abstract}
 \begin{IEEEkeywords}
-Korean classification, feed-forward networks, sigmoid attention, negation scope, frozen language models
+language models, layer pruning, multiple-choice question answering, efficient inference, Korean language processing
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
-Many language tasks require a decision from a fixed set of labels. A classifier can return those labels and their probabilities without generating an explanation. System One and Xevn illustrate the broader decision-model interface~\cite{systemone,xevn}. They are software references, not evidence that this study reproduces proprietary Jev internals or its training method.
+A decision model answers a typed question, such as yes or no or one of four options, in a single forward pass. It generates no text, so its cost is largely set by the number of layers it runs. Removing the upper layers is therefore an obvious way to make it cheaper, and up to about half of the layers of some models can go with little loss on question answering~\cite{gromov2025}.
 
-Negation can change which conclusion follows from a sentence. For example, \emph{not all students passed} does not mean \emph{all students failed}. The question is which expression the negation affects. Tang et al.~\cite{tang2021negation} distinguish information about negation in hidden representations from correct task outputs. Kamath et al.~\cite{kamath2024scope} and Yoo and Song~\cite{yoo2025koreanscope} motivate construction-sensitive evaluation.
+The usual readout takes the scores of the option letters at the last prompt token. We find that this readout can break suddenly. Qwen3-1.7B trained with 21 of its 28 layers reaches 72.0\% on five Korean tasks. With 14 layers and the same training it stays at 40.3\%, close to chance.
 
-This research objective is to test whether an Attention-based Residual Update helps a small Korean classifier use existing token features. The final Qwen prompt vector already has access to the entire prompt. We therefore do not argue that the decoder cannot read sentence-final negation. The hypothesis concerns how a lightweight head uses token relationships under a fixed backbone.
+The failure looks like lost ability, but much of the ability is still there. Earlier work on full models describes two steps in multiple-choice answering: the winning content is settled first and is bound to its letter later~\cite{wong2026}. If a cut removes room for the second step only, a readout that needs no letter should still work. We test this by scoring each option at its own last token, in the same pass and with the same prompt. Accuracy of the same cut model rises from 40.3\% to 67.1\%.
 
-1) The first intended contribution is a testable FFN and Sigmoid Attention Classifier on a Frozen Qwen Backbone. Its proposed role is to update target token features using learned negation relationships before classification. FFNs, sigmoid activations, attention, and residual connections are established components; their use alone is not claimed as a new mathematical invention.
+1) The first contribution is evidence in two model families that models cut to half depth or less can fail with letters while they still learn the task by content.
 
-2) The second intended contribution is a comparison that separates an attention-based update from extra supervision and parameter capacity. Linear, MLP, Attention Pooling, and auxiliary-supervision controls receive shared backbone features. The auxiliary control shares decision features with its annotation losses but does not apply the Attention-based Residual Update.
+2) The second contribution is a set of controls. A fixed output layer, too little training, unlucky settings and missing supervision of the content do not explain the gap.
 
-3) The third intended contribution is a construction-sensitive evaluation of predictive quality, attention behavior, and actual resource use. Held-out constructions, equal-supervision controls, and attention ablations must support the explanation before architectural novelty can be argued.
+3) The third contribution is a report of where the repair does not help: in uncut models, when more time per question is available, and as a general gain in speed.
 
-Section~\ref{sec:literature} reviews prior work. Section~\ref{sec:methods} describes the implementation and planned evaluation. Sections~\ref{sec:results} and~\ref{sec:conclusion} reserve empirical findings and conclusions until those experiments are complete.
+Section~\ref{sec:literature} reviews prior work. Section~\ref{sec:methods} describes the readouts and Section~\ref{sec:setup} the experiments. Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses their limits, and Section~\ref{sec:conclusion} concludes.
 
 \section{Literature Review}\label{sec:literature}
-\subsection{Negation and token supervision}
-Tang et al.~\cite{tang2021negation} investigate negation in neural machine translation. Their findings motivate examining how representations support decisions, but do not establish that an extra attention head is needed. Kamath et al.~\cite{kamath2024scope} examine scope ambiguities in language models. Yoo and Song~\cite{yoo2025koreanscope} examine Korean scope interpretation; Korean evaluation alone is consequently not new.
+\subsection{Removing layers}
+Gromov et al.~\cite{gromov2025} remove up to about half of the layers of open models with little loss on question answering. ShortGPT~\cite{men2025} and LLM-Streamline~\cite{chen2025} choose redundant layers by their effect on the hidden state. TrimLLM~\cite{hu2025} drops layers step by step during domain training, and Lu et al.~\cite{lu2026} compare selection methods and retraining. Li et al.~\cite{li2020} find that a large model compressed heavily can beat a small one. These studies score the reduced model with a fixed readout and do not ask whether the readout itself is what breaks.
 
-R-BSL uses Boundary Shift Loss for negation-scope refinement~\cite{wu2023scope}. CL-GSAN uses gated structured attention and contrastive learning for biomedical knowledge negation~\cite{zhu2023negation}. These are close precedents. Predicting scope or applying structured attention cannot by itself establish originality. A mechanism-level comparison with these methods remains necessary.
+\subsection{Letters and content}
+Robinson et al.~\cite{robinson2023} show that models differ in how well they bind an option to its symbol. Letter choices also carry a bias towards certain symbols~\cite{zheng2024}, and training can strengthen the binding~\cite{xue2024}. Wiegreffe et al.~\cite{wiegreffe2025} trace answer symbols to a few middle layers. Wong et al.~\cite{wong2026} separate two steps: the winning content is readable right after the last option, the symbol only near the answer position. Park et al.~\cite{park2026} find that the correct answer is often encoded while the prediction is wrong. All of these study full models.
 
-\subsection{Representation adaptation and evaluation}
-ReFT changes hidden representations while retaining a frozen base model~\cite{wu2024reft}. LLM2Vec studies decoder-based text encoding with attention and training changes~\cite{behnamghader2024llm2vec}. We retain Qwen's causal backbone and train an external classifier. This placement difference describes the implementation; it does not prove scientific novelty.
-
-Lin et al.~\cite{lin2023linear} motivate serious linear baselines. H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} distinguish uncertainty sources. T-Cal~\cite{lee2023tcal} motivates independent calibration assessment. Bartoldson et al.~\cite{bartoldson2023efficient} motivate reporting the full computational workload. These findings inform controls rather than predict an accuracy gain.
+\subsection{Closest work}
+Four preprints overlap with ours (Table~\ref{tab:closest}). We found no peer-reviewed version of them. We do not claim the content readout or the cutting of layers as new. Our claim is the comparison: the same cut model, prompt and training fail with one readout and work with the other.
 
 \begin{table*}[t]
-\caption{Published journal evidence and its implications.}
-\label{tab:journal}
+\caption{Closest preprints, listed by arXiv number.}
+\label{tab:closest}
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}YY@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}YY@{}}
 \toprule
-Study & Relevant evidence & Implication \\
+Preprint & What it shows & What it leaves open \\
 \midrule
-Tang et al.~\cite{tang2021negation} & Negation representation and correct output are different questions. & Test decisions, not just token detection. \\
-Kamath et al.~\cite{kamath2024scope} & Scope ambiguity has prior LLM research. & Do not claim the first scope-aware model. \\
-Yoo and Song~\cite{yoo2025koreanscope} & Korean interpretation depends on construction. & Use reviewed, held-out constructions. \\
-Zhu et al.~\cite{zhu2023negation} & Structured attention already supports negation modeling. & Compare mechanisms and supervision. \\
-H\"ullermeier and Waegeman~\cite{hullermeier2021uncertainty} & Uncertainty has different sources. & Do not equate softmax with calibration. \\
-Lee et al.~\cite{lee2023tcal} & Calibration measurement is sensitive to finite samples. & Use independent assessment and intervals. \\
-Bartoldson et al.~\cite{bartoldson2023efficient} & Efficiency depends on the workload. & Include backbone and deployment costs. \\
+2612.27951 & After eight-layer blocks are removed, letter accuracy can fall to chance while a probe still finds the answer. A short format training restores much of it. & Does not propose a content readout. Reports no latency. \\
+2610.17175 (FunDM) & Reads a frozen Qwen3-8B at layer 24 of 36 through a head on the option-end states, and reports accuracy by depth. & Does not compare letters with content at small depth. Does not train the cut model itself. \\
+2605.07271 & Ties the collapse of pruned models to the layer where the letter decision appears. & Does not test another readout. \\
+2611.16321 (NESTONE) & Cuts Qwen3.5-4B at 12, 16 and 24 layers for one-pass decisions. & Reports a drop at 12 layers without explaining it through the readout. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-The unresolved question for this proposal is whether learned token relationships improve decisions beyond matched capacity and equal annotation supervision on new Korean constructions. The research objectives are to test that question, determine whether disrupting attention removes any benefit, and measure the added computation. No reviewed source directly demonstrates those outcomes for this implementation.
+\section{Method}\label{sec:methods}
+A model with $L$ layers is cut by keeping its first $n$ layers and its final normalisation. The prompt holds the text, the question, the options with their letters, and the word ``Answer:''. Both readouts see exactly the same tokens and use one forward pass. Let $h(t)$ be the normalised state of token $t$ after layer $n$.
 
-\section{Methods}\label{sec:methods}
-\subsection{Frozen Qwen Backbone}
-Qwen3-0.6B supplies contextual token embeddings~\cite{qwen3model}. Its causal self-attention and SwiGLU FFNs remain present and frozen. The implementation calls the backbone once with gradients disabled and keeps it in evaluation mode. No LoRA or text-generation loop is used in this path.
+\subsection{Letter readout}
+The score of option $k$ is $s_k = h(t_{\text{last}})^{\top} u_{k}$, where $t_{\text{last}}$ is the last prompt token and $u_k$ is the output row of the letter of option $k$. The output rows are those of the original model and stay fixed.
 
-The head receives \texttt{[B,T,D]} features and a Boolean text mask. The mask selects evidence and excludes padding, task instructions, and option-label tokens. Evidence selection and truncation must be fixed before evaluation. Synthetic execution with pretrained weights measures a workload, not Korean-language performance.
+\subsection{Content readout}
+The score of option $k$ is $s_k = h(t_{k})^{\top} w$, where $t_k$ is the last token of option $k$. The vector $w$ is learned, starts at zero, and is shared by all options and tasks.
 
-\subsection{Bottleneck FFN and token classifiers}
-A pre-normalized Bottleneck FFN applies LayerNorm, a linear projection from 1024 to 32, GELU, and a linear projection back to 1024. Its output is added through a residual connection. The output projection is also used by the Attention-based Residual Update.
+Both readouts are trained with the cross-entropy over the options of each question. The content readout adds one vector of the model's width, 1,024 to 2,560 numbers for our models. It adds no layer and no second pass.
 
-The Negation Token Classifier and Predicate Token Classifier each apply a linear layer to shared token features. Sigmoid converts their logits to independent token probabilities. Annotations enter only the loss; the forward method does not accept annotated token identities.
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Models}
+The exploratory study uses Qwen3.5 (0.8B, 2B, 4B), in which three of four layers are Gated DeltaNet layers~\cite{yang2025}, and Qwen3 (0.6B, 1.7B), in which every layer uses attention. The attention layers of Qwen3.5 read in both directions, and Qwen3 reads left to right. The confirmation study adds two Korean-made models: EXAONE-4.0-1.2B cut to 15 of 30 layers, and HyperCLOVA~X SEED 0.5B uncut.
 
-\subsection{Sigmoid Attention and residual update}
-Query and key projections operate on the 32-dimensional FFN features. Scaled dot products produce \texttt{[B,T,T]} attention logits. The first token axis denotes the source; the second denotes the target. Sigmoid permits several targets for one source. This operation is not row-normalized softmax self-attention.
+\subsection{Data and training}
+All questions are public and in Korean: KMMLU~\cite{son2025} and the BoolQ, COPA, HellaSwag and WiC tasks of KoBEST~\cite{kim2022}. Training uses 6,795 questions. The exploratory results use 3,310 other questions. The confirmation study uses the KoBEST test splits and 2,000 KMMLU test questions, 6,164 in all.
 
-Attention weights are multiplied by predicted negation probabilities. A value projection is aggregated from sources to each target and divided by one plus the incoming weight sum. The attention output is multiplied by transformed target features, projected back to the hidden size, and scaled by predicted predicate probabilities. The result is added as a residual update. There is no hard-coded rule that every negation reverses a task label.
+Every model gets the same settings: LoRA~\cite{hu2022} of rank 16, learning rate 0.0001, batches of 8 and two epochs. All training and timing runs on one laptop with an RTX 5050 (8~GB).
 
-\subsection{Attention Pooling and Classification Head}
-Attention Pooling applies a scalar linear score and masked softmax across evidence tokens. The weighted summary enters a linear Classification Head. Softmax returns probabilities over fixed task labels, such as entailment, contradiction, and neutral. A two-class configuration is also possible; arbitrary zero-shot option scoring is not implemented.
+\subsection{Scores and rules}
+We report the mean accuracy of the five tasks, with each question asked in two option orders. Intervals are 95\% paired bootstrap intervals over questions. Guessing gives about 40\%. The pass condition of each study was committed to a public repository before its runs. Table~\ref{tab:dropped} lists the studies that failed.
+
+Part of the KoBEST test splits had been scored once with the 0.8B model in an earlier, unrelated study of ours. No choice in this paper was based on it. The KMMLU test questions had not been scored before.
+
+\section{Results}\label{sec:results}
+\subsection{Letters fail while content still works}
+Table~\ref{tab:main} compares both readouts. With letters, Qwen3-1.7B cut to 14 layers stays close to chance. With content it beats the uncut Qwen3-0.6B read by letters by 4.2 points (2.6 to 5.8). The uncut models gain nothing from content, and Qwen3.5-0.8B loses 5.7 points. The content readout is a repair for cut models, not a better readout in general.
+
+The repair is partial. The full Qwen3-1.7B with 28 layers reaches 74.8\% with letters, so the cut model read by content still loses 7.7 points to its own full version.
 
 \begin{table}[t]
-\caption{Canonical component names and tensor roles.}
-\label{tab:architecture}
+\caption{Mean accuracy (\%) of five Korean tasks. One training run per cell, 3,310 questions. Changes are computed before rounding.}
+\label{tab:main}
 \centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{0.43\columnwidth}Y@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Component & Role \\
+Model & Layers & Letter & Content & Change \\
 \midrule
-Frozen Qwen Backbone & Features \texttt{[B,T,1024]} \\
-Bottleneck FFN & Token transformation through width 32 \\
-Negation Token Classifier & Token logits \texttt{[B,T]} \\
-Predicate Token Classifier & Token logits \texttt{[B,T]} \\
-Sigmoid Attention & Weights \texttt{[B,T,T]} \\
-Attention-based Residual Update & Updated features \texttt{[B,T,1024]} \\
-Attention Pooling & Summary \texttt{[B,1024]} \\
-Classification Head & Logits and probabilities \texttt{[B,C]} \\
+Qwen3-1.7B & 14 of 28 & 40.3 & \textbf{67.1} & $+26.8$ \\
+Qwen3.5-4B & 8 of 32 & 39.7 & \textbf{57.4} & $+17.7$ \\
+Qwen3.5-4B & 12 of 32 & 47.8 & \textbf{76.3} & $+28.6$ \\
+Qwen3.5-2B & 12 of 24 & 72.1 & \textbf{75.0} & $+3.0$ \\
+\midrule
+Qwen3-0.6B & 28 of 28 & \textbf{62.9} & 62.2 & $-0.7$ \\
+Qwen3.5-0.8B & 24 of 24 & \textbf{71.4} & 65.7 & $-5.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Four simpler explanations}
+Table~\ref{tab:controls} tests whether the letter readout can be rescued. An unlucky setting was tested on Qwen3.5-4B with 12 layers. Another seed, a third of the learning rate and three times the learning rate all failed too. On the four KoBEST tasks the best of the four runs reaches 52.7\%, where guessing gives 43.8\%.
+
+\begin{table}[t]
+\caption{Controls that still answer by letter. The last column repeats the content readout of the same cut model.}
+\label{tab:controls}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Ylcc@{}}
+\toprule
+Control & Model, layers & Letter & Content \\
+\midrule
+Output rows trained & Qwen3-1.7B, 14 & 40.0 & 67.1 \\
+Output rows trained & Qwen3.5-4B, 12 & 40.0 & 76.3 \\
+Six epochs, not two & Qwen3-1.7B, 14 & 52.9 & 67.1 \\
+Content trained at the same time & Qwen3-1.7B, 14 & 42.5 & 67.1 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Losses and controls}
-The main objective is cross-entropy on raw class logits. Available token and attention annotations supply separate mean binary cross-entropy losses. Their sum is multiplied by an annotation weight and added to the classification loss. Targets marked with minus 100 are ignored. Padding cannot receive an annotation. Character-span conversion rejects boundaries that cut a token.
+The last row matters most. That model learns the content, with 63.7\% when read there, and still cannot give the letter. Six epochs do help, from 40.3\% to 52.9\%, and the loss was still falling. Letters are therefore learned far more slowly in the cut model. We do not show that they can never be learned.
 
-The Linear and MLP Classifiers use mean pooling. MLP capacity is chosen close to the complete head. The Attention Pooling Classifier uses learned pooling without the added FFN. The Bottleneck FFN with Auxiliary Supervision receives the same annotation losses and shares its FFN with classification, but omits the Attention-based Residual Update. This tests whether extra supervision explains a benefit.
+\subsection{Time}
+Reading content instead of letters adds at most 0.7~ms per question. The cut model is not faster in general. For one question of 100 tokens it takes 59\%, 66\% and 95\% of the time of an uncut smaller model in three pairs. With 300 tokens or 16 questions at once, most of that gain is gone.
 
-Uniform attention preserves each source's total weight while redistributing it across valid targets. Shifted attention applies a one-position cyclic permutation of valid targets. It is a deterministic perturbation, not an independent random shuffle. Both retain annotation predictors.
+\subsection{Confirmation}
+\pending{three fresh seeds, held-out test data and EXAONE-4.0-1.2B. The rule asks for at least 3 points, an interval above zero and the same sign in every seed.}
 
-\subsection{Planned data and evaluation}
-KLUE-NLI and a separately defined Korean decision task can supply task labels~\cite{kluedata,kobestdata}; they do not supply all required annotations for this prototype. Negation, predicate, and scope annotations must be independently reviewed. Public examples inspected while developing a hypothesis cannot serve as fresh confirmation.
+\section{Discussion}\label{sec:discussion}
+\subsection{Interpretation}
+The results fit the two-step account of Wong et al.~\cite{wong2026}: a cut model can still settle which option is right, but struggles to name its letter. We show this through behaviour only. We did not trace the mechanism inside the cut models, so the explanation that the layers which bind the letter are missing remains an interpretation.
 
-Training, selection, calibration, and confirmation must remain separate. Source groups and sentence variants must not cross splits. New constructions should be reserved for generalization tests. Planned reporting includes matched seeds, accuracy, macro-F1, token and attention metrics, NLL, Brier score, calibration diagnostics, and paired uncertainty intervals. Annotation supervision must be equal for the proposed head and its auxiliary control.
+For studies of layer removal, a low letter score after a cut does not show that the ability is gone. We suggest reporting a content score beside it. The repair itself helps when a model must be cut to half depth or less. With a slightly larger time limit, a letter model with more layers is better: Qwen3.5-2B with 16 layers reaches 77.8\%, and Qwen3-1.7B with 21 layers reaches 72.0\%.
 
-A gain supports the proposed explanation only if it survives those controls and responds to attention perturbations. Otherwise the architectural interpretation must be rejected. Calibration experiments remain planned; this path currently returns raw softmax probabilities.
+\subsection{Limits}
+The exploratory results come from one training run per model and one set of questions. All questions are Korean and multiple choice, and the prompts are short. On COPA and HellaSwag, the options alone give an untrained cut model 50.3\%, where guessing gives 37.5\%. With the question it reaches 74.7\%, so part of the score does not depend on the question. Between two cut models read by content, the larger one is hardly better: with 12 layers each, Qwen3.5-4B leads Qwen3.5-2B by 1.3 points (0.0 to 2.6). We did not run the methods of the preprints in Table~\ref{tab:closest} on our models.
 
-\subsection{Implementation and resources}
-PyTorch validation covers shapes, masks, NaN, and Inf. Tests cover gradients, freezing, BF16 backbone features with an FP32 head, annotation alignment, controls, and head checkpoint roundtrips. Checkpoints record configuration, weights, variant, attention mode, and backbone identity; optimizer and RNG resume are not implemented for this path.
-
-With hidden size 1024, FFN size 32, and three classes, the head contains 77,862 parameters. FP32 weights occupy about 0.30 MiB. Activations, optimizer states, backbone weights, and CUDA overhead are additional. Attention storage grows quadratically with token length. Peak memory, full-input latency, and training time require RTX 5050 measurement. Parameter count alone does not establish speed or an 8 GB fit.
-
-\section{Results and Discussion}\label{sec:results}
-\pending{Report real-data prediction, calibration, held-out constructions, attention ablations, uncertainty intervals, and measured resource costs.}
 \begin{table}[t]
-\caption{Planned comparison; no benchmark values are available.}
-\label{tab:results}
+\caption{Ideas that missed the condition written before their runs.}
+\label{tab:dropped}
 \centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{0.48\columnwidth}YY@{}}
+\begin{tabularx}{\columnwidth}{@{}Yp{0.2\columnwidth}p{0.27\columnwidth}@{}}
 \toprule
-Classifier & Prediction & GPU cost \\
+Idea & Needed & Found \\
 \midrule
-Linear Classifier & Pending & Pending \\
-MLP Classifier & Pending & Pending \\
-Attention Pooling Classifier & Pending & Pending \\
-Bottleneck FFN with Auxiliary Supervision & Pending & Pending \\
-FFN and Sigmoid Attention Classifier & Pending & Pending \\
+Half of the layers is enough for letters & Holds in Qwen3 & Both half-cut Qwen3 models stay at chance \\
+The cut model takes at most 65\% of the time of a smaller full one & 2 of 3 pairs & 1 of 3 pairs \\
+The layer where content becomes readable predicts which cuts fail & 7 of 8 new cuts & 5 of 8 \\
+Training letter and content together raises accuracy & 3 of 4 models & 0 of 4 \\
 \bottomrule
 \end{tabularx}
 \end{table}
-The discussion must compare findings with the closest mechanisms and explain failures and annotation limits. Synthetic tests establish neither Korean reasoning gains nor scientific novelty.
 
 \section{Conclusion}\label{sec:conclusion}
-\pending{State conclusions after independent experiments. Report limits of annotations, fixed-label tasks, frozen features, quadratic attention storage, and transfer. Describe future work supported by observed findings.}
+Models cut to half depth or less can look broken when they answer by letter. In two Qwen families, the same cut models learn the same Korean tasks when each option is scored by its content, in the same pass and at almost the same cost. Trained output rows, longer training, other settings and direct supervision of the content do not repair the letters to that level. The repair does not help full models. \pending{whether the finding holds beyond Qwen}
+
 \input{references.tex}
 \end{document}

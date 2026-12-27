@@ -1,0 +1,17 @@
+{
+  "about": "Is there room for a cut decision model on short Korean messages whose categories were never trained? First the rivals that also accept new categories, untrained, in the cloud. No model of ours is trained for this step.",
+  "tasks": {
+    "routing": {"data": "mteb/amazon_massive_intent, Korean test split (MASSIVE, CC BY 4.0), part of the intent name before the first underscore", "items": 600, "labels": {
+      "alarm": "알람", "audio": "소리와 음량", "calendar": "일정", "cooking": "요리", "datetime": "날짜와 시간", "email": "이메일", "general": "잡담과 일반 대화", "iot": "조명과 스마트홈 기기", "lists": "목록 관리", "music": "음악 정보와 취향", "news": "뉴스", "play": "음악, 라디오, 게임 재생", "qa": "지식 질문", "recommendation": "장소와 행사 추천", "social": "소셜 미디어", "takeaway": "음식 배달과 포장", "transport": "교통", "weather": "날씨"}},
+    "topic": {"data": "klue/klue, ynat validation split (CC BY-SA 4.0)", "items": 600, "labels": {"0": "IT과학", "1": "경제", "2": "사회", "3": "생활문화", "4": "세계", "5": "스포츠", "6": "정치"}}
+  },
+  "note": "The Korean names of the 18 routing categories were written for the prompt; texts and labels are unchanged public data. MASSIVE was localised from English, KLUE is originally Korean.",
+  "rivals": {"embedding": "BAAI/bge-m3", "nli": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"},
+  "reference": "Qwen3.5-2B, all 24 layers, untrained, by letter: roughly what our cut model can hope for",
+  "rule": {
+    "written": "2026-12-27 18:45, before any score",
+    "go": "The best rival is at most 5 points above the reference on the mean of both tasks. Then the application test on the laptop is prepared.",
+    "stop": "A rival leads the reference by more than 5 points. Then the application is not claimed as an advantage of our model, because a small embedding model already does the job at lower cost.",
+    "laptop_rule": "Written after this step and before any laptop run. It must include letters against content on the same cut model, the full smaller model, the rivals above with their time, and KLUE-RoBERTa with few labels."
+  }
+}

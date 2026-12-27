@@ -58,6 +58,17 @@ penempatan LoRA pada model hibrida, dan melatih state awal.
 3. **Ramalan harus diuji pada kasus baru.** Arah nomor 32 cocok dengan 16 hasil lama, lalu gagal pada 8 hasil baru.
 4. **Jangan menyimpulkan "tidak bisa" dari dua epoch.** Dengan enam epoch, huruf pada Qwen3-1.7B terpotong naik dari 40,3 ke 52,9.
 5. **Komponen baru pada 0.8B selalu seri atau kalah** dari latihan biasa (nomor 24 sampai 27).
+6. **Pakai token pembuka kalau modelnya punya.** EXAONE punya `[BOS]`, tetapi soal kita disusun tanpa token itu. Jawaban yang benar terbaca 54,0% tanpa token dan 65,8% dengan token (lapisan 16, belum dilatih). Pengaruhnya pada latihan belum diuji.
+7. **Cari dulu apa yang sudah ditunjukkan preprint terdekat.** Preprint 2612.27951 sudah menunjukkan bahwa huruf membuat kerusakan model terpotong terlihat lebih parah. Klaim paper dipersempit ke perbaikannya.
+
+## Antrean per 27 Desember 2026, 22.08 WIB
+
+1. Uji penguat, 33 latihan (`configs/confirm_content.json`), sedang berjalan. Akurasinya belum dibuka.
+2. Pemeriksaan EXAONE, 6 latihan (`configs/exaone_check.json`).
+3. Model utuh lawan terpotong, 12 latihan (`configs/depth_contrast.json`).
+4. Penerapan pada kategori yang tidak pernah dilatih (`configs/application.json`).
+
+Nomor 2 sampai 4 hanya dijalankan kalau nomor 1 tidak gagal di kedua keluarga Qwen.
 
 ## Aturan yang berubah
 

@@ -1,0 +1,21 @@
+{
+  "about": "Attack on the content readout before more seeds are paid for. A cut model may fail with letters only because the letter rows of the full model's output layer do not fit a middle layer, or because it is trained too briefly. Then reading the options by content would not be needed.",
+  "arms": [
+    {"name": "qwen3_1.7B_14_head", "family": "qwen3", "size": "1.7B", "layers": 14, "head": "trained", "epochs": 2},
+    {"name": "qwen3.5_4B_12_head", "family": "qwen3.5", "size": "4B", "layers": 12, "head": "trained", "epochs": 2},
+    {"name": "qwen3_1.7B_14_long", "family": "qwen3", "size": "1.7B", "layers": 14, "head": "fixed", "epochs": 6}
+  ],
+  "head": "trained: the last prompt token is read with four output rows that start at the letter rows and are trained with the same learning rate as everything else. fixed: the letter rows, as before.",
+  "compare": {
+    "qwen3_1.7B_14_head": ["content_qwen3/1.7B_14_s0.json", "half_depth/1.7B_14_s0.json"],
+    "qwen3_1.7B_14_long": ["content_qwen3/1.7B_14_s0.json", "half_depth/1.7B_14_s0.json"],
+    "qwen3.5_4B_12_head": ["content_readout/4B_12_s0.json", "size_and_cut/4B_12_s0.json"]
+  },
+  "rule": {
+    "written": "2026-12-27 12:35, before any of these runs",
+    "score": "mean accuracy over the five tasks, two option orders, the 3,310 screen questions, seed 0",
+    "stands": "Content beats every control by at least 10 points: the failure comes from answering at the last token, and the study goes on.",
+    "falls": "A control comes within 3 points of content in either family: a simpler known fix is enough, so the content readout is not the claim and the idea stops.",
+    "between": "Anything else is reported as a partial explanation and the claim is narrowed before more seeds are trained."
+  }
+}

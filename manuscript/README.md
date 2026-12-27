@@ -1,4 +1,4 @@
-# Why Depth-Cut Decision Models Fail and How to Repair Them
+# Option-Content Readout for Depth-Truncated Language Models in Korean Decision Tasks
 
 Naskah aktif sejak 27 Desember 2026. Temuannya: model bahasa yang dipotong separuh lapisan atau lebih bisa gagal menjawab
 dengan huruf A/B/C/D, tetapi tetap bisa belajar kalau yang dinilai isi pilihannya. Angka dan batasannya ada di

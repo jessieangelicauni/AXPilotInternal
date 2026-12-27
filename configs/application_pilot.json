@@ -9,7 +9,7 @@
   "rivals": {"embedding": "BAAI/bge-m3", "nli": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"},
   "reference": "Qwen3.5-2B, all 24 layers, untrained, by letter: roughly what our cut model can hope for",
   "rule": {
-    "written": "2026-12-27 18:45, before any score",
+    "written": "2026-12-27 18:38, before any score",
     "go": "The best rival is at most 5 points above the reference on the mean of both tasks. Then the application test on the laptop is prepared.",
     "stop": "A rival leads the reference by more than 5 points. Then the application is not claimed as an advantage of our model, because a small embedding model already does the job at lower cost.",
     "laptop_rule": "Written after this step and before any laptop run. It must include letters against content on the same cut model, the full smaller model, the rivals above with their time, and KLUE-RoBERTa with few labels."

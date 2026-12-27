@@ -68,3 +68,23 @@ Frozen model, first 16 layers, content probe on COPA and HellaSwag (600 training
 | 16 | 54.0 | 65.8 |
 
 Whether this also explains the weak training is tested by `configs/exaone_check.json`. The planned EXAONE runs of `configs/confirm_content.json` are not changed and are reported as they come out.
+
+## Confirmation study (`configs/confirm_content.json`): 33 of 33 runs, opened once on 28 December 2026, 00:37 WIB
+
+Closed test set of 6,164 questions, seeds 1 to 3. Chance about 40. Raw files: branch `claude/laptop-results`, commit 0905aa3. The report was recomputed from them.
+
+| Model / layers kept | ms | Letter | Content | Change | Seeds |
+|---|---|---|---|---|---|
+| Qwen3.5-4B / 12 of 32 | 29.7 | 44.9 | 76.0 | +31.1 (30.2 to 32.0) | +36.1, +21.3, +36.0 |
+| Qwen3-1.7B / 14 of 28 | 17.4 | 40.5 | 63.8 | +23.2 (22.2 to 24.3) | +24.7, +23.7, +21.2 |
+| EXAONE-1.2B / 15 of 30 | 16.6 | 40.5 | 50.6 | +10.0 (9.2 to 10.8) | +6.9, +0.5, +22.8 |
+| Qwen3.5-2B / 12 of 24 | 22.0 | 70.6 | 73.3 | +2.7 (2.1 to 3.4) | +3.3, +1.8, +3.1 |
+
+Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70.2.
+
+- Claim 1 (repair) holds in both Qwen families.
+- EXAONE meets the rule as coded (mean at least 3, interval above 0, every seed above 0). It fails a stricter reading that asks 3 points of every seed: seed 2 stays at chance (41.0). No claim beyond Qwen is made from it.
+- The prediction that EXAONE cut at 15 learns letters (above 55) was wrong: 40.5.
+- Claim 2 (speed) fails: one of three pairs, two were needed. Qwen3.5-2B/12 by content beats whole 0.8B by 4.3 points at 0.59 of its time.
+- With 12 layers each and content, 4B leads 2B by 2.7 points (1.9 to 3.5).
+- Six runs of seed 1 were made with PyTorch's share of the GPU memory capped at 0.8, the others at 0.7. No training setting differs.

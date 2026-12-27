@@ -1,4 +1,4 @@
-% Content readout for depth-cut decision models. Confirmation results pending.
+% Option-content readout for depth-truncated language models. Confirmation results pending.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -10,7 +10,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
 \renewcommand{\IEEEkeywordsname}{Keywords}
-\title{Why Depth-Cut Decision Models Fail and How to Repair Them}
+\title{Option-Content Readout for Depth-Truncated Language Models in Korean Decision Tasks}
 \author{Jessie Angelica\textsuperscript{1}, Hasanul Fahmi Zuhri\textsuperscript{1,2,*}\\
 {\normalsize \textsuperscript{1}Faculty of Artificial Intelligence and Smart Manufacturing, President University, Bekasi, Indonesia\\
 \textsuperscript{2}Faculty of Artificial Intelligence \& Frontier Technologies, UNITAR International University, Malaysia\\
@@ -19,14 +19,14 @@
 \maketitle
 
 \begin{abstract}
-The problem is that decision models made faster by removing their upper layers can fall to chance when they answer by option letter. The research objective aims to repair such cut models without a second reading of the question. The research method is to train the same cut models on five public Korean tasks from KMMLU and KoBEST with two readouts: the option letter, and the content of each option scored at its last token in one pass. The result is that Qwen3-1.7B with 14 of 28 layers rises from 40.3\% to 67.1\%, and Qwen3.5-4B with 12 of 32 layers from 47.8\% to 76.3\%, for at most 0.7~ms more per question. Trained letter rows, three times longer training and other settings do not close the gap. These figures come from one training run per model. \pending{confirmation with three new runs, held-out test data and a Korean-made model} The conclusion is that the content readout restores much of the accuracy of models cut to half depth or less, but it does not help full models, and letter models with more layers remain better when time allows.
+The problem is that decision models made faster by removing their upper layers can fall to chance when they answer by option letter. The research objective aims to repair such cut models without a second reading of the question. The research method is to train the same cut models on five public Korean tasks from KMMLU and KoBEST with two readouts: the option letter, and the content of each option scored at its last token in one pass. The result is that Qwen3-1.7B with 14 of 28 layers rises from 40.3\% to 67.1\%, and Qwen3.5-4B with 12 of 32 layers from 47.8\% to 76.3\%, for at most 0.7~ms more per question. Trained letter rows, three times longer training and other settings do not close the gap. These figures come from one training run per model. \pending{confirmation with three new runs, held-out test data and a Korean-made model} The conclusion is that the option-content readout restores much of the accuracy of models cut to half depth or less, but it does not help full models, and letter models with more layers remain better when time allows.
 \end{abstract}
 \begin{IEEEkeywords}
 efficient inference, Korean language processing, language models, layer pruning, multiple-choice question answering
 \end{IEEEkeywords}
 
 \section{Introduction}\label{sec:introduction}
-A decision model answers a typed question, such as yes or no or one of four options, in a single forward pass. Jev, a commercial model from TypeSafe, made this format known: it returns the probability of yes, a choice among options or a score, and no free text\footnote{OpenRouter documentation, ``Jev,'' openrouter.ai/docs/guides/community/jev.md, accessed December 2026. The page does not describe the internal design, and Jev was not tested here. This paper studies open models with the same kind of input and output.}. Because no text is generated, the cost of such a model is largely set by the number of layers it runs. The need is practical: large models classify text without task labels accurately but slowly, and models below one billion parameters struggle~\cite{aarab2026}, while a fixed classifier must be retrained as its data shift~\cite{poczeta2024}. Removing the upper layers is an obvious way to make a decision model cheaper.
+A decision model answers a typed question, such as yes or no or one of four options, in a single forward pass. Jev, a commercial model from TypeSafe, made this format known: it returns the probability of yes, a choice among options or a score, and no free text\footnote{OpenRouter documentation, ``Jev,'' openrouter.ai/docs/guides/community/jev.md, accessed December 2026. The page does not describe the internal design, and Jev was not tested here. This paper studies open models with the same kind of input and output.}. Because no text is generated, the cost of such a model is largely set by the number of layers it runs. The need is practical: large models classify text without task labels accurately but slowly, and models below one billion parameters struggle~\cite{aarab2026}, while a fixed classifier must be retrained as its data shift~\cite{poczeta2024}. Removing the upper layers is an obvious way to make a decision model cheaper. A model reduced in this way is called depth-truncated, or cut for short.
 
 Gromov et al.~\cite{gromov2025} show the limit of this approach. Up to about half of the layers of some models can go with little loss on question answering. Beyond that point accuracy falls sharply to chance, which they read as knowledge that ``is lost at a critical model-dependent threshold''. They leave a question open: ``Why does healing eliminate the phase transition in the loss but not in the QA accuracies?'' Healing is their term for retraining after the cut. This paper offers a partial answer for multiple-choice questions: in the models tested here, much of the ability survives the cut, and the way the answer is read fails.
 
@@ -70,7 +70,7 @@ A model with $L$ layers is cut by keeping its first $n$ layers and its final nor
 
 With the letter readout, the score of option $k$ is $s_k = h(t_{\text{last}})^{\top} u_{k}$, where $t_{\text{last}}$ is the last prompt token and $u_k$ is the output row of the letter of option $k$. The output rows are those of the original model and stay fixed.
 
-With the content readout, the score of option $k$ is $s_k = h(t_{k})^{\top} w$, where $t_k$ is the last token of option $k$. The vector $w$ is learned, starts at zero, and is shared by all options and tasks.
+With the option-content readout, called content readout for short, the score of option $k$ is $s_k = h(t_{k})^{\top} w$, where $t_k$ is the last token of option $k$. The vector $w$ is learned, starts at zero, and is shared by all options and tasks.
 
 Both readouts are trained with the cross-entropy over the options of each question. The content readout adds one vector of the model's width, 1,024 to 2,560 numbers for the models used here. It adds no layer and no second pass.
 

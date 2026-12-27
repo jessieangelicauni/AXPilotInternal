@@ -11,6 +11,5 @@ Naskah lama tentang negasi dihentikan 24 Desember 2026 dan hanya ada di riwayat 
 
 - Format: IEEEtran dua kolom, abstrak paling banyak 200 kata, lima keywords.
 - `references.tex` dibuat dari `references.bib` dengan `python scripts/build_references.py`.
-- `python scripts/check_manuscript.py` memeriksa format. Satu syarat belum terpenuhi: minimal lima artikel jurnal di daftar pustaka.
-  Semua rujukan sekarang berasal dari prosiding konferensi, ditambah satu dataset.
+- `python scripts/check_manuscript.py` memeriksa format. Pemeriksaan ini bukan pemeriksaan isi atau sumber.
 - `main.pdf` dan `overleaf_upload.zip` harus dibangun ulang setelah sumbernya berubah.

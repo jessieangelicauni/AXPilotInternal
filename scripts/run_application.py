@@ -224,7 +224,7 @@ def rival(name, device):
 @torch.inference_mode()
 def rivals(a):
     items = [x for x in load_items(a.limit) if x["task"] in ASK]
-    for name in CONFIG["rivals_without_labels"]:
+    for name in a.rivals:
         file = a.out / f"rival_{name.split('/')[1]}.json"
         if file.exists():
             continue
@@ -354,6 +354,7 @@ def main():
     p.add_argument("--device", default="cuda")
     p.add_argument("--seeds", type=int, nargs="+", default=[2, 3])
     p.add_argument("--only", nargs="+", default=CONFIG["ours"] + CONFIG["full_small_models_by_letter"])
+    p.add_argument("--rivals", nargs="+", default=CONFIG["rivals_without_labels"], help="one at a time when the disk is small")
     p.add_argument("--limit", type=int, help="messages per task, for a quick check only")
     p.add_argument("--max-steps", type=int)
     p.add_argument("--out", type=Path, default=ROOT / "runs/application")

@@ -53,3 +53,18 @@ So knowing the right option is not what the letters lack there. This fits the tw
 Qwen3.5-2B/12 22.0 / 22.0, 0.8B/24 37.1 / 37.2, 4B/12 29.6 / 29.7, Qwen3-1.7B/14 17.1 / 17.4, 0.6B/28 26.3 / 27.0, EXAONE-1.2B/15 16.5 / 16.7, HyperCLOVA X-0.5B/24 17.5 / 17.9.
 The content readout costs at most 0.7 ms. The speed claim FAILED: the cut model takes .59, .66 and .95 of the time of the full smaller one, and 0.65 was needed in two pairs.
 With 300 tokens or 16 questions at once the gain is small or gone.
+
+## EXAONE and its start token (27 December, exploratory)
+
+All prompts of this project were built without special tokens. Qwen has no start token; EXAONE-4.0-1.2B has one (`[BOS]`), and leaving it out hurts it.
+Whole untrained model, 40 COPA items: log probability per character of the true ending -3.00 without it, -2.29 with it.
+Frozen model, first 16 layers, content probe on COPA and HellaSwag (600 training, 400 validation questions, chance 37.5):
+
+| Layer | Without | With |
+|---|---|---|
+| 10 | 54.5 | 55.8 |
+| 12 | 55.0 | 61.5 |
+| 14 | 56.0 | 62.8 |
+| 16 | 54.0 | 65.8 |
+
+Whether this also explains the weak training is tested by `configs/exaone_check.json`. The planned EXAONE runs of `configs/confirm_content.json` are not changed and are reported as they come out.

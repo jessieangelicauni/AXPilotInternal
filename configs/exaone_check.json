@@ -1,0 +1,22 @@
+{
+  "about": "Why does EXAONE-4.0-1.2B learn so little in configs/confirm_content.json? Exploratory diagnosis, seed 1, on the exploratory questions. It never replaces the confirmation result of EXAONE cut at 15, which is reported as it comes out.",
+  "seen_before": "Training losses of seed 1 (letter 1.123 to 0.947, content 0.920 to 0.865). Frozen probe: content at most 56.3 at any of the 30 layers. Whole untrained model: log probability per character of true COPA endings -3.00 without its start token and -2.29 with it (40 items). Frozen model cut at 16, COPA and HellaSwag, 600 training and 400 validation questions, content probe at layer 16: 54.0 without the start token and 65.8 with it. No accuracy of any EXAONE training was known.",
+  "name": "LGAI-EXAONE/EXAONE-4.0-1.2B",
+  "seed": 1,
+  "arms": {
+    "whole_letter": {"layers": 30, "readout": "letter", "start_token": false},
+    "whole_content": {"layers": 30, "readout": "content", "start_token": false},
+    "cut_letter_start": {"layers": 15, "readout": "letter", "start_token": true},
+    "cut_content_start": {"layers": 15, "readout": "content", "start_token": true},
+    "cut_letter": {"layers": 15, "readout": "letter", "start_token": false},
+    "cut_content": {"layers": 15, "readout": "content", "start_token": false}
+  },
+  "rule": {
+    "written": "2026-12-27 evening, before any of these runs",
+    "score": "mean accuracy over the five tasks, two option orders, 3,310 exploratory questions; chance about 40",
+    "missing_start_token": "The start token is a cause if cut_content_start beats cut_content by at least 5 points with the interval above 0.",
+    "cut_too_deep": "The cut is a cause if whole_letter beats the better of cut_letter and cut_content by at least 5 points with the interval above 0.",
+    "weak_model": "If whole_letter and whole_content both stay below 62.9, the score of the smaller whole Qwen3-0.6B, the model itself or the shared settings are a cause.",
+    "use": "Causes are reported as exploratory. If the start token is the cause, the EXAONE runs with it are repeated with three seeds on the closed test and shown beside the planned ones, never instead of them."
+  }
+}

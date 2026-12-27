@@ -104,3 +104,14 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 - The whole model was not trained with the token, so 66.8 against 68.5 is not a clean comparison.
 - Same seed and settings as the confirmation run, yet the last training loss differs (0.682 against 0.865): training without the token is unstable even within one seed.
 - Next, by the rule: three seeds with the token on the closed test (`--part exaone` of `scripts/run_extra_study.py`), shown beside the planned runs.
+
+## Korean-made cut model (`configs/extra_study.json`, part korean): 6 runs, 28 December 2026, 02:04 WIB. Closed test, seeds 1 to 3
+
+| HyperCLOVA X 0.5B / 12 of 24, with its start token | Mean | Seeds | kmmlu, boolq, copa, hellaswag, wic |
+|---|---|---|---|
+| Letter | 40.5 | 40.9, 40.9, 39.8 | 24.0, 50.1, 51.2, 28.1, 49.1 |
+| Content | 64.6 | 61.6, 67.0, 65.3 | 30.1, 66.8, 82.6, 80.5, 63.0 |
+
+- Content minus letter +24.1 (23.1 to 25.1), seeds +20.7, +26.1, +25.5: holds, also under the stricter reading. By the written rule the claim may go beyond Qwen.
+- The arm was chosen after the training losses of EXAONE were seen, before any test accuracy.
+- The whole model (70.2 by letter) was run without the start token, so the two are not a clean pair.

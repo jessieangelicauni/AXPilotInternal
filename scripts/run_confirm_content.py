@@ -82,6 +82,10 @@ def run(a):
                 print(f"{file.stem}: {len(data)} training, {len(test)} test questions, LoRA on {count} matrices", flush=True)
                 training = student.train(model, head, tokenizer, data, "label", seed, {}, a.device, params, a.max_steps)
                 torch.cuda.empty_cache()
+                # Kept so that later tests, such as the application, need no new training. Does not touch the scores.
+                torch.save({"head": head.detach().to("cpu", torch.float16) if readout == "content" else None,
+                            "lora": {n: v.detach().to("cpu", torch.float16) for n, v in model.named_parameters() if v.requires_grad}},
+                           file.with_suffix(".pt"))
                 z = student.score(model, head, tokenizer, test, a.device, 16)
                 file.write_text(json.dumps({**{k: [x[k] for x in test] for k in ("id", "task", "answer")},
                                             "logits": z, "training": training}))

@@ -4,7 +4,7 @@
   "seeds": [1, 2, 3],
   "models": {
     "hyperclova_0.5B_12": {"family": "korean", "name": "naver-hyperclovax/HyperCLOVAX-SEED-Text-Instruct-0.5B", "layers": 12, "start_token": true, "part": "korean", "readouts": ["letter", "content"]},
-    "kanana_2.1B_16": {"family": "korean", "name": "kakaocorp/kanana-1.5-2.1b-instruct-2505", "layers": 16, "start_token": true, "part": "kanana", "readouts": ["letter", "content"]},
+    "kanana_2.1B_16": {"family": "korean", "name": "kakaocorp/kanana-1.5-2.1b-instruct-2505", "layers": 16, "first_layers_only": true, "start_token": true, "part": "kanana", "readouts": ["letter", "content"]},
     "qwen3_1.7B_14": {"family": "qwen3", "size": "1.7B", "layers": 14, "start_token": false, "part": "rivals", "readouts": ["frozen", "text"]},
     "qwen3.5_4B_12": {"family": "qwen3.5", "size": "4B", "layers": 12, "start_token": false, "part": "rivals", "readouts": ["frozen", "text"]}
   },
@@ -12,7 +12,7 @@
     "letter": "as in the confirmation study",
     "content": "as in the confirmation study",
     "frozen": "The cut model is not trained. A linear head on the same option-end states is fitted by L-BFGS on the training questions; its penalty is chosen on the 3,310 exploratory questions. No random seed, so one run.",
-    "text": "The options are not listed. Each option is written after 'Answer:' in its own sequence and scored by the mean log probability of its tokens. The cut model is trained with LoRA on the same questions, steps and learning rate. It needs one sequence per option."
+    "text": "The options are not listed. Each option is written after 'Answer:' in its own sequence and scored by the mean log probability of its tokens. The cut model is trained with LoRA on the same questions, steps and learning rate. It needs one sequence per option. In Qwen3.5 the attention layers read left to right here, because a token must not see the words it predicts, while the content readout reads in both directions; Qwen3-1.7B at 14 layers is the clean comparison."
   },
   "frozen_penalties": [0.1, 0.01, 0.001, 0.0001, 0.00001],
   "training": "Data, LoRA, learning rate and two epochs of configs/two_way.json. Same closed test questions as the confirmation study.",

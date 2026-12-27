@@ -24,19 +24,25 @@ ARMS = json.loads((ROOT / "configs/depth_cut.json").read_text())["arms"]
 TYPES = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32}
 
 
-def fetch_cut(name, layers, folder):
+def fetch_cut(name, layers, folder, tokenizer=("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt"), single=False):
     """Downloads only the embedding, the final norm and the first layers, and saves them as a smaller model."""
     if (folder / "model.safetensors").exists():
         return folder
     folder.mkdir(parents=True, exist_ok=True)
-    for f in ("tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt"):
+    for f in tokenizer:
         shutil.copy(hf_hub_download(name, f), folder / f)
     config = json.loads(Path(hf_hub_download(name, "config.json")).read_text())
     text = config.get("text_config", config)
     text["num_hidden_layers"] = layers
     if "layer_types" in text:
         text["layer_types"] = text["layer_types"][:layers]
-    index = json.loads(Path(hf_hub_download(name, "model.safetensors.index.json")).read_text())["weight_map"]
+    if single:  # One weight file without an index: its own header lists the tensors.
+        url = hf_hub_url(name, "model.safetensors")
+        read = lambda first, last: requests.get(url, headers={"Range": f"bytes={first}-{last}"}, timeout=300).content
+        header = json.loads(read(8, 7 + int.from_bytes(read(0, 7), "little")))
+        index = {key: "model.safetensors" for key in header if key != "__metadata__"}
+    else:
+        index = json.loads(Path(hf_hub_download(name, "model.safetensors.index.json")).read_text())["weight_map"]
     wanted = {}
     for key, file in index.items():
         number = re.search(r"(?:language_model|^model)\.layers\.(\d+)\.", key)

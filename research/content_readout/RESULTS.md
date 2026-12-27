@@ -115,3 +115,7 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 - Content minus letter +24.1 (23.1 to 25.1), seeds +20.7, +26.1, +25.5: holds, also under the stricter reading. By the written rule the claim may go beyond Qwen.
 - The arm was chosen after the training losses of EXAONE were seen, before any test accuracy.
 - The whole model (70.2 by letter) was run without the start token, so the two are not a clean pair.
+
+## Run log, part rivals, 28 December 2026
+
+04:09 WIB: text scoring of Qwen3.5-4B / 12 (seed 2, step 300 to 350) ran out of GPU memory at our own limit of 0.7 of the card (5.57 GiB). No report was opened. Decision, before any test accuracy of this part was seen: finish Qwen3-1.7B / 14 first, then run the two missing 4B seeds with the limit at 0.8, which six confirmation runs also used. The limit does not enter the computation. If memory runs out again, the 4B text arm is reported with seed 1 only and named as such.

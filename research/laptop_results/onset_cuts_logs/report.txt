@@ -1,0 +1,9 @@
+0.8B/8: 39.7 | kmmlu 27.4 boolq 48.9 copa 49.9 hellaswag 23.8 wic 48.7 | last loss 0.953 | 195 s | predicted fails: right
+0.8B/10: 40.3 | kmmlu 27.8 boolq 50.1 copa 50.7 hellaswag 24.1 wic 48.6 | last loss 0.950 | 233 s | predicted learns: WRONG
+2B/8: 40.4 | kmmlu 28.7 boolq 49.1 copa 50.3 hellaswag 24.1 wic 49.7 | last loss 0.957 | 304 s | predicted fails: right
+2B/10: 49.0 | kmmlu 27.2 boolq 53.8 copa 75.4 hellaswag 36.9 wic 51.6 | last loss 0.916 | 378 s | predicted learns: WRONG
+4B/14: 75.9 | kmmlu 46.9 boolq 85.7 copa 92.2 hellaswag 85.4 wic 69.5 | last loss 0.585 | 872 s | predicted learns: right
+0.6B/16: 50.5 | kmmlu 29.4 boolq 56.4 copa 62.2 hellaswag 56.0 wic 48.8 | last loss 0.899 | 305 s | predicted learns: WRONG
+1.7B/16: 55.9 | kmmlu 29.9 boolq 72.9 copa 78.9 hellaswag 48.5 wic 49.3 | last loss 0.867 | 553 s | predicted learns: right
+1.7B/18: 69.1 | kmmlu 46.8 boolq 81.8 copa 82.6 hellaswag 79.8 wic 54.3 | last loss 0.689 | 625 s | predicted learns: right
+5 of 8 right, 1 of 3 against the half rule: FAILED

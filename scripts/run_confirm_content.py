@@ -54,6 +54,8 @@ def run(a):
     reference = AutoTokenizer.from_pretrained(REFERENCE)
     for seed in CONFIG["seeds"]:
         for name, m in CONFIG["models"].items():
+            if m["family"] not in a.families:
+                continue
             for readout in m["readouts"]:
                 file = a.out / f"{name}_{readout}_s{seed}.json"
                 if file.exists():
@@ -92,9 +94,10 @@ def run(a):
 @torch.inference_mode()
 def latency(a):
     """Time from token numbers to the option scores. Both readouts are timed on the same loaded model, in turns."""
-    results = {}
-    names = list(CONFIG["models"])
-    for name in (*names, names[0]):  # The first one again at the end, to show drift.
+    file = a.out / "latency.json"
+    results = json.loads(file.read_text()) if file.exists() else {}
+    names = [n for n, m in CONFIG["models"].items() if m["family"] in a.families]
+    for turn, name in enumerate((*names, names[0])):  # The first one again at the end, to show drift.
         m = CONFIG["models"][name]
         model, _, head = load(m, a, a.device)
         if m["family"] == "qwen3.5":
@@ -124,14 +127,14 @@ def latency(a):
             rows.append({"batch": batch, "tokens": tokens, **{r: {"median_ms": round(float(np.median(t)), 2),
                          "p95_ms": round(float(np.percentile(t, 95)), 2)} for r, t in times.items()}})
         peak = round(torch.cuda.max_memory_allocated() / 2**20) if a.device == "cuda" else None
-        results[name + (" again" if name in results else "")] = {"peak_mib": peak, "runs": rows}
+        results[name + (" again" if turn == len(names) else "")] = {"peak_mib": peak, "runs": rows}
         print(name, json.dumps(rows), flush=True)
         del model, head
         gc.collect()
         if a.device == "cuda":
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
-    (a.out / "latency.json").write_text(json.dumps(results, indent=1))
+    file.write_text(json.dumps(results, indent=1))
 
 
 def report(a):
@@ -181,6 +184,7 @@ def main():
     p.add_argument("command", choices=["latency", "run", "report"])
     p.add_argument("--device", default="cuda")
     p.add_argument("--runs", type=int, default=100)
+    p.add_argument("--families", nargs="+", default=["qwen3.5", "qwen3", "korean"], help="run or time only these")
     p.add_argument("--limit", type=int, help="for a quick check only")
     p.add_argument("--max-steps", type=int)
     p.add_argument("--out", type=Path, default=half.ROOT / "runs/confirm_content")

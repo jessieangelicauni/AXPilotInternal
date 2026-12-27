@@ -35,3 +35,20 @@ The new cuts of `configs/onset_cuts.json` do:
 | 1.7B/18 | learns | learns (-4) |
 
 0.8B/10 and 0.6B/16 separate the two explanations.
+
+## Result (seed 0, commit 3921cfb): the content onset FAILED its test
+
+| Cut | Accuracy | Content onset said | |
+|---|---|---|---|
+| 0.8B/8 | 39.7 | fails | right |
+| 0.8B/10 | 40.3 | learns | wrong |
+| 2B/8 | 40.4 | fails | right |
+| 2B/10 | 49.0 | learns | wrong |
+| 4B/14 | 75.9 | learns | right |
+| 0.6B/16 | 50.5 | learns | wrong |
+| 1.7B/16 | 55.9 | learns | right, by 0.9 points |
+| 1.7B/18 | 69.1 | learns | right |
+
+5 of 8 (needed 7), 1 of 3 against the half rule (needed 2). No predictive claim is made for the content onset.
+"Keep at least half of the layers" gets 6 of these 8.
+The letter onset, written down as the rival before these runs, is right on all five cuts where it took a side and leaves three open. It is close to preprint 2605.07271, so it is not a claim of this project either.

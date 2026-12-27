@@ -37,3 +37,19 @@ Three other settings of Qwen3.5-4B/12 with letters (another seed, a third and th
 ## Stopped on the way
 - Choosing model size and cut with a probe (`research/size_and_cut/RESULTS.md`).
 - "Most weights, at least half of the layers" as a general rule (`configs/half_depth.json`): it fails in Qwen3, where 0.6B/14 and 1.7B/14 stay at chance with letters. The two 4B letter runs were not made.
+
+## Letters and contents trained together (`configs/joint_readout.json`): FAILED, 0 of 4 models gain
+| Model | Letter alone | Content alone | Joint letter | Joint content | Joint sum | Sum of two separate models |
+|---|---|---|---|---|---|---|
+| Qwen3.5-0.8B/24 | 71.4 | 65.7 | 71.0 | 70.4 | 70.9 | 71.5 |
+| Qwen3.5-2B/16 | 77.8 | not run | 78.0 | 77.5 | 77.8 | |
+| Qwen3-0.6B/28 | 62.9 | 62.2 | 63.2 | 62.2 | 63.1 | 64.1 |
+| Qwen3-1.7B/14 | 40.3 | 67.1 | 42.5 | 63.7 | 63.1 | 66.7 |
+
+Useful as a fourth control: in 1.7B/14 the content is learned (63.7) and supervised directly, and the letters still are not (42.5).
+So knowing the right option is not what the letters lack there. This fits the two-stage account (Findings of ACL 2026.1144) but does not prove that layers are missing.
+
+## Time of the whole decision (`configs/confirm_content.json`, one question of 100 tokens, median ms, letter / content)
+Qwen3.5-2B/12 22.0 / 22.0, 0.8B/24 37.1 / 37.2, 4B/12 29.6 / 29.7, Qwen3-1.7B/14 17.1 / 17.4, 0.6B/28 26.3 / 27.0, EXAONE-1.2B/15 16.5 / 16.7, HyperCLOVA X-0.5B/24 17.5 / 17.9.
+The content readout costs at most 0.7 ms. The speed claim FAILED: the cut model takes .59, .66 and .95 of the time of the full smaller one, and 0.65 was needed in two pairs.
+With 300 tokens or 16 questions at once the gain is small or gone.

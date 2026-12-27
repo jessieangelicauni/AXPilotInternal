@@ -1,0 +1,21 @@
+{
+  "about": "Does the readout matter because the model is cut? Letter and content readouts on whole models, with the seeds, data and closed test of configs/confirm_content.json.",
+  "background": "Preprint 2611.15592 finds all readouts equal on the whole Qwen3-0.6B (81.3 to 82.0% on its own data) and tests no cut model.",
+  "models": {
+    "qwen3_1.7B_28": {"family": "qwen3", "size": "1.7B", "layers": 28, "readouts": ["letter", "content"]},
+    "qwen3_0.6B_28": {"family": "qwen3", "size": "0.6B", "layers": 28, "readouts": ["content"]},
+    "qwen3.5_0.8B_24": {"family": "qwen3.5", "size": "0.8B", "layers": 24, "readouts": ["content"]}
+  },
+  "contrasts": [
+    ["qwen3_1.7B_14", "qwen3_1.7B_28", "the same model, cut and whole"],
+    ["qwen3_1.7B_14", "qwen3_0.6B_28", "cut model and the whole small one of its family"],
+    ["qwen3.5_4B_12", "qwen3.5_0.8B_24", "cut model and the whole small one of its family"]
+  ],
+  "rule": {
+    "written": "2026-12-27 evening, before any of these runs and before the accuracy of any confirmation run was opened. Seed 0 on other questions was known: content minus letter is -0.7 for 0.6B/28, -5.7 for 0.8B/24, +26.8 for 1.7B/14 and +28.6 for 4B/12.",
+    "score": "content minus letter on the cut model, minus the same difference on the whole model; mean over the five tasks and three seeds, 95% bootstrap over questions",
+    "passes": "At least 10 points with the interval above 0, in every seed, for all three contrasts.",
+    "decision": "Pass: the paper may say that the readout decides whether a cut model works, while whole models lose nothing by using letters if content is not ahead there by 3 points or more. Otherwise only the contrasts that hold are reported and the sentence is not used.",
+    "order": "After the confirmation study. Dropped if that study stops the idea."
+  }
+}

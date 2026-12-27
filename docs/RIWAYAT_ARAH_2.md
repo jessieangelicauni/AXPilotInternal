@@ -63,12 +63,13 @@ penempatan LoRA pada model hibrida, dan melatih state awal.
 
 ## Antrean per 27 Desember 2026, 22.08 WIB
 
-1. Uji penguat, 33 latihan (`configs/confirm_content.json`), sedang berjalan. Akurasinya belum dibuka.
+1. Uji penguat, 33 latihan: **selesai 28 Desember, 00.36**. Terbukti di dua keluarga Qwen: Qwen3.5-4B 44,9 ke 76,0 dan Qwen3-1.7B 40,5 ke 63,8. EXAONE 40,5 ke 50,6, tetapi satu putaran hanya +0,5, jadi klaim dibatasi ke Qwen.
 2. Pemeriksaan EXAONE, 6 latihan (`configs/exaone_check.json`).
 3. Model utuh lawan terpotong, 12 latihan (`configs/depth_contrast.json`).
-4. Penerapan pada kategori yang tidak pernah dilatih (`configs/application.json`).
+4. Model Korea lain yang dipotong dan cara baca pembanding (`configs/extra_study.json`).
+5. Penerapan pada kategori yang tidak pernah dilatih (`configs/application.json`).
 
-Nomor 2 sampai 4 hanya dijalankan kalau nomor 1 tidak gagal di kedua keluarga Qwen.
+Nomor 2 sampai 5 hanya dijalankan kalau nomor 1 tidak gagal di kedua keluarga Qwen.
 
 ## Aturan yang berubah
 

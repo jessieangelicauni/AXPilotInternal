@@ -137,7 +137,7 @@ def run(a):
     reference = AutoTokenizer.from_pretrained(confirm.REFERENCE)
     for seed in CONFIG["seeds"]:
         for name, m in CONFIG["models"].items():
-            if m["part"] != a.part:
+            if m["part"] != a.part or a.only not in (None, name):
                 continue
             for readout in m["readouts"]:
                 file = a.out / f"{name}_{readout}_s{seed}.json"
@@ -224,7 +224,7 @@ def report(a):
     known = confirm.half.ROOT / "runs/confirm_content"
     files, pairs = {}, []
     for name, m in CONFIG["models"].items():
-        if m["part"] != a.part:
+        if m["part"] != a.part or a.only not in (None, name):
             continue
         for r in m["readouts"]:
             files[f"{name}_{r}"] = [a.out / f"{name}_{r}_s{s}.json" for s in (CONFIG["seeds"][:1] if r == "frozen" else CONFIG["seeds"])]
@@ -269,6 +269,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["run", "latency", "report"])
     p.add_argument("--part", choices=["korean", "exaone", "kanana", "rivals"], default="korean")
+    p.add_argument("--only", choices=list(CONFIG["models"]), help="run or report one model of the part")
     p.add_argument("--device", default="cuda")
     p.add_argument("--runs", type=int, default=100)
     p.add_argument("--limit", type=int, help="for a quick check only")

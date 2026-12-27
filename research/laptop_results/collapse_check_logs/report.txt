@@ -1,0 +1,13 @@
+4B/8 first: four tasks 42.8, last loss 0.954 | kmmlu 27.2 boolq 48.9 copa 49.8 hellaswag 23.1 wic 49.4
+4B/8 seed1: four tasks 41.8, last loss 0.935 | kmmlu 25.7 boolq 48.5 copa 50.8 hellaswag 23.3 wic 44.8
+4B/8 low: four tasks 42.8, last loss 0.952 | kmmlu 26.2 boolq 49.0 copa 50.7 hellaswag 24.2 wic 47.5
+4B/8 high: four tasks 43.4, last loss 0.953 | kmmlu 24.6 boolq 50.0 copa 50.0 hellaswag 23.6 wic 50.0
+4B/12 first: four tasks 52.7, last loss 0.918 | kmmlu 27.8 boolq 48.6 copa 81.1 hellaswag 33.2 wic 48.0
+4B/12 seed1: four tasks 42.8, last loss 0.935 | kmmlu 25.9 boolq 50.1 copa 51.7 hellaswag 23.5 wic 46.0
+4B/12 low: four tasks 51.9, last loss 0.928 | kmmlu 28.9 boolq 49.7 copa 75.9 hellaswag 34.7 wic 47.3
+4B/12 high: four tasks 43.2, last loss 0.955 | kmmlu 26.2 boolq 50.0 copa 50.0 hellaswag 22.9 wic 50.0
+4B/8 at its best 43.4, 2B/12 78.4, difference -35.0
+4B/12 at its best 52.7, 2B/16 84.6, difference -31.9
+probe: Spearman 0.85
+parameters: Spearman 0.58
+latency: Spearman 0.70

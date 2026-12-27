@@ -22,7 +22,7 @@ CONFIG = json.loads((half.ROOT / "configs/content_readout_qwen3.json").read_text
 
 def run(a):
     letters = student.encode
-    for size, layers in CONFIG["stage_1"]:
+    for size, layers in CONFIG["stage_1"][:a.first]:
         file = a.out / f"{size}_{layers}_s{a.seed}.json"
         if file.exists():
             continue
@@ -87,6 +87,7 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--limit", type=int, help="for a quick check only")
     p.add_argument("--max-steps", type=int)
+    p.add_argument("--first", type=int, help="run only the first models of the list")
     p.add_argument("--out", type=Path, default=half.ROOT / "runs/content_qwen3")
     p.add_argument("--letters", type=Path, default=half.ROOT / "runs/half_depth")
     p.add_argument("--models", type=Path, default=half.ROOT / "runs/cut_models")

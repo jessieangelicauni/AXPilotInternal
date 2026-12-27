@@ -15,3 +15,23 @@ Onset: first layer (every second one is read) where a content probe on the froze
 | EXAONE-4.0-1.2B | 56.3 | 10 | **predicted: 15 learns (above 55)** | |
 
 The outcomes of the Qwen rows were known when the hypothesis was written. Only the EXAONE row is a real prediction.
+
+## A rival predictor, written before the new cuts were trained
+
+Preprint 2605.07271 ties the collapse of pruned models to the layer where the letter decision appears. The same 90% line on a letter probe (last prompt token, same questions) gives: 0.8B 20, 2B 16, 4B 20 or later (only 20 of 32 layers read), 0.6B 28, 1.7B 22.
+Its slack is -4 or more for every known run that learned and -8 or less for every one that failed, so with a freely chosen threshold it also separates the 16 known runs. The known runs therefore do not show that content is the right quantity.
+
+The new cuts of `configs/onset_cuts.json` do:
+
+| Cut | Content onset says | Letter onset says (threshold between -8 and -4) |
+|---|---|---|
+| 0.8B/8 | fails | fails (-12) |
+| 0.8B/10 | learns | fails (-10) |
+| 2B/8 | fails | fails (-8) |
+| 2B/10 | learns | open (-6) |
+| 4B/14 | learns | open (-6 or less) |
+| 0.6B/16 | learns | fails (-12) |
+| 1.7B/16 | learns | open (-6) |
+| 1.7B/18 | learns | learns (-4) |
+
+0.8B/10 and 0.6B/16 separate the two explanations.

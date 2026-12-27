@@ -1,0 +1,3 @@
+start Sun Dec 27 19:16:53 WIB 2026
+run exit 143 Sun Dec 27 20:02:38 WIB 2026
+least disk 7335 MB; gpu max  5888 MiB

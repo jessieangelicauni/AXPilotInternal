@@ -1,0 +1,9 @@
+attention_s0   0.714 | kmmlu 0.447 boolq 0.828 copa 0.779 hellaswag 0.831 wic 0.688 | 559s, last losses 0.454
+causal_s0      0.702 | kmmlu 0.423 boolq 0.800 copa 0.785 hellaswag 0.829 wic 0.674 | 581s, last losses 0.486
+split_s0       0.396 | kmmlu 0.246 boolq 0.500 copa 0.500 hellaswag 0.236 wic 0.500 | 640s, last losses 0.953
+two_way_s0     0.708 | kmmlu 0.440 boolq 0.805 copa 0.799 hellaswag 0.820 wic 0.678 | 677s, last losses 0.457
+two_way minus causal: +0.006 (-0.006 to +0.018), seeds ['0'] | kmmlu +0.016 boolq +0.005 copa +0.014 hellaswag -0.009 wic +0.004
+two_way minus attention: -0.006 (-0.017 to +0.005), seeds ['0'] | kmmlu -0.007 boolq -0.023 copa +0.020 hellaswag -0.011 wic -0.010
+split minus causal: -0.306 (-0.321 to -0.291), seeds ['0'] | kmmlu -0.177 boolq -0.300 copa -0.285 hellaswag -0.593 wic -0.174
+split minus attention: -0.318 (-0.333 to -0.303), seeds ['0'] | kmmlu -0.201 boolq -0.328 copa -0.279 hellaswag -0.595 wic -0.188
+attention minus causal: +0.012 (+0.001 to +0.023), seeds ['0'] | kmmlu +0.023 boolq +0.028 copa -0.006 hellaswag +0.002 wic +0.014

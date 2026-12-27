@@ -1,0 +1,182 @@
+{
+ "0.6B/14": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 13.33,
+   "p95_ms": 18.82
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 16.94,
+   "p95_ms": 24.37
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 67.11,
+   "p95_ms": 71.25
+  }
+ ],
+ "0.6B/28": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 29.98,
+   "p95_ms": 50.13
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 34.44,
+   "p95_ms": 57.38
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 120.94,
+   "p95_ms": 135.13
+  }
+ ],
+ "1.7B/10": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 11.64,
+   "p95_ms": 19.87
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 24.81,
+   "p95_ms": 29.11
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 96.21,
+   "p95_ms": 112.38
+  }
+ ],
+ "1.7B/14": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 16.14,
+   "p95_ms": 23.05
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 33.66,
+   "p95_ms": 36.45
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 133.29,
+   "p95_ms": 142.12
+  }
+ ],
+ "1.7B/21": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 24.67,
+   "p95_ms": 34.78
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 49.48,
+   "p95_ms": 52.9
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 194.81,
+   "p95_ms": 205.09
+  }
+ ],
+ "1.7B/28": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 33.23,
+   "p95_ms": 42.28
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 66.1,
+   "p95_ms": 69.54
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 257.58,
+   "p95_ms": 266.74
+  }
+ ],
+ "4B/12": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 23.46,
+   "p95_ms": 30.35
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 54.93,
+   "p95_ms": 59.6
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 214.11,
+   "p95_ms": 219.13
+  }
+ ],
+ "4B/18": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 32.69,
+   "p95_ms": 39.1
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 79.6,
+   "p95_ms": 83.43
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 320.99,
+   "p95_ms": 324.7
+  }
+ ],
+ "0.6B/14 again": [
+  {
+   "batch": 1,
+   "tokens": 100,
+   "median_ms": 13.33,
+   "p95_ms": 23.22
+  },
+  {
+   "batch": 1,
+   "tokens": 300,
+   "median_ms": 15.53,
+   "p95_ms": 18.01
+  },
+  {
+   "batch": 16,
+   "tokens": 100,
+   "median_ms": 58.54,
+   "p95_ms": 62.78
+  }
+ ]
+}

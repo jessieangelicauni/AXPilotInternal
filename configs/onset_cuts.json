@@ -13,7 +13,7 @@
   ],
   "training": "Letters, data, LoRA, two epochs and seed 0 exactly as in the known runs; scored on the same 3,310 screen questions.",
   "rule": {
-    "written": "2026-12-27 15:55, before any of these runs",
+    "written": "2026-12-27, before any of these runs; the commit that adds this file gives the time",
     "learned": "Mean accuracy of the five tasks of at least 55. Known runs: failed ones 39.5 to 47.8, learned ones 62.9 to 84.6.",
     "pass": "At least 7 of the 8 predictions are right, and at least 2 of the 3 where 'keep at least half of the layers' says the opposite (0.8B/10, 2B/10, 4B/14).",
     "fail": "Otherwise the onset is reported as fitting the known runs only, and no predictive claim is made.",

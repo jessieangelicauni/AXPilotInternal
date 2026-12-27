@@ -2,7 +2,7 @@
 
     python scripts/run_extra_study.py run --part korean
     python scripts/run_extra_study.py report --part korean
-Parts are korean, kanana and rivals. Arms and the rule are in configs/extra_study.json. `run` skips what is finished.
+Parts are korean, exaone, kanana and rivals. Arms and the rule are in configs/extra_study.json. `run` skips what is finished.
 """
 import argparse
 import gc
@@ -268,7 +268,7 @@ def report(a):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["run", "latency", "report"])
-    p.add_argument("--part", choices=["korean", "kanana", "rivals"], default="korean")
+    p.add_argument("--part", choices=["korean", "exaone", "kanana", "rivals"], default="korean")
     p.add_argument("--device", default="cuda")
     p.add_argument("--runs", type=int, default=100)
     p.add_argument("--limit", type=int, help="for a quick check only")

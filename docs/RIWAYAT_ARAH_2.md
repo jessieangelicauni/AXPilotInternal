@@ -58,13 +58,13 @@ penempatan LoRA pada model hibrida, dan melatih state awal.
 3. **Ramalan harus diuji pada kasus baru.** Arah nomor 32 cocok dengan 16 hasil lama, lalu gagal pada 8 hasil baru.
 4. **Jangan menyimpulkan "tidak bisa" dari dua epoch.** Dengan enam epoch, huruf pada Qwen3-1.7B terpotong naik dari 40,3 ke 52,9.
 5. **Komponen baru pada 0.8B selalu seri atau kalah** dari latihan biasa (nomor 24 sampai 27).
-6. **Pakai token pembuka kalau modelnya punya.** EXAONE punya `[BOS]`, tetapi soal kita disusun tanpa token itu. Jawaban yang benar terbaca 54,0% tanpa token dan 65,8% dengan token (lapisan 16, belum dilatih). Pengaruhnya pada latihan belum diuji.
+6. **Pakai token pembuka kalau modelnya punya.** EXAONE punya `[BOS]`, tetapi soal kita disusun tanpa token itu. Jawaban yang benar terbaca 54,0% tanpa token dan 65,8% dengan token (lapisan 16, belum dilatih). Pada latihan pengaruhnya 13,2 poin.
 7. **Cari dulu apa yang sudah ditunjukkan preprint terdekat.** Preprint 2612.27951 sudah menunjukkan bahwa huruf membuat kerusakan model terpotong terlihat lebih parah. Klaim paper dipersempit ke perbaikannya.
 
 ## Antrean per 27 Desember 2026, 22.08 WIB
 
 1. Uji penguat, 33 latihan: **selesai 28 Desember, 00.36**. Terbukti di dua keluarga Qwen: Qwen3.5-4B 44,9 ke 76,0 dan Qwen3-1.7B 40,5 ke 63,8. EXAONE 40,5 ke 50,6, tetapi satu putaran hanya +0,5, jadi klaim dibatasi ke Qwen.
-2. Pemeriksaan EXAONE, 6 latihan (`configs/exaone_check.json`).
+2. Pemeriksaan EXAONE, 6 latihan (`configs/exaone_check.json`): **selesai 28 Desember, 01.37**. Token pembuka memang salah satu penyebab: cara isi naik dari 53,6 ke 66,8 (satu putaran, soal validasi). Diulang tiga putaran di soal uji tertutup.
 3. Model utuh lawan terpotong, 12 latihan (`configs/depth_contrast.json`).
 4. Model Korea lain yang dipotong dan cara baca pembanding (`configs/extra_study.json`).
 5. Penerapan pada kategori yang tidak pernah dilatih (`configs/application.json`).

@@ -1,6 +1,9 @@
 # FFN and Sigmoid Attention Classifier
 
-Arsitektur aktif: **Frozen Qwen with an FFN and Sigmoid Attention Classification Head**.
+**Arah riset terbaru (27 Desember 2026): [docs/RIWAYAT_ARAH_2.md](docs/RIWAYAT_ARAH_2.md).**
+Bagian di bawah menjelaskan classifier lama yang tidak lagi menjadi arah riset.
+
+Arsitektur lama: **Frozen Qwen with an FFN and Sigmoid Attention Classification Head**.
 
 Frozen Qwen Backbone menghasilkan fitur token. Bottleneck FFN, Negation Token
 Classifier, Predicate Token Classifier, dan Sigmoid Attention mempelajari
@@ -22,8 +25,7 @@ Pemeriksaan GPU dengan bobot Qwen asli dan input/target sintetis:
 
 Checkpoint head memakai format attention-head-v1 dan dibuat ulang melalui
 perintah baru. Contoh default tidak mengunduh bobot. Belum ada bukti peningkatan
-akurasi atau novelty yang terkonfirmasi. Anotasi Korea yang diperiksa penutur
-asli dan eksperimen konfirmasi masih diperlukan.
+akurasi atau novelty yang terkonfirmasi.
 
 Bagian berikut adalah studi empiris sebelumnya. Runner screening dan benchmark
 lama bukan runner training untuk classifier aktif. Catatan hasil historis

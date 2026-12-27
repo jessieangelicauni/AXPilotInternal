@@ -5,6 +5,7 @@
   "models": {
     "hyperclova_0.5B_12": {"family": "korean", "name": "naver-hyperclovax/HyperCLOVAX-SEED-Text-Instruct-0.5B", "layers": 12, "start_token": true, "part": "korean", "readouts": ["letter", "content"]},
     "kanana_2.1B_16": {"family": "korean", "name": "kakaocorp/kanana-1.5-2.1b-instruct-2505", "layers": 16, "first_layers_only": true, "start_token": true, "part": "kanana", "readouts": ["letter", "content"]},
+    "exaone_1.2B_15_start": {"family": "korean", "name": "LGAI-EXAONE/EXAONE-4.0-1.2B", "layers": 15, "start_token": true, "part": "exaone", "readouts": ["letter", "content"]},
     "qwen3_1.7B_14": {"family": "qwen3", "size": "1.7B", "layers": 14, "start_token": false, "part": "rivals", "readouts": ["frozen", "text"]},
     "qwen3.5_4B_12": {"family": "qwen3.5", "size": "4B", "layers": 12, "start_token": false, "part": "rivals", "readouts": ["frozen", "text"]}
   },
@@ -20,6 +21,7 @@
     "written": "2026-12-27 evening, before any run of this file",
     "score": "mean accuracy over the five tasks, two option orders, averaged over the seeds; 95% bootstrap over questions",
     "korean": "The repair holds in a Korean-made model if content beats letters on the same cut model by at least 3 points, with the interval above 0 and in every seed. Every model is reported beside EXAONE, whatever its result, and never instead of it.",
+    "exaone": "Added 2026-12-28 after configs/exaone_check.json showed, with one seed on the exploratory questions, that the missing start token is a cause (letter 52.2, content 66.8 with it). Same test as 'korean'. It is reported beside the planned EXAONE runs without the token, never instead of them, and the paper says that it was added after both results were known. A claim beyond Qwen may not rest on this part alone.",
     "rival_frozen": "Training the cut model is worth it if content beats frozen by at least 3 points with the interval above 0.",
     "rival_text": "Content is competitive if it is at most 1 point below text with the interval above -2, or better. If text is better by more, the paper says so and claims only the lower time.",
     "claims": "A claim beyond Qwen needs at least one Korean-made model that passes. If only some pass, the paper names those that fail. If none passes, the claim stays limited to Qwen.",

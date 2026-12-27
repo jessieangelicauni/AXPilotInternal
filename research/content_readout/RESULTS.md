@@ -88,3 +88,19 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 - Claim 2 (speed) fails: one of three pairs, two were needed. Qwen3.5-2B/12 by content beats whole 0.8B by 4.3 points at 0.59 of its time.
 - With 12 layers each and content, 4B leads 2B by 2.7 points (1.9 to 3.5).
 - Six runs of seed 1 were made with PyTorch's share of the GPU memory capped at 0.8, the others at 0.7. No training setting differs.
+
+## EXAONE check (`configs/exaone_check.json`): 6 runs, 28 December 2026, 01:37 WIB. Exploratory, seed 1, 3,310 validation questions
+
+| EXAONE-4.0-1.2B | Letter | Content |
+|---|---|---|
+| Cut at 15, no start token | 40.4 | 53.6 |
+| Cut at 15, with its start token | 52.2 | 66.8 |
+| Whole (30), no start token | 68.5 | 65.4 |
+
+- The missing start token is a cause: +13.2 points for content (11.5 to 14.8).
+- The cut is a cause: whole letter minus cut content +14.9 (13.1 to 16.6), both without the token.
+- The model and the settings are not: the whole model learns.
+- WiC stays at chance in every arm (43.4 to 52.8).
+- The whole model was not trained with the token, so 66.8 against 68.5 is not a clean comparison.
+- Same seed and settings as the confirmation run, yet the last training loss differs (0.682 against 0.865): training without the token is unstable even within one seed.
+- Next, by the rule: three seeds with the token on the closed test (`--part exaone` of `scripts/run_extra_study.py`), shown beside the planned runs.

@@ -1,0 +1,27 @@
+{
+  "about": "Confirmation of the content readout on cut models: three fresh seeds, closed test data, a family from another maker, and the time of the whole decision including the readout.",
+  "seeds": [1, 2, 3],
+  "models": {
+    "qwen3.5_2B_12": {"family": "qwen3.5", "size": "2B", "layers": 12, "readouts": ["letter", "content"]},
+    "qwen3.5_0.8B_24": {"family": "qwen3.5", "size": "0.8B", "layers": 24, "readouts": ["letter"]},
+    "qwen3.5_4B_12": {"family": "qwen3.5", "size": "4B", "layers": 12, "readouts": ["letter", "content"]},
+    "qwen3_1.7B_14": {"family": "qwen3", "size": "1.7B", "layers": 14, "readouts": ["letter", "content"]},
+    "qwen3_0.6B_28": {"family": "qwen3", "size": "0.6B", "layers": 28, "readouts": ["letter"]},
+    "exaone_1.2B_15": {"family": "korean", "name": "LGAI-EXAONE/EXAONE-4.0-1.2B", "layers": 15, "readouts": ["letter", "content"]},
+    "hyperclova_0.5B_24": {"family": "korean", "name": "naver-hyperclovax/HyperCLOVAX-SEED-Text-Instruct-0.5B", "layers": 24, "readouts": ["letter"]}
+  },
+  "training": "Data, LoRA, learning rate and two epochs of configs/two_way.json, one setting for every model. Questions above 400 tokens of the Qwen3 tokenizer are left out, so every model gets the same questions.",
+  "test": {"kmmlu_skip": 1000, "kmmlu": 2000, "boolq": 1404, "copa": 1000, "hellaswag": 500, "wic": 1260},
+  "test_note": "Full public KoBEST test splits and 2,000 KMMLU test rows after the first 1,000. Part of the KoBEST test splits was scored once on 2026-12-25 for the 0.8B in an earlier, stopped study of distillation (configs/korean_student.json). No choice of the present study was based on it. The KMMLU rows were never scored.",
+  "repair": ["qwen3.5_4B_12", "qwen3_1.7B_14", "exaone_1.2B_15"],
+  "speed": [["qwen3.5_2B_12", "qwen3.5_0.8B_24"], ["qwen3_1.7B_14", "qwen3_0.6B_28"], ["exaone_1.2B_15", "hyperclova_0.5B_24"]],
+  "rule": {
+    "written": "2026-12-27 12:50, before the runs of configs/letter_controls.json were known and before any run here",
+    "precondition": "configs/letter_controls.json must end with 'stands'.",
+    "score": "mean accuracy over the five tasks, two option orders, averaged over the three seeds; 95% bootstrap over questions",
+    "claim_1_repair": "Content beats letters on the same cut model by at least 3 points with the interval above 0, and in every seed. Needed in at least two families, the Korean-made one included, for a claim beyond Qwen.",
+    "claim_2_speed": "The larger model cut to half depth, read by content, takes at most 0.65 of the time of the full smaller model for one question of 100 tokens, and is at most 1 point less accurate (interval above -2). Needed in at least two of the three pairs.",
+    "decision": "Both claims hold: the paper is written with both. Only in Qwen: the claim is limited to Qwen and the lower chance is told to the owner. Claim 1 fails in both Qwen families: the idea stops.",
+    "opened_once": "The report is opened when all runs are finished. No setting is changed afterwards."
+  }
+}

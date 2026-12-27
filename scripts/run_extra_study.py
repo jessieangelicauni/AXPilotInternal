@@ -14,9 +14,10 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
-from transformers import AutoTokenizer
+from transformers import AutoTokenizer, LlamaConfig
 
 import run_confirm_content as confirm
+import run_depth_cut as depth
 import run_exaone_check as start
 
 content, student, study = confirm.content, confirm.student, confirm.study
@@ -122,6 +123,16 @@ def frozen(model, tokenizer, data, screen, test, device):
     return out, {"penalty": best[1], "exploratory": best[0], "seconds": time.time() - begin, "losses": []}
 
 
+def load(m, a):
+    if m.get("first_layers_only"):  # The upper half is never used, so it is never downloaded.
+        folder = a.models / f"{m['name'].split('/')[1]}_{m['layers']}"
+        depth.fetch_cut(m["name"], m["layers"], folder, ("tokenizer.json", "tokenizer_config.json"), single=True)
+        m = {**m, "name": str(folder)}
+        # Kanana sets its head size (128) itself, which the layers use. The check of the library assumes it is not set.
+        LlamaConfig.__class_validators__ = [v for v in LlamaConfig.__class_validators__ if v.__name__ != "validate_architecture"]
+    return confirm.load(m, a, a.device)
+
+
 def run(a):
     reference = AutoTokenizer.from_pretrained(confirm.REFERENCE)
     for seed in CONFIG["seeds"]:
@@ -134,7 +145,7 @@ def run(a):
                     continue
                 torch.manual_seed(seed)
                 student.encode, student.logits = confirm.PLAIN  # The data filter must be the same for every arm.
-                model, tokenizer, head = confirm.load(m, a, a.device)
+                model, tokenizer, head = load(m, a)
                 data, screen = study.load_data(reference)
                 test = confirm.test_items(reference)
                 text = lambda x: "|".join([x["text"], x["ask"], *x["options"]])

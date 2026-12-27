@@ -162,7 +162,10 @@ def train(model, head, tokenizer, items, arm, seed, teacher, device, params, max
     for step, group in enumerate(rows):
         z = logits(model, head, [g[0] for g in group], device)
         unused = torch.arange(4, device=device)[None] >= torch.tensor([g[2] for g in group], device=device)[:, None]
-        loss = F.cross_entropy(z.masked_fill(unused, -1e4), torch.stack([g[1] for g in group]).to(device))
+        gold = torch.stack([g[1] for g in group]).to(device)
+        # A model with several readouts returns one score table for each. Their losses are averaged.
+        tables = z if isinstance(z, tuple) else (z,)
+        loss = sum(F.cross_entropy(t.masked_fill(unused, -1e4), gold) for t in tables) / len(tables)
         if not torch.isfinite(loss):
             raise RuntimeError(f"loss is not finite at step {step}")
         loss.backward()

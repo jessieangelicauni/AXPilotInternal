@@ -1,0 +1,19 @@
+{
+  "about": "Letters fail or learn slowly when a model has to find two steps at once: decide on the content, then bind it to a letter (Findings of ACL 2026.1144). Here the content step is supervised directly while letters are trained, and both answers are read in the same single pass. Goal: higher accuracy at almost the same latency, also for uncut models.",
+  "method": "One LoRA model, one prompt, one pass. Loss = mean of the cross-entropy of the letter scores (last prompt token) and of the content scores (one learned vector on each option's last token). Three readouts of the same trained model: letter, content, sum of both log-probabilities. The sum is the method.",
+  "models": [
+    {"family": "qwen3.5", "size": "0.8B", "layers": 24, "letter": "two_way/attention_s0.json", "content": "content_readout/0.8B_24_s0.json"},
+    {"family": "qwen3.5", "size": "2B", "layers": 16, "letter": "size_and_cut/2B_16_s0.json"},
+    {"family": "qwen3", "size": "0.6B", "layers": 28, "letter": "half_depth/0.6B_28_s0.json", "content": "content_qwen3/0.6B_28_s0.json"},
+    {"family": "qwen3", "size": "1.7B", "layers": 14, "letter": "half_depth/1.7B_14_s0.json", "content": "content_qwen3/1.7B_14_s0.json"}
+  ],
+  "rule": {
+    "written": "Before any run; the commit that adds this file gives the time.",
+    "score": "mean accuracy of the five tasks, two option orders, the 3,310 screen questions, seed 0, data and training of the earlier single runs",
+    "pass": "The sum beats the better single-trained readout of the same model by at least 1.5 points with the 95% paired interval above 0 in at least 3 of the 4 models, and is nowhere more than 0.5 points worse.",
+    "explanation": "If the letter readout of the jointly trained 1.7B/14 reaches 55 (alone: 40.3), the failure of letters is a training problem and not a lack of layers. Reported either way, no part of the pass.",
+    "after_a_pass": "Two controls before any claim: the sum of the two separately trained models (is it only an ensemble effect?) and seeds. Then closed test data.",
+    "fail": "Otherwise the idea stops.",
+    "known": "Close work: ACL 2024 long.237 puts option contents into the training loss of letters as text, not as a readout. Preprints 2611.15592 and 2610.17175 train one head at a time. The novelty search is not finished."
+  }
+}

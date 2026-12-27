@@ -47,7 +47,7 @@ Robinson et al.~\cite{robinson2023} show that models differ in how well they bin
 That a property can be read from a hidden state does not show that the model uses it, a known limit of probing~\cite{belinkov2022}. We therefore train and compare both readouts as complete decision models instead of reporting a probe on a frozen model.
 
 \subsection{Closest work}
-Four preprints overlap with ours (Table~\ref{tab:closest}). We found no peer-reviewed version of them. We do not claim the content readout or the cutting of layers as new. Our claim is the comparison: the same cut model, prompt and training fail with one readout and work with the other.
+Five preprints overlap with ours (Table~\ref{tab:closest}). We found no peer-reviewed version of them. We do not claim the content readout or the cutting of layers as new. Our claim is the comparison: the same cut model, prompt and training fail with one readout and work with the other.
 
 \begin{table*}[t]
 \caption{Closest preprints, listed by arXiv number.}
@@ -60,6 +60,7 @@ Preprint & What it shows & What it leaves open \\
 2612.27951 & After eight-layer blocks are removed, letter accuracy can fall to chance while a probe still finds the answer. A short format training restores much of it. & Does not propose a content readout. Reports no latency. \\
 2610.17175 (FunDM) & Reads a frozen Qwen3-8B at layer 24 of 36 through a head on the option-end states, and reports accuracy by depth. & Does not compare letters with content at small depth. Does not train the cut model itself. \\
 2605.07271 & Ties the collapse of pruned models to the layer where the letter decision appears. & Does not test another readout. \\
+2611.15592 & Trains decision heads that read the option tokens of a full model, one head at a time. & Does not cut the model. \\
 2611.16321 (NESTONE) & Cuts Qwen3.5-4B at 12, 16 and 24 layers for one-pass decisions. & Reports a drop at 12 layers without explaining it through the readout. \\
 \bottomrule
 \end{tabularx}

@@ -24,6 +24,9 @@ Model yang sama tetap bisa belajar kalau yang dinilai isi pilihannya, dalam satu
 - Uji penguat: 33 latihan, seed 1 sampai 3, data uji tertutup, ditambah EXAONE dan HyperCLOVA X. Aturannya di [confirm_content.json](../configs/confirm_content.json).
 - Kalau efeknya hanya ada di Qwen, klaim dibatasi ke Qwen. Kalau gagal di kedua keluarga Qwen, ide ini berhenti.
 
+**Sudut penerapan (disetujui 27 Desember):** keputusan singkat dengan kategori yang belum dilatihkan. Uji saringannya lolos, uji sebenarnya belum
+dijalankan: [hasil](../research/application/RESULTS.md), [aturan](../configs/application.json).
+
 ## Arah yang sudah dihentikan
 
 | No. | Arah | Hasil utama | Kenapa berhenti |

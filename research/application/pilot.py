@@ -85,11 +85,12 @@ def main():
     p.add_argument("arm", choices=["embedding", "nli", "reference", "report"])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--model")
+    p.add_argument("--tasks", nargs="+", default=list(CONFIG["tasks"]))
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.arm != "report":
         name = a.model or CONFIG["rivals"][a.arm]
-        for task in CONFIG["tasks"]:
+        for task in a.tasks:
             rows, labels = load(task)
             extra = (ASK[task],) if a.arm == "reference" else ()
             z = {"embedding": embedding, "nli": nli, "reference": reference}[a.arm](rows, labels, name, *extra)

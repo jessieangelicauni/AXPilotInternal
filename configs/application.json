@@ -1,0 +1,25 @@
+{
+  "about": "Do the cut models of configs/confirm_content.json work on short Korean messages whose categories they never saw? No new training of our models: weights of seeds 2 and 3 are reused.",
+  "tasks": {
+    "routing": "choice among 18 request types, MASSIVE Korean test split (CC BY 4.0), all rows except the 600 of the pilot",
+    "topic": "choice among 7 news topics, KLUE ynat validation split (CC BY-SA 4.0), 2,000 rows outside the 600 of the pilot",
+    "noul": "yes or no: does the message belong to the named category? Half with the right name, half with another one, from the same rows. Reported with calibration error",
+    "score": "similarity of two sentences from 0 to 5, KLUE sts validation split, expected value over the options, Pearson correlation"
+  },
+  "label_names": "configs/application_pilot.json, unchanged",
+  "ours": ["qwen3.5_2B_12", "qwen3.5_4B_12", "qwen3_1.7B_14", "exaone_1.2B_15"],
+  "readouts": ["letter", "content"],
+  "full_small_models_by_letter": ["qwen3.5_0.8B_24", "qwen3_0.6B_28"],
+  "rivals_without_labels": ["BAAI/bge-m3", "Qwen/Qwen3-Embedding-0.6B", "Qwen/Qwen3-Reranker-0.6B", "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"],
+  "rival_with_labels": {"model": "klue/roberta-base", "labels_per_category": [8, 32, 128], "from": "training splits of the same data"},
+  "measured": "accuracy, time for one message on the RTX 5050 with all its options, peak memory",
+  "rule": {
+    "written": "2026-12-27 19:02, after the pilot and before any run of our models on these tasks",
+    "main_score": "mean accuracy of routing and topic, averaged over seeds, 95% bootstrap over messages",
+    "1_repair_travels": "Content beats letters on the same cut model by at least 3 points with the interval above 0, for qwen3_1.7B_14 and qwen3.5_4B_12.",
+    "2_useful": "One of our cut models read by content beats every rival without labels that takes at most 1.5 times its time, and the full small model of its family, each by at least 3 points with the interval above 0.",
+    "decision": "Both hold: the paper gets an application section and may be called applied. Only 1: the section is a transfer test and says that a rival is as good or better. 1 fails: the application is dropped.",
+    "no_condition": "noul, score, calibration and the comparison with KLUE-RoBERTa are reported as they come out.",
+    "order": "After the confirmation study. Dropped if that study stops the idea."
+  }
+}

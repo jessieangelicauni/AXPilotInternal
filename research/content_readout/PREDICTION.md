@@ -11,7 +11,7 @@ Onset: first layer (every second one is read) where a content probe on the froze
 | Qwen3.5-2B | 74.7 | 10 (just reached; 12 otherwise) | 12, 16, 20, 24 | |
 | Qwen3-0.6B | 63.3 | 16 | 28 | 14 |
 | Qwen3-1.7B | 83.3 | 16 | 21, 28 | 10, 14 |
-| Qwen3.5-4B | not read yet | needs 13 to 16 | 16 | 8, 12 |
+| Qwen3.5-4B | 84.0 | 14 (read later the same day, 15:50) | 16 | 8, 12 |
 | EXAONE-4.0-1.2B | 56.3 | 10 | **predicted: 15 learns (above 55)** | |
 
 The outcomes of the Qwen rows were known when the hypothesis was written. Only the EXAONE row is a real prediction.

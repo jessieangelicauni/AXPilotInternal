@@ -1,3 +1,6 @@
+> **Naskah di folder ini sudah tidak berlaku.** Isinya ide lama tentang negasi, yang dihentikan 24 Desember 2026. Jangan dikirim ke jurnal.
+> Arah riset sekarang: [RIWAYAT_ARAH_2.md](../docs/RIWAYAT_ARAH_2.md).
+
 # FFN and Sigmoid Attention Classifier
 
 Naskah aktif menjelaskan Frozen Qwen Backbone, Bottleneck FFN, Negation Token

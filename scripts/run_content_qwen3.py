@@ -36,10 +36,13 @@ def run(a):
         if a.limit:
             data, screen = (v[::max(1, len(v) // a.limit)] for v in (data, screen))
         params, _ = student.base.add_lora(model)
+        # Saves memory by recomputing activations, as study.prepare does for the first family. Same result.
+        model.gradient_checkpointing_enable({"use_reentrant": False})
         student.encode, student.logits = content.encode, content.logits
         head = torch.nn.Parameter(torch.zeros(model.config.hidden_size, device=a.device))
         print(f"content {size}/{layers}: {len(data)} training, {len(screen)} screen questions", flush=True)
         training = student.train(model, head, tokenizer, data, "label", a.seed, {}, a.device, [*params, head], a.max_steps)
+        torch.cuda.empty_cache()
         z = student.score(model, head, tokenizer, screen, a.device, 16)
         file.write_text(json.dumps({**{k: [x[k] for x in screen] for k in ("id", "task", "answer")},
                                     "logits": z, "training": training}))

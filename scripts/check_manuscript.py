@@ -88,10 +88,33 @@ def main():
         reference_entries_unique=len(reference_keys) == len(set(reference_keys)),
         introduction_without_subsections=r"\subsection" not in introduction,
         keywords_label=r"\renewcommand{\IEEEkeywordsname}{Keywords}" in tex,
-        contributions_as_paragraphs=all(
-            value in introduction
-            for value in ["1) The first", "2) The second", "3) The third"]
+        contributions_in_one_paragraph="1) The first" not in introduction,
+        keywords_in_alphabetical_order=keywords == sorted(keywords, key=str.lower),
+        abstract_in_five_parts=all(
+            value in abstract
+            for value in (
+                "The problem is",
+                "The research objective aims to",
+                "The research method is",
+                "The result is",
+                "The conclusion is",
+            )
         ),
+        literature_review_without_subsections=r"\subsection"
+        not in tex.split(r"\section{Literature Review}", 1)[1].split(r"\section", 1)[0],
+        sections_as_asked=re.findall(r"\\section\{([^}]+)\}", tex)
+        == [
+            "Introduction",
+            "Literature Review",
+            "Methodology",
+            "Results and Discussion",
+            "Conclusion",
+        ],
+        conclusion_with_limitation_and_future_work=all(
+            value in tex.split(r"\section{Conclusion}", 1)[1]
+            for value in ("The limitation is", "Future work is")
+        ),
+        no_first_person=not re.search(r"\b(?:we|our|ours|us)\b", tex, re.I),
         no_manual_geometry=r"\usepackage[margin=" not in tex
         and "{geometry}" not in tex,
         narrative_abstract=not re.search(

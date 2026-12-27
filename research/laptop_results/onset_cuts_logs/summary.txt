@@ -1,0 +1,2 @@
+start Sun Dec 27 15:40:02 WIB 2026
+exit 0 wall 4074 s; fallback 0; gpu max  6406 MiB; least disk 3676 MB; end Sun Dec 27 16:47:56 WIB 2026

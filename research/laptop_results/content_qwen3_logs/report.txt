@@ -1,0 +1,15 @@
+letter 0.6B/14    13.3 ms | 39.5 | kmmlu 26.1 boolq 49.7 copa 50.2 hellaswag 22.7 wic 48.9 | last loss 0.956 | 180 s
+letter 0.6B/28    30.0 ms | 62.9 | kmmlu 40.2 boolq 77.6 copa 70.0 hellaswag 77.7 wic 48.7 | last loss 0.651 | 388 s
+letter 1.7B/10    11.6 ms | 40.1 | kmmlu 27.3 boolq 51.0 copa 50.5 hellaswag 23.9 wic 47.7 | last loss 0.957 | 260 s
+letter 1.7B/14    16.1 ms | 40.3 | kmmlu 26.4 boolq 51.2 copa 53.2 hellaswag 24.8 wic 45.8 | last loss 0.956 | 364 s
+letter 1.7B/21    24.7 ms | 72.0 | kmmlu 47.0 boolq 82.5 copa 83.4 hellaswag 84.1 wic 63.2 | last loss 0.604 | 566 s
+letter 1.7B/28    33.2 ms | 74.8 | kmmlu 46.6 boolq 86.6 copa 84.5 hellaswag 86.3 wic 70.2 | last loss 0.436 | 968 s
+letter 4B/12: not trained
+letter 4B/18: not trained
+content 1.7B/14   16.1 ms | 67.1 | kmmlu 39.8 boolq 71.1 copa 82.2 hellaswag 80.6 wic 61.6 | last loss 0.597 | 516 s
+content 0.6B/28   30.0 ms | 62.2 | kmmlu 34.8 boolq 75.1 copa 69.7 hellaswag 78.0 wic 53.4 | last loss 0.669 | 579 s
+content 4B/18: not trained
+content 1.7B/14 minus letter 1.7B/14: +26.8 (+25.1 to +28.4)
+content 1.7B/14 minus letter 0.6B/28: +4.2 (+2.6 to +5.8)
+content 1.7B/14 minus content 0.6B/28: +4.9 (+3.2 to +6.5)
+content 0.6B/28 minus letter 0.6B/28: -0.6 (-1.8 to +0.6)

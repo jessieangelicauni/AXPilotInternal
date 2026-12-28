@@ -3,15 +3,22 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "korean-typed-decision"
-version = "0.4.0"
-description = "Frozen Qwen with FFN and sigmoid attention for Korean classification"
+name = "option-readout"
+version = "1.0.0"
+description = "Option-content readout for pruned language models in Korean decision tasks"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.6,<3", "transformers>=4.51,<6", "psutil>=5.9,<8", "matplotlib>=3.8,<4"]
+dependencies = [
+    "torch>=2.6",
+    "transformers>=5.27",
+    "huggingface_hub",
+    "safetensors",
+    "numpy",
+    "requests",
+    "scikit-learn",
+]
 
 [project.optional-dependencies]
-test = ["pytest>=8,<10"]
-data = ["pyarrow>=14,<25"]
+test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -19,5 +26,3 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra"
-markers = ["cuda: requires a CUDA-capable PyTorch runtime", "pretrained: integration test using explicitly cached pretrained weights"]

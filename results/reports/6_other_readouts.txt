@@ -1,0 +1,18 @@
+qwen3_1.7B_14 letter              40.5%  | per seed 40.1 40.8 40.7 | kmmlu 23.3  boolq 51.1  copa 52.9  hellaswag 26.4  wic 49.1
+qwen3_1.7B_14 frozen              55.9%  | per seed 55.9 | kmmlu 27.4  boolq 62.4  copa 70.3  hellaswag 66.2  wic 53.4
+qwen3_1.7B_14 full_text           61.2%  | per seed 60.5 61.5 61.6 | kmmlu 26.4  boolq 65.7  copa 74.5  hellaswag 76.2  wic 63.1
+qwen3_1.7B_14 content             63.8%  | per seed 64.8 64.6 61.9 | kmmlu 32.3  boolq 70.9  copa 77.8  hellaswag 78.1  wic 59.8
+    content minus frozen head: +7.8 (+6.8 to +8.9), per seed +8.9, +8.6, +6.0
+    content minus full text:   +2.6 (+1.6 to +3.6), per seed +4.3, +3.1, +0.3
+    full text minus letter:    +20.7 (+19.5 to +21.8), per seed +20.4, +20.7, +20.9
+    time: content 19.46 ms, full text 38.11 ms
+
+qwen3.5_4B_12 letter              44.9%  | per seed 40.2 54.0 40.4 | kmmlu 26.4  boolq 52.4  copa 61.9  hellaswag 33.9  wic 49.7
+qwen3.5_4B_12 frozen              60.2%  | per seed 60.2 | kmmlu 29.2  boolq 68.5  copa 81.0  hellaswag 69.3  wic 53.1
+qwen3.5_4B_12 full_text           71.2%  | per seed 70.7 71.1 71.6 | kmmlu 29.7  boolq 81.6  copa 86.4  hellaswag 82.9  wic 75.1
+qwen3.5_4B_12 content             76.0%  | per seed 76.4 75.3 76.4 | kmmlu 40.1  boolq 84.8  copa 90.4  hellaswag 85.3  wic 79.5
+    content minus frozen head: +15.8 (+14.7 to +16.9), per seed +16.1, +15.1, +16.1
+    content minus full text:   +4.8 (+4.1 to +5.6), per seed +5.6, +4.2, +4.7
+    full text minus letter:    +26.3 (+25.3 to +27.3), per seed +30.5, +17.2, +31.2
+    time: content 28.05 ms, full text 80.67 ms
+

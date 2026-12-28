@@ -1,3 +1,0 @@
-0.8B/24: one epoch 66.7 (286 s), two epochs 71.4 (559 s), change -4.7 (-5.9 to -3.5) | kmmlu -1.6 boolq -1.2 copa -1.8 hellaswag +0.3 wic -19.3
-2B/24: one epoch 77.5 (454 s), two epochs 79.0 (912 s), change -1.4 (-2.4 to -0.5) | kmmlu +0.7 boolq -1.1 copa -1.0 hellaswag -1.5 wic -4.2
-4B/16: one epoch 82.6 (499 s), two epochs 84.6 (1004 s), change -2.0 (-2.8 to -1.3) | kmmlu -0.5 boolq -2.1 copa -0.8 hellaswag -2.2 wic -4.5

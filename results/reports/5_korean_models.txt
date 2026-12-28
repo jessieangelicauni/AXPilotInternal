@@ -1,0 +1,20 @@
+Why does EXAONE learn little without its start token? One seed, validation questions:
+whole_letter                      68.5%  | per seed 68.5 | kmmlu 45.5  boolq 80.2  copa 80.1  hellaswag 83.6  wic 52.8
+whole_content                     65.4%  | per seed 65.4 | kmmlu 38.5  boolq 78.3  copa 76.1  hellaswag 81.7  wic 52.4
+cut_letter_start                  52.2%  | per seed 52.2 | kmmlu 30.1  boolq 61.5  copa 76.7  hellaswag 42.4  wic 50.2
+cut_content_start                 66.8%  | per seed 66.8 | kmmlu 39.9  boolq 80.9  copa 80.2  hellaswag 81.2  wic 51.6
+cut_letter                        40.4%  | per seed 40.4 | kmmlu 24.7  boolq 49.1  copa 51.5  hellaswag 29.6  wic 47.3
+cut_content                       53.6%  | per seed 53.6 | kmmlu 29.6  boolq 47.6  copa 68.5  hellaswag 79.0  wic 43.4
+  effect of the start token: +13.2 (+11.5 to +14.8), per seed +13.2
+  effect of the removed layers: +14.9 (+13.1 to +16.6), per seed +14.9
+
+Models made in Korea, with start token. Closed test questions, three seeds. Needed: 3 points, every seed.
+hyperclova_0.5B_12 letter         40.5%  | per seed 40.9 40.9 39.8 | kmmlu 24.0  boolq 50.1  copa 51.2  hellaswag 28.1  wic 49.1
+hyperclova_0.5B_12 content        64.6%  | per seed 61.6 67.0 65.3 | kmmlu 30.1  boolq 66.8  copa 82.6  hellaswag 80.5  wic 63.0
+    content minus letter: +24.1 (+23.1 to +25.1), per seed +20.7, +26.1, +25.5. Holds
+exaone_1.2B_15_start letter       48.4%  | per seed 51.5 46.4 47.3 | kmmlu 26.3  boolq 57.9  copa 70.8  hellaswag 37.6  wic 49.4
+exaone_1.2B_15_start content      63.4%  | per seed 62.0 65.7 62.5 | kmmlu 33.0  boolq 76.7  copa 78.6  hellaswag 77.9  wic 50.8
+    content minus letter: +15.0 (+14.1 to +16.0), per seed +10.5, +19.4, +15.2. Holds
+kanana_2.1B_16 letter             40.6%  | per seed 41.1 40.3 40.4 | kmmlu 25.2  boolq 50.2  copa 51.7  hellaswag 26.5  wic 49.3
+kanana_2.1B_16 content            75.5%  | per seed 75.8 75.1 75.5 | kmmlu 35.6  boolq 81.3  copa 92.4  hellaswag 86.0  wic 81.9
+    content minus letter: +34.9 (+34.0 to +35.8), per seed +34.7, +34.8, +35.1. Holds

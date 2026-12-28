@@ -1,0 +1,10 @@
+{
+  "qwen3.5_0.8B": {"name": "Qwen/Qwen3.5-0.8B", "reads_both_ways": true},
+  "qwen3.5_2B": {"name": "Qwen/Qwen3.5-2B", "reads_both_ways": true, "download_only_first_layers": 24},
+  "qwen3.5_4B": {"name": "Qwen/Qwen3.5-4B", "reads_both_ways": true, "download_only_first_layers": 16},
+  "qwen3_0.6B": {"name": "Qwen/Qwen3-0.6B", "reads_both_ways": false},
+  "qwen3_1.7B": {"name": "Qwen/Qwen3-1.7B", "reads_both_ways": false},
+  "exaone_1.2B": {"name": "LGAI-EXAONE/EXAONE-4.0-1.2B", "reads_both_ways": false},
+  "hyperclova_0.5B": {"name": "naver-hyperclovax/HyperCLOVAX-SEED-Text-Instruct-0.5B", "reads_both_ways": false},
+  "kanana_2.1B": {"name": "kakaocorp/kanana-1.5-2.1b-instruct-2505", "reads_both_ways": false, "download_only_first_layers": 16}
+}

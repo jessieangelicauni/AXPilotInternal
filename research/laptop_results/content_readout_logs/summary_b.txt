@@ -1,2 +1,0 @@
-start Sun Dec 27 11:14:19 WIB 2026
-exit 0 wall 1811 s; fallback 0; smi max  7418 MiB; end Sun Dec 27 11:44:30 WIB 2026

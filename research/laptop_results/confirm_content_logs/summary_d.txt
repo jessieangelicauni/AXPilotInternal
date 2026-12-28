@@ -1,4 +1,0 @@
-start Sun Dec 27 18:07:07 WIB 2026
-disk guard: 2700 MB free, stopped Sun Dec 27 18:18:24 WIB 2026
-run exit 143 Sun Dec 27 18:18:25 WIB 2026
-least disk 2700 MB; gpu max  6208 MiB

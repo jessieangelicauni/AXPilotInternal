@@ -1,4 +1,0 @@
-causal s0 result written wall 676s nvidia-smi peak 2646 MiB fallback-lines 0 | peak GPU memory 1952 MiB 
-attention s0 exit 0 wall 652s nvidia-smi peak 3046 MiB fallback-lines 0 | peak GPU memory 1919 MiB 
-two_way s0 exit 0 wall 777s nvidia-smi peak 3014 MiB fallback-lines 0 | gate size: mean 0.155, largest 0.672 peak GPU memory 1961 MiB 
-split s0 (restart) exit 0 wall 739s nvidia-smi peak 3014 MiB fallback-lines 0 | peak GPU memory 1919 MiB

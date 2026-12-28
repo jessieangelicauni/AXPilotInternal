@@ -1,4 +1,0 @@
-wide_cut start Sat Dec 26 20:57:46 WIB 2026
-wide_cut exit 0 wall 1179 s; fallback lines 0; peak GPU memory 5512 MiB; smi max 6832 MiB
-mid start Sat Dec 26 21:17:25 WIB 2026
-mid exit 0 wall 1071 s; fallback lines 0; peak GPU memory 4306 MiB; smi max 5826 MiB

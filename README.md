@@ -1,61 +1,98 @@
-# FFN and Sigmoid Attention Classifier
+# Option-Content Readout for Pruned Language Models in Korean Decision Tasks
 
-**Arah riset terbaru (27 Desember 2026): [docs/RIWAYAT_ARAH_2.md](docs/RIWAYAT_ARAH_2.md).**
-Bagian di bawah menjelaskan classifier lama yang tidak lagi menjadi arah riset.
+Code, settings and results of the paper by Jessie Angelica and Hasanul Fahmi Zuhri.
 
-Arsitektur lama: **Frozen Qwen with an FFN and Sigmoid Attention Classification Head**.
+## The idea in short
 
-Frozen Qwen Backbone menghasilkan fitur token. Bottleneck FFN, Negation Token
-Classifier, Predicate Token Classifier, dan Sigmoid Attention mempelajari
-representasi untuk Attention-based Residual Update. Attention Pooling dan
-Classification Head menghasilkan probabilitas kelas tetap. Bobot Qwen beku
-dan jalur ini tidak memakai LoRA.
+A language model is a stack of layers. A model becomes faster when its upper layers are removed. After that, it often
+fails at multiple-choice questions: it can no longer name the right letter (A, B, C or D).
 
-Panduan: [ATTENTION_CLASSIFIER.md](docs/ATTENTION_CLASSIFIER.md).
-Istilah resmi: [TERMINOLOGY.md](docs/TERMINOLOGY.md).
-Hasil tes: [ATTENTION_VERIFICATION.md](docs/ATTENTION_VERIFICATION.md).
+This repository shows that such a pruned model still knows much of the answer. If the answer is read at the end of each
+option, and not as a letter, the accuracy comes back in part. The model still reads the question only once.
 
-    python -m pip install -e ".[data,test]"
-    python -m pytest tests/test_attention.py -q
-    python examples/attention_synthetic.py
+| Pruned model | Layers kept | By letter | By option content |
+|---|---|---|---|
+| Qwen3-1.7B | 14 of 28 | 40.5% | **63.8%** |
+| Qwen3.5-4B | 12 of 32 | 44.9% | **76.0%** |
+| Qwen3.5-2B | 12 of 24 | 70.6% | **73.3%** |
+| HyperCLOVA X 0.5B | 12 of 24 | 40.5% | **64.6%** |
+| Kanana 1.5 2.1B | 16 of 32 | 40.6% | **75.5%** |
+| EXAONE-4.0-1.2B | 15 of 30 | 48.4% | **63.4%** |
 
-Pemeriksaan GPU dengan bobot Qwen asli dan input/target sintetis:
+Mean accuracy on 6,164 closed test questions from five Korean tasks, averaged over three training runs. Guessing gives
+about 40%. Full models do not gain: for them the letter is 1 to 2 points better.
 
-    python examples/attention_synthetic.py --pretrained --device cuda --length 256 --batch-size 2
+## What is in this repository
 
-Checkpoint head memakai format attention-head-v1 dan dibuat ulang melalui
-perintah baru. Contoh default tidak mengunduh bobot. Belum ada bukti peningkatan
-akurasi atau novelty yang terkonfirmasi.
+| Folder | Content |
+|---|---|
+| `experiments/` | One script for each experiment of the paper |
+| `src/option_readout/` | The code that all experiments share |
+| `configs/` | Settings, and the rule for success of each experiment, written before it ran |
+| `results/` | The answers of every trained model, and the reports made from them |
+| `manuscript/` | The paper in LaTeX and PDF |
+| `docs/research_history.md` | Ideas that were tried before this paper and why they stopped |
+| `tests/` | Quick checks of the code |
+| `tools/` | Small helpers for the results and the references |
 
-Bagian berikut adalah studi empiris sebelumnya. Runner screening dan benchmark
-lama bukan runner training untuk classifier aktif. Catatan hasil historis
-dipertahankan agar temuan lama tidak dilaporkan sebagai hasil baru.
+The shared code is easiest to read in this order:
 
-## Studi empiris sebelumnya
+1. `questions.py` loads the questions.
+2. `prompts.py` writes a question as one text for the model.
+3. `models.py` loads a model, removes layers and adds LoRA.
+4. `readouts.py` turns the numbers inside the model into a score for each option. **This is the method of the paper.**
+5. `training.py` trains the model and lets it answer questions.
+6. `experiment.py` puts these steps together.
+7. `results.py` calculates accuracies, differences and confidence intervals.
 
-# Korean classification: screening dahulu
+`frozen_head.py`, `layer_probe.py` and `timing.py` are used by single experiments only.
 
-Hasil eksperimen dan alasan tiap kandidat belum cukup kuat untuk target Q1 dirangkum dalam [Evaluasi arah riset](docs/Q1_RESEARCH_ASSESSMENT.md).
+## Install
 
-Mulai dari **[SCREENING.md](docs/SCREENING.md)** dan **notebooks/Screening.ipynb**. Mode screening hanya menggunakan train/selection: classifier linear, train 10%/100%, seed 42–44, dua task. Tidak ada temperature fitting atau akses prepared calibration/test.
+Python 3.10 or newer is needed. Install the [PyTorch](https://pytorch.org) version for your graphics card first.
 
-    python -m pip install -e ".[data,test]"
-    python scripts/download_qwen.py
-    python scripts/prepare_data.py --dataset sentineg
-    python scripts/prepare_data.py --dataset klue
-    python -m pytest -q
-    python scripts/run_screening.py --run-dir runs/screening_gpu --device cuda --threads 4
-    python scripts/screening_status.py --run-dir runs/screening_gpu
-    python scripts/summarize_screening.py --run-dir runs/screening_gpu
+    pip install -r requirements.txt
+    pip install -e .
+    python -m pytest
 
-CUDA harus tersedia; tidak ada fallback ke CPU. CPU dipilih eksplisit dengan --device cpu dan folder runs/screening_cpu. Panduan instalasi: [NEW_LAPTOP.md](docs/NEW_LAPTOP.md). Notebook tidak otomatis dijalankan oleh perubahan kode ini.
+## See the numbers of the paper again
 
-Qwen3-0.6B asli sepenuhnya dibekukan. Cache fitur dipakai bersama; hanya classifier kecil dilatih. Checkpoint/resume dan identitas cache/data dijaga. Probabilitas mentah pada selection yang memilih checkpoint adalah diagnostik, bukan hasil kalibrasi/test independen. Learning rate screening tetap 0.001, bukan pencarian optimizer lengkap. Detail dan batas waktu/memori ada pada panduan screening.
+This needs no graphics card and no training. Each report takes less than a minute.
 
-## Benchmark final terpisah
+    python experiments/4_final_test.py report
 
-Runner scripts/run_efficiency_study.py dan notebook Empirical_Efficiency.ipynb adalah benchmark lengkap, bukan screening. Keduanya baru dipakai setelah keputusan/protokol konfirmasi ditetapkan. Benchmark mencakup readout, linear dan kontrol LoReFT, train 10/25/50/100%, lima seed, calibration dan test setelah seal. Jangan memakai runner itu untuk screening.
+| Script | Question | In the paper |
+|---|---|---|
+| `1_first_comparison.py` | Letter or option content? | Tables 3 and 4 |
+| `2_letter_controls.py` | Can a simpler change rescue the letters? | Table 5 |
+| `3_predict_failures.py` | Can we predict which models fail? (No.) | Table 9 |
+| `4_final_test.py` | Does the result hold on closed test questions? | Table 6 |
+| `5_korean_models.py` | Does it hold for models made in Korea? | Table 6 |
+| `6_other_readouts.py` | Is it better than other ways without letters? | Table 8 |
+| `7_which_layers.py` | Does it matter which layers are removed? | Table 7 |
+| `8_why_letters_fail.py` | Where does the answer get lost? | Discussion |
+| `9_options_without_question.py` | How much can be guessed without the question? | Limitations |
 
-Protokol: [EMPIRICAL_STUDY.md](docs/EMPIRICAL_STUDY.md). Kebutuhan: [PRD.md](docs/PRD.md). Panduan benchmark: [FULL_DATA_RUN.md](docs/FULL_DATA_RUN.md). Langkah berikutnya: [NEXT_STEPS.md](docs/NEXT_STEPS.md). Bukti eksekusi: [VERIFICATION.md](VERIFICATION.md).
+The finished reports are in `results/reports/`.
 
-Run CPU LoRA lama tetap dihentikan. Kode arsip berada di research/archive. Pilot lama bukan hasil screening baru. Tidak ada klaim arsitektur baru, runtime GPU terjamin, atau penerimaan jurnal. Data, bobot, cache, dan checkpoint besar tidak ikut Git; laptop lain menyiapkan sumber resmi kembali. Naskah IEEE memakai hasil pending sampai eksperimen nyata selesai.
+## Train the models again
+
+    python experiments/4_final_test.py run
+    python experiments/4_final_test.py report --results runs
+
+`run` skips models that are already finished, so it can be stopped and started again. Use `--only qwen3_1.7B` to train
+one model only. A quick check of the code needs a few questions and steps:
+
+    python experiments/4_final_test.py run --only qwen3_1.7B_14_content_s1 --a-few-questions 10 --most-steps 2 --runs runs/quick_check
+
+All models were trained on one laptop with an RTX 5050 graphics card (8 GB). The trainings of the paper take about
+21 hours together. The models and datasets are downloaded from Hugging Face the first time. New trainings can differ
+slightly from the published ones, because graphics cards do not calculate in exactly the same way every time.
+
+## Data and models
+
+Only public data is used. No question text is stored in this repository, only question numbers and answers.
+
+- [KMMLU](https://huggingface.co/datasets/HAERAE-HUB/KMMLU) (licence CC BY-ND 4.0)
+- [KoBEST](https://huggingface.co/datasets/skt/kobest_v1) (licence CC BY-SA 4.0)
+- The models are listed in `configs/models.json`. Each model has its own licence on its Hugging Face page.

@@ -1,15 +1,16 @@
-# Option-Content Readout for Pruned Language Models in Korean Decision Tasks
+# The paper
 
-Naskah aktif sejak 27 Desember 2026. Temuannya: model bahasa yang dipotong separuh lapisan atau lebih bisa gagal menjawab
-dengan huruf A/B/C/D, tetapi tetap bisa belajar kalau yang dinilai isi pilihannya. Angka dan batasannya ada di
-[RESULTS.md](../research/content_readout/RESULTS.md).
+| File | Content |
+|---|---|
+| `main.tex` | The text of the paper (IEEEtran, two columns) |
+| `references.bib` | The sources |
+| `references.tex` | The numbered reference list, made from `references.bib` |
+| `main.pdf` | The finished paper |
+| `overleaf_upload.zip` | The text and the references together, for Overleaf |
 
-**Belum siap dikirim.** Tulisan `[Pending: ...]` menunggu uji penguat di [confirm_content.json](../configs/confirm_content.json).
-Nama penulis dan afiliasi juga belum diisi.
+After a change:
 
-Naskah lama tentang negasi dihentikan 24 Desember 2026 dan hanya ada di riwayat Git.
+    python tools/build_references.py
+    python tools/check_manuscript.py
 
-- Format: IEEEtran dua kolom, abstrak paling banyak 200 kata, lima keywords.
-- `references.tex` dibuat dari `references.bib` dengan `python scripts/build_references.py`.
-- `python scripts/check_manuscript.py` memeriksa format. Pemeriksaan ini bukan pemeriksaan isi atau sumber.
-- `main.pdf` dan `overleaf_upload.zip` harus dibangun ulang setelah sumbernya berubah.
+The second command checks citations, labels, brackets and the format. Then build `main.pdf` and the ZIP file again.

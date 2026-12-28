@@ -1,4 +1,5 @@
 {
+  "status": "Cancelled by the author on 2026-12-28 at 09:55, before any run of our models: the paper is about the method, not an application. No result exists.",
   "about": "Do the cut models of configs/confirm_content.json work on short Korean messages whose categories they never saw? No new training of our models: weights of seeds 2 and 3 are reused.",
   "tasks": {
     "routing": "choice among 18 request types, MASSIVE Korean test split (CC BY 4.0), all rows except the 600 of the pilot",

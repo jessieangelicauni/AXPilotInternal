@@ -146,3 +146,17 @@ Gain from content on the cut model minus the same gain on the whole model (neede
 - Content minus letter +15.0 (14.1 to 16.0), seeds +10.5, +19.4, +15.2: holds.
 - Added after the planned EXAONE runs and the check were known. It supports the claim for Korean-made models, which rests on HyperCLOVA X.
 - WiC stays at chance.
+
+## Other readouts (`configs/extra_study.json`, part rivals): finished 28 December 2026, 10:05 WIB. Closed test, seeds 1 to 3 (frozen head: one run)
+
+| Readout | Qwen3-1.7B / 14 | ms | Qwen3.5-4B / 12 | ms |
+|---|---|---|---|---|
+| Letter | 40.5 | | 44.9 | |
+| Frozen head | 55.9 | | 60.2 | |
+| Full-text scoring | 61.2 (60.5, 61.5, 61.6) | 38.1 | 71.2 (70.7, 71.1, 71.6) | 80.7 |
+| Content | 63.8 (64.8, 64.6, 61.9) | 19.5 | 76.0 (76.4, 75.3, 76.4) | 28.1 |
+
+- Content minus frozen: +7.8 (6.8 to 8.9) and +15.8 (14.7 to 16.9). Training the cut model is worth it.
+- Content minus text: +2.6 (1.6 to 3.6), seeds +4.3, +3.1, +0.3, and +4.8 (4.1 to 5.6), seeds +5.6, +4.2, +4.7. Content is competitive.
+- Text scoring also repairs most of the gap (+20.7 and +26.3 over letters), so the claim is that letters fail, not that only content works.
+- Text reads left to right only in Qwen3.5, and keeps no question cache. Its 4B runs of seeds 2 and 3 used the 0.8 memory limit.

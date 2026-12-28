@@ -135,3 +135,14 @@ Gain from content on the cut model minus the same gain on the whole model (neede
 - Qwen3.5-4B / 12 against whole Qwen3.5-0.8B: +32.2 (31.2 to 33.3), seeds +37.6, +22.7, +36.3
 
 **Passes.** Only the first contrast compares a model with itself; the other two also change the size.
+
+## EXAONE with its start token (`configs/extra_study.json`, part exaone): 6 runs, 28 December 2026, 08:10 WIB. Closed test, seeds 1 to 3
+
+| EXAONE-1.2B / 15 of 30, with its start token | Mean | Seeds | kmmlu, boolq, copa, hellaswag, wic |
+|---|---|---|---|
+| Letter | 48.4 | 51.5, 46.4, 47.3 | 26.3, 57.9, 70.8, 37.6, 49.4 |
+| Content | 63.4 | 62.0, 65.7, 62.5 | 33.0, 76.7, 78.6, 77.9, 50.8 |
+
+- Content minus letter +15.0 (14.1 to 16.0), seeds +10.5, +19.4, +15.2: holds.
+- Added after the planned EXAONE runs and the check were known. It supports the claim for Korean-made models, which rests on HyperCLOVA X.
+- WiC stays at chance.

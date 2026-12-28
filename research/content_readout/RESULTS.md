@@ -119,3 +119,19 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 ## Run log, part rivals, 28 December 2026
 
 04:09 WIB: text scoring of Qwen3.5-4B / 12 (seed 2, step 300 to 350) ran out of GPU memory at our own limit of 0.7 of the card (5.57 GiB). No report was opened. Decision, before any test accuracy of this part was seen: finish Qwen3-1.7B / 14 first, then run the two missing 4B seeds with the limit at 0.8, which six confirmation runs also used. The limit does not enter the computation. If memory runs out again, the 4B text arm is reported with seed 1 only and named as such.
+
+## Whole or cut (`configs/depth_contrast.json`): 12 runs, 28 December 2026, 07:20 WIB. Closed test, seeds 1 to 3
+
+| Whole model | Letter | Content | Change | Seeds |
+|---|---|---|---|---|
+| Qwen3-1.7B / 28 | 72.2 | 70.5 | -1.8 (-2.3 to -1.2) | -1.0, -3.4, -0.9 |
+| Qwen3-0.6B / 28 | 61.3 | 59.2 | -2.1 (-2.8 to -1.4) | -3.2, -1.3, -1.7 |
+| Qwen3.5-0.8B / 24 | 69.0 | 67.9 | -1.1 (-1.7 to -0.5) | -1.5, -1.4, -0.4 |
+
+Gain from content on the cut model minus the same gain on the whole model (needed: 10 points, interval above 0, in every seed):
+
+- Qwen3-1.7B, 14 against 28 layers: +25.0 (23.8 to 26.1), seeds +25.7, +27.2, +22.1
+- Qwen3-1.7B / 14 against whole Qwen3-0.6B: +25.3 (24.1 to 26.5), seeds +27.9, +25.1, +22.9
+- Qwen3.5-4B / 12 against whole Qwen3.5-0.8B: +32.2 (31.2 to 33.3), seeds +37.6, +22.7, +36.3
+
+**Passes.** Only the first contrast compares a model with itself; the other two also change the size.

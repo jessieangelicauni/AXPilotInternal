@@ -7,7 +7,8 @@
     "score": "similarity of two sentences from 0 to 5, KLUE sts validation split, expected value over the options, Pearson correlation"
   },
   "label_names": "configs/application_pilot.json, unchanged",
-  "ours": ["qwen3.5_2B_12", "qwen3.5_4B_12", "qwen3_1.7B_14", "exaone_1.2B_15"],
+  "ours": ["qwen3.5_2B_12", "qwen3.5_4B_12", "qwen3_1.7B_14"],
+  "changed": "2026-12-28 10:00, before any run: exaone_1.2B_15 taken out, because its stored weights were trained without its start token. The rule never used it.",
   "readouts": ["letter", "content"],
   "full_small_models_by_letter": ["qwen3.5_0.8B_24", "qwen3_0.6B_28"],
   "rivals_without_labels": ["BAAI/bge-m3", "Qwen/Qwen3-Embedding-0.6B", "Qwen/Qwen3-Reranker-0.6B", "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"],

@@ -160,3 +160,17 @@ Gain from content on the cut model minus the same gain on the whole model (neede
 - Content minus text: +2.6 (1.6 to 3.6), seeds +4.3, +3.1, +0.3, and +4.8 (4.1 to 5.6), seeds +5.6, +4.2, +4.7. Content is competitive.
 - Text scoring also repairs most of the gap (+20.7 and +26.3 over letters), so the claim is that letters fail, not that only content works.
 - Text reads left to right only in Qwen3.5, and keeps no question cache. Its 4B runs of seeds 2 and 3 used the 0.8 memory limit.
+
+## Which layers are removed (`configs/which_layers.json`): 12 runs, 28 December 2026, 12:12 WIB. Closed test, seeds 1 to 3
+
+| Qwen3-1.7B, 14 of 28 layers | Letter | Content | Change | Seeds |
+|---|---|---|---|---|
+| First 14 (known before) | 40.5 | 63.8 | +23.2 (22.2 to 24.3) | +24.7, +23.7, +21.2 |
+| First 13 and the last | 39.5 | 56.9 | +17.4 (16.5 to 18.3) | +18.4, +15.9, +17.9 |
+| 14 with the highest Block Influence | 39.5 | 43.7 | +4.2 (3.3 to 5.2) | +3.0, +1.4, +8.3 |
+
+- Letters fail in all three. Losing the last layer alone does not explain it.
+- By the rule as written and coded, the repair holds for both new choices, which would allow a claim for any choice of layers. The paper does not use it: with the influence choice the accuracy stays close to guessing, and one seed gains only 1.4 points. The claim is limited to models that keep their first layers in order.
+- Content with the last layer kept is 6.8 points below the first 14 (6.1 to 7.6); with the influence choice 20.0 points below (18.8 to 21.2).
+- Looked at afterwards, not in the rule: training loss, first to last tenth of the steps, fell from about 0.92 to 0.56 for the first 14, to about 0.72 with the last layer, and stayed at 0.90 to 0.95 for the influence choice.
+- One model and one depth. The influence choice is a single measurement on 256 training questions, not a full copy of ShortGPT.

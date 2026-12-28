@@ -174,3 +174,13 @@ Gain from content on the cut model minus the same gain on the whole model (neede
 - Content with the last layer kept is 6.8 points below the first 14 (6.1 to 7.6); with the influence choice 20.0 points below (18.8 to 21.2).
 - Looked at afterwards, not in the rule: training loss, first to last tenth of the steps, fell from about 0.92 to 0.56 for the first 14, to about 0.72 with the last layer, and stayed at 0.90 to 0.95 for the influence choice.
 - One model and one depth. The influence choice is a single measurement on 256 training questions, not a full copy of ShortGPT.
+
+## Kanana (`configs/extra_study.json`, part kanana): 6 runs, 28 December 2026, 13:36 WIB. Closed test, seeds 1 to 3
+
+| Kanana 1.5 2.1B / 16 of 32, with its start token | Mean | Seeds | kmmlu, boolq, copa, hellaswag, wic |
+|---|---|---|---|
+| Letter | 40.6 | 41.1, 40.3, 40.4 | 25.2, 50.2, 51.7, 26.5, 49.3 |
+| Content | 75.5 | 75.8, 75.1, 75.5 | 35.6, 81.3, 92.4, 86.0, 81.9 |
+
+- Content minus letter +34.9 (34.0 to 35.8), seeds +34.7, +34.8, +35.1: holds, also under the stricter reading.
+- The whole Kanana was not trained, so the cost of the cut is unknown.

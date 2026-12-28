@@ -184,3 +184,23 @@ Gain from content on the cut model minus the same gain on the whole model (neede
 
 - Content minus letter +34.9 (34.0 to 35.8), seeds +34.7, +34.8, +35.1: holds, also under the stricter reading.
 - The whole Kanana was not trained, so the cost of the cut is unknown.
+
+## Inside the letter models (`configs/why_letters.json`): Qwen3-1.7B, seeds 2 and 3, 28 December 2026, 14:50 WIB. Validation questions, no training of the language model
+
+| State read by a small classifier | End of each option | Last token |
+|---|---|---|
+| Cut to 14, layer 14 (letter 40.9) | 55.7 | 47.7 |
+| Whole, layer 6 (letter 74.5) | 43.7 | 41.0 |
+| Whole, layer 10 | 48.4 | 41.0 |
+| Whole, layer 14 | 61.9 | 50.8 |
+| Whole, layer 18 | 71.6 | 70.9 |
+| Whole, layer 22 | 71.5 | 74.4 |
+| Whole, layer 26 | 71.5 | 74.5 |
+| Whole, layer 28 | 71.3 | 74.5 |
+
+- 1 knows: holds. Option classifier minus letters +14.8 (13.4 to 16.2), seeds +14.1, +15.4.
+- 2 does not arrive: **fails**. Option minus last token +8.0 (6.7 to 9.3), seeds +7.3, +8.6; at least 10 was needed.
+- 3 arrives later: holds, narrowly. At layer 14 +11.1 (9.8 to 12.2), seeds +12.1, +10.0 against a limit of 10; at layer 28 the last token equals the letters.
+- 4 upper layers carry it: holds. Blocking layers 15 to 28 costs 30.8, layers 1 to 14 cost 4.8, control 3.0 (the control costs BoolQ 14 points).
+- Decision: three of four, so the explanation stays an interpretation in the paper.
+- The first run stopped at 14:16 with a full GPU memory before the last model; the unchanged program was started again for that model only.

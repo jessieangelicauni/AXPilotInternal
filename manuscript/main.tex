@@ -36,7 +36,17 @@ Layer pruning has a limit. Gromov et al.~\cite{gromov2025} show that up to about
 
 This paper tests the second cause. It looks at the readout, the last step of the model, which turns internal numbers into an answer. A common readout works with letters. The options are labelled A, B, C and D, and the model is asked which letter should come next. The letter with the highest score is the answer. The vLLM server, a widely used program for running language models, does this with the labels A to Z\footnote{vLLM documentation v0.32.0, ``Structured Decisions,'' docs.vllm.ai, accessed December 2026. Other open decision models score the option text or a marker instead.}. The method is popular for a simple reason: a language model already knows how to predict the next token, so no new part is needed.
 
-The letter readout asks for more than it seems. A person who answers a multiple-choice test on an answer sheet also does two things: first find the right answer, then look up its letter and mark it. Earlier work finds the same two steps inside full language models: the model first settles which option is right, and only later links it to its letter~\cite{wong2026}. This paper tests the idea that the second step also depends on the upper layers. When they are removed, the model may still find the right option but have too few layers left to turn it into a letter. If so, a readout that needs no letter should still work.
+A letter is only an output, so why should it be a problem? The letter itself is not the difficulty. The difficulty is the extra step that the model must take to produce it. The following question, invented for illustration and also used in Fig.~\ref{fig:readouts}, shows this step:
+
+\begin{quote}
+\textit{The street is wet. What was the cause?}\\
+A. It rained.\quad B. The sun was shining.\\
+Answer:
+\end{quote}
+
+\noindent To answer ``A'', a model must first work out that rain explains the wet street. This is the actual decision. It must then remember that rain was listed under the label A and carry that label to the end of the text, where the answer is read. The label has nothing to do with rain; if the options were swapped, the same decision would need the letter B. A model that completes the first step but not the second gives a wrong answer although it made the right decision. A decision model that returns only probabilities has no later chance to correct this, because it writes no further text.
+
+A person who answers a multiple-choice test on an answer sheet also does two things: first find the right answer, then look up its letter and mark it. A student who knows the answer but marks the wrong box still loses the point. Earlier work finds the same two steps inside full language models: the model first settles which option is right, and only later links it to its letter~\cite{wong2026}. This paper tests the idea that the second step also depends on the upper layers. When they are removed, the model may still find the right option but have too few layers left to turn it into a letter. If so, a readout that needs no letter should still work. In the example, the model would then only have to judge how well ``It rained'' answers the question, and how well ``The sun was shining'' does.
 
 The proposed solution, the option-content readout, skips the letter. The model reads the question and all options once, as before. The answer is then taken at the end of each option, where the model has just finished reading it, and each option receives a score for how likely it is to be correct. The effect is large. Qwen3-1.7B, a model with 28 layers, reaches 72.0\% on five Korean tasks when it keeps 21 layers and answers by letter. With 14 layers and the same training it stays at 40.3\%, where guessing gives about 40\%. The same 14-layer model reaches 67.1\% when it is read by option content. A final experiment with three new training runs and closed test questions confirms the gain for Qwen and for two models made in Korea.
 
@@ -81,23 +91,23 @@ Figure~\ref{fig:readouts} shows the whole method. It has three steps: remove the
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[font=\footnotesize,>=Latex,
- tok/.style={draw,rounded corners=2pt,minimum height=6mm,minimum width=17mm,align=center,fill=black!4},
+ tok/.style={draw,rounded corners=2pt,minimum height=8mm,minimum width=18mm,align=center,fill=black!4},
  lay/.style={draw,minimum height=8mm,minimum width=79mm,align=center,fill=blue!8},
  gone/.style={draw,dashed,text=black!60,minimum height=6mm,minimum width=79mm,align=center},
  rd/.style={draw,rounded corners=2pt,minimum height=8mm,align=center,fill=orange!15}]
 \foreach \x/\n in {0/l,92/r}{
  \begin{scope}[xshift=\x mm]
  \node[tok] (\n q) at (0,0) {Question};
- \node[tok] (\n a) at (20.5mm,0) {A. rain};
- \node[tok] (\n b) at (41mm,0) {B. sunshine};
+ \node[tok] (\n a) at (20.5mm,0) {A. It rained.};
+ \node[tok] (\n b) at (41mm,0) {B. The sun\\was shining.};
  \node[tok] (\n z) at (61.5mm,0) {Answer:};
  \node[lay] (\n k) at (30.75mm,13mm) {Kept layers $1$ to $n$ (the same in both)};
  \foreach \t in {q,a,b,z}{\draw[->] (\n\t.north) -- (\n\t.north |- \n k.south);}
  \end{scope}}
 \node[rd,minimum width=30mm] (lo) at (56mm,28mm) {Compare the scores of\\the letters A and B};
 \draw[->,thick] (lz.north |- lk.north) -- (lz.north |- lo.south);
-\node[rd,minimum width=17mm] (ra1) at (112.5mm,28mm) {Score of\\``rain''};
-\node[rd,minimum width=17mm] (rb1) at (133mm,28mm) {Score of\\``sunshine''};
+\node[rd,minimum width=17mm] (ra1) at (112.5mm,28mm) {Score of\\option A};
+\node[rd,minimum width=17mm] (rb1) at (133mm,28mm) {Score of\\option B};
 \draw[->,thick] (ra.north |- rk.north) -- (ra1.south);
 \draw[->,thick] (rb.north |- rk.north) -- (rb1.south);
 \node[gone] at (30.75mm,39mm) {Removed layers $n+1$ to $L$};
@@ -105,7 +115,7 @@ Figure~\ref{fig:readouts} shows the whole method. It has three steps: remove the
 \node[font=\small\bfseries] at (30.75mm,46mm) {(a) Letter readout};
 \node[font=\small\bfseries] at (122.75mm,46mm) {(b) Option-content readout};
 \end{tikzpicture}
-\caption{The two readouts on the same pruned model, with an invented question such as ``The street is wet. What was the cause?'' Both read the same text in one forward pass. (a) The answer is taken at the end of the text, where the model must name a letter. (b) The answer is taken at the end of each option, so no letter is needed.}
+\caption{The two readouts on the same pruned model, with the invented question ``The street is wet. What was the cause?'' from Section~\ref{sec:introduction}. Both read the same text in one forward pass. (a) The answer is taken at the end of the text, where the model must name a letter. (b) The answer is taken at the end of each option, so no letter is needed.}
 \label{fig:readouts}
 \end{figure*}
 

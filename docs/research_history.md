@@ -2,7 +2,8 @@
 
 This page lists every research idea that was tested in this project, its main result and why it was stopped, so that
 the same idea is not tested twice by mistake. Most tests were small. Their numbers were good enough to stop an idea, but
-they are not evidence for a paper. The old code is in the Git history, in commit `a787dcc` and before.
+they are not evidence for a paper. The old code of the first ideas and of numbers 18 to 34 is in the Git history, in commit
+`a787dcc` and before. The code of numbers 1 to 17 was kept on a separate branch and ends with commit `b6f8cc5`.
 
 All dates are in December 2026.
 

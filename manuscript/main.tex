@@ -192,7 +192,7 @@ Qwen3.5-0.8B & 24 of 24 & \textbf{71.4} & 65.7 & $-5.7$ \\
 \end{tabular}
 \end{table}
 
-Why does the readout matter so much after pruning? The results fit the two steps described by Wong et al.~\cite{wong2026}. The pruned model can still work out which option is right, so the hidden state at the end of that option is useful. It struggles with the next step, which is to carry this result to the end of the prompt and turn it into a letter. A full model seems to have enough layers for both steps, so it loses nothing by answering with a letter. The content readout is therefore a repair for pruned models and not a better readout in general. This explanation rests on accuracy only. What happens inside the pruned models was not traced, so the claim that the missing layers are the ones that link option and letter remains an interpretation.
+Why does the readout matter so much after pruning? The results fit the two steps described by Wong et al.~\cite{wong2026}. The pruned model can still work out which option is right, so the hidden state at the end of that option is useful. It struggles with the next step, which is to carry this result to the end of the prompt and turn it into a letter. A full model seems to have enough layers for both steps, so it loses nothing by answering with a letter. The content readout is therefore a repair for pruned models and not a better readout in general. This explanation rests on accuracy only, so Section~\ref{sec:inside} looks inside the models to test it.
 
 Table~\ref{tab:tasks} shows each task separately. The gain appears both for yes or no questions and for choices, so it is not caused by one task. It is smallest in number on COPA for Qwen3.5-4B, where the letter already works fairly well. KMMLU stays difficult for both models, which is plausible because it tests specialist knowledge that a different readout cannot add.
 
@@ -331,6 +331,31 @@ Table~\ref{tab:readouts} supports three points. First, every readout without let
 
 Two details favor the content readout in this comparison. In Qwen3.5 its attention layers read in both directions, whereas full-text scoring must read from left to right, because a model may not see the words that it is asked to predict. Qwen3-1.7B reads from left to right in both cases and is therefore the cleaner comparison. In addition, full-text scoring processed the question again for every option. A program that stores the question once would be faster than the times shown here.
 
+\subsection{Why do letters fail? A look inside the models}\label{sec:inside}
+The explanation given so far is that a pruned model finds the right option but no longer has the layers that turn it into a letter. To test this, the hidden states of trained letter models are examined directly. Qwen3-1.7B is used, both full and with its first 14 layers, in two training runs each. For every layer examined, a small linear classifier is trained to find the right answer in the hidden states, while the language model itself stays unchanged. It reads one of two places: the end of each option, or the last token of the prompt, where the letter is produced. If the classifier succeeds, the information about the answer is present at that place. A classifier alone cannot show that the model uses this information~\cite{belinkov2022}. For this reason, a second test blocks attention in the full model, so that the tokens after the last option can no longer look at the options. If accuracy falls, the blocked layers are the ones that carry the answer. All numbers come from the validation questions.
+
+\begin{table}[t]
+\caption{Inside the letter models of Qwen3-1.7B: accuracy (\%) of a small classifier that reads the hidden state at two places. Validation set, mean of two training runs. Guessing gives about 40\%.}
+\label{tab:inside}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & After layer & End of each option & Last token \\
+\midrule
+Pruned (letter: 40.9) & 14 & 55.7 & 47.7 \\
+\midrule
+Full (letter: 74.5) & 10 & 48.4 & 41.0 \\
+ & 14 & 61.9 & 50.8 \\
+ & 18 & 71.6 & 70.9 \\
+ & 28 & 71.3 & 74.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four conditions were written before the test, and three are met. First, the pruned model holds more than its letters show: the classifier finds the right option in 55.7\% of cases, 14.8 points above the letter (13.4 to 16.2). Second, in the full model the answer reaches the last token late (Table~\ref{tab:inside}). After layer 14, where the pruned model ends, the last token is still 11.1 points behind the options (at least 10 were required, and one of the two runs only just reaches this). Four layers later it has caught up. Third, the upper layers do this work. Blocking attention to the options in layers 15 to 28 costs 30.8 points and brings the letter down to 43.8\%, whereas the same block in layers 1 to 14 costs only 4.8 points. Blocking an equal number of other tokens in layers 15 to 28 costs 3.0 points, so the drop is not caused by blocking as such.
+
+The fourth condition fails. It asked for a gap of at least 10 points between the two places in the pruned model, and the gap is 8.0 points (6.7 to 9.3). Part of the information therefore does reach the last token of the pruned model, although the letter hardly uses it. The explanation is thus supported but not proven, and it remains an interpretation, tested on one model. The table also shows what the readout cannot repair. In the full model, the information at the options still grows from 61.9\% to 71.6\% between layers 14 and 18. Pruning removes this growth too, which is one reason why a pruned model stays behind the full one even when it is read by content.
+
 \subsection{Ideas that did not work}
 Four further ideas missed the condition written before they ran (Table~\ref{tab:dropped}). They are reported because they show where the claim ends. Two limit it directly: the pruned model is not reliably faster than a smaller full one, and training both readouts together does not raise accuracy.
 
@@ -351,11 +376,11 @@ Training letters and option content together raises accuracy & 3 of 4 models & 0
 \end{table}
 
 \section{Conclusion}\label{sec:conclusion}
-A language model that keeps only half of its layers or fewer can look broken when it must answer with a letter. This paper shows that much of its ability can still be there. In two Qwen families, the same pruned models learn the same Korean tasks when each option is scored at its own end, in the same forward pass and at almost the same cost. The likely reason is that finding the right option takes fewer layers than turning it into a letter. Training the output layer, training longer, changing the settings, keeping the final layer, and teaching the option content directly do not bring the letters to that level. When no layers are removed, the letter is as good or slightly better. Three new training runs on closed test questions confirm the gain for both families and for three models made in Korea, HyperCLOVA~X, Kanana and EXAONE. Full-text scoring, which also avoids letters, recovers most of the loss as well, but it is slightly less accurate and takes about two to three times as long. The repair does not help full models.
+A language model that keeps only half of its layers or fewer can look broken when it must answer with a letter. This paper shows that much of its ability can still be there. In two Qwen families, the same pruned models learn the same Korean tasks when each option is scored at its own end, in the same forward pass and at almost the same cost. The likely reason is that finding the right option takes fewer layers than turning it into a letter. A look inside Qwen3-1.7B supports this in three of four checks, but does not prove it. Training the output layer, training longer, changing the settings, keeping the final layer, and teaching the option content directly do not bring the letters to that level. When no layers are removed, the letter is as good or slightly better. Three new training runs on closed test questions confirm the gain for both families and for three models made in Korea, HyperCLOVA~X, Kanana and EXAONE. Full-text scoring, which also avoids letters, recovers most of the loss as well, but it is slightly less accurate and takes about two to three times as long. The repair does not help full models.
 
 The limitation is, first, that the gain is confirmed on short Korean questions only and for models that keep their first layers in order, and that the control experiments and the results of Table~\ref{tab:main} come from one training run per model. Second, part of the score does not depend on the question, because some wrong options can be spotted without it: on COPA and HellaSwag, a pruned model that was not fine-tuned reaches 50.3\% from the options alone, where guessing gives 37.5\%, and 74.7\% when it also sees the question. Third, starting from a larger model brings little when both are read by content: with 12 layers each, Qwen3.5-4B leads Qwen3.5-2B by 2.7 points (1.9 to 3.4) on the test set. Fourth, full-text scoring and the frozen head were compared on two models only, full-text scoring was timed without storing the question, and the methods of the preprints in Table~\ref{tab:closest} were not run. Rating scores, and calibration (whether a stated probability of 80\% is right in 80\% of cases), are not reported.
 
-Future work is to compare the content readout with larger classification heads on the same pruned models, to measure rating scores and calibration, to trace inside the pruned models why the letter is learned so slowly, and to test longer inputs and other languages.
+Future work is to compare the content readout with larger classification heads on the same pruned models, to measure rating scores and calibration, to repeat the look inside the models on other model families, and to test longer inputs and other languages.
 
 \input{references.tex}
 \end{document}

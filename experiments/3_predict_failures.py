@@ -1,4 +1,4 @@
-"""Experiment 3: can we predict which pruned models fail with letters? The answer was no (Table 9 of the paper).
+"""Experiment 3: can we predict which pruned models fail with letters? The answer was no (Table 10 of the paper).
 
     python experiments/3_predict_failures.py read-layers --only qwen3_0.6B
     python experiments/3_predict_failures.py run

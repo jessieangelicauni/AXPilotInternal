@@ -1,5 +1,7 @@
 # Application pilot: categories that were never trained
 
+**Cancelled on 28 December 2026, 09:55 WIB, before our cut models were run on it.** The paper is about the method, not an application. Only the pilot below exists.
+
 Rule: `configs/application_pilot.json`. 600 messages per task, untrained models, run on a CPU. None of our cut models was tested here.
 
 | Model | Routing, 18 categories | News topic, 7 categories | Mean |

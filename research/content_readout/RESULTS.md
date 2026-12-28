@@ -78,7 +78,7 @@ Closed test set of 6,164 questions, seeds 1 to 3. Chance about 40. Raw files: br
 | Qwen3.5-4B / 12 of 32 | 29.7 | 44.9 | 76.0 | +31.1 (30.2 to 32.0) | +36.1, +21.3, +36.0 |
 | Qwen3-1.7B / 14 of 28 | 17.4 | 40.5 | 63.8 | +23.2 (22.2 to 24.3) | +24.7, +23.7, +21.2 |
 | EXAONE-1.2B / 15 of 30 | 16.6 | 40.5 | 50.6 | +10.0 (9.2 to 10.8) | +6.9, +0.5, +22.8 |
-| Qwen3.5-2B / 12 of 24 | 22.0 | 70.6 | 73.3 | +2.7 (2.1 to 3.4) | +3.3, +1.8, +3.1 |
+| Qwen3.5-2B / 12 of 24 | 22.0 | 70.6 | 73.3 | +2.8 (2.1 to 3.4) | +3.3, +1.8, +3.1 |
 
 Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70.2.
 
@@ -86,7 +86,7 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 - EXAONE meets the rule as coded (mean at least 3, interval above 0, every seed above 0). It fails a stricter reading that asks 3 points of every seed: seed 2 stays at chance (41.0). No claim beyond Qwen is made from it.
 - The prediction that EXAONE cut at 15 learns letters (above 55) was wrong: 40.5.
 - Claim 2 (speed) fails: one of three pairs, two were needed. Qwen3.5-2B/12 by content beats whole 0.8B by 4.3 points at 0.59 of its time.
-- With 12 layers each and content, 4B leads 2B by 2.7 points (1.9 to 3.5).
+- With 12 layers each and content, 4B leads 2B by 2.7 points (1.9 to 3.4).
 - Six runs of seed 1 were made with PyTorch's share of the GPU memory capped at 0.8, the others at 0.7. No training setting differs.
 
 ## EXAONE check (`configs/exaone_check.json`): 6 runs, 28 December 2026, 01:37 WIB. Exploratory, seed 1, 3,310 validation questions
@@ -124,7 +124,7 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 
 | Whole model | Letter | Content | Change | Seeds |
 |---|---|---|---|---|
-| Qwen3-1.7B / 28 | 72.2 | 70.5 | -1.8 (-2.3 to -1.2) | -1.0, -3.4, -0.9 |
+| Qwen3-1.7B / 28 | 72.2 | 70.4 | -1.8 (-2.3 to -1.2) | -1.0, -3.4, -0.9 |
 | Qwen3-0.6B / 28 | 61.3 | 59.2 | -2.1 (-2.8 to -1.4) | -3.2, -1.3, -1.7 |
 | Qwen3.5-0.8B / 24 | 69.0 | 67.9 | -1.1 (-1.7 to -0.5) | -1.5, -1.4, -0.4 |
 
@@ -135,3 +135,72 @@ Gain from content on the cut model minus the same gain on the whole model (neede
 - Qwen3.5-4B / 12 against whole Qwen3.5-0.8B: +32.2 (31.2 to 33.3), seeds +37.6, +22.7, +36.3
 
 **Passes.** Only the first contrast compares a model with itself; the other two also change the size.
+
+## EXAONE with its start token (`configs/extra_study.json`, part exaone): 6 runs, 28 December 2026, 08:10 WIB. Closed test, seeds 1 to 3
+
+| EXAONE-1.2B / 15 of 30, with its start token | Mean | Seeds | kmmlu, boolq, copa, hellaswag, wic |
+|---|---|---|---|
+| Letter | 48.4 | 51.5, 46.4, 47.3 | 26.3, 57.9, 70.8, 37.6, 49.4 |
+| Content | 63.4 | 62.0, 65.7, 62.5 | 33.0, 76.7, 78.6, 77.9, 50.8 |
+
+- Content minus letter +15.0 (14.1 to 16.0), seeds +10.5, +19.4, +15.2: holds.
+- Added after the planned EXAONE runs and the check were known. It supports the claim for Korean-made models, which rests on HyperCLOVA X.
+- WiC stays at chance.
+
+## Other readouts (`configs/extra_study.json`, part rivals): finished 28 December 2026, 10:05 WIB. Closed test, seeds 1 to 3 (frozen head: one run)
+
+| Readout | Qwen3-1.7B / 14 | ms | Qwen3.5-4B / 12 | ms |
+|---|---|---|---|---|
+| Letter | 40.5 | | 44.9 | |
+| Frozen head | 55.9 | | 60.2 | |
+| Full-text scoring | 61.2 (60.5, 61.5, 61.6) | 38.1 | 71.2 (70.7, 71.1, 71.6) | 80.7 |
+| Content | 63.8 (64.8, 64.6, 61.9) | 19.5 | 76.0 (76.4, 75.3, 76.4) | 28.1 |
+
+- Content minus frozen: +7.8 (6.8 to 8.9) and +15.8 (14.7 to 16.9). Training the cut model is worth it.
+- Content minus text: +2.6 (1.6 to 3.6), seeds +4.3, +3.1, +0.3, and +4.8 (4.1 to 5.6), seeds +5.6, +4.2, +4.7. Content is competitive.
+- Text scoring also repairs most of the gap (+20.7 and +26.3 over letters), so the claim is that letters fail, not that only content works.
+- Text reads left to right only in Qwen3.5, and keeps no question cache. Its 4B runs of seeds 2 and 3 used the 0.8 memory limit.
+
+## Which layers are removed (`configs/which_layers.json`): 12 runs, 28 December 2026, 12:12 WIB. Closed test, seeds 1 to 3
+
+| Qwen3-1.7B, 14 of 28 layers | Letter | Content | Change | Seeds |
+|---|---|---|---|---|
+| First 14 (known before) | 40.5 | 63.8 | +23.2 (22.2 to 24.3) | +24.7, +23.7, +21.2 |
+| First 13 and the last | 39.5 | 56.9 | +17.4 (16.5 to 18.3) | +18.4, +15.9, +17.9 |
+| 14 with the highest Block Influence | 39.5 | 43.7 | +4.2 (3.3 to 5.2) | +3.0, +1.4, +8.3 |
+
+- Letters fail in all three. Losing the last layer alone does not explain it.
+- By the rule as written and coded, the repair holds for both new choices, which would allow a claim for any choice of layers. The paper does not use it: with the influence choice the accuracy stays close to guessing, and one seed gains only 1.4 points. The claim is limited to models that keep their first layers in order.
+- Content with the last layer kept is 6.8 points below the first 14 (6.1 to 7.6); with the influence choice 20.0 points below (18.8 to 21.2).
+- Looked at afterwards, not in the rule: training loss, first to last tenth of the steps, fell from about 0.92 to 0.56 for the first 14, to about 0.72 with the last layer, and stayed at 0.90 to 0.95 for the influence choice.
+- One model and one depth. The influence choice is a single measurement on 256 training questions, not a full copy of ShortGPT.
+
+## Kanana (`configs/extra_study.json`, part kanana): 6 runs, 28 December 2026, 13:36 WIB. Closed test, seeds 1 to 3
+
+| Kanana 1.5 2.1B / 16 of 32, with its start token | Mean | Seeds | kmmlu, boolq, copa, hellaswag, wic |
+|---|---|---|---|
+| Letter | 40.6 | 41.1, 40.3, 40.4 | 25.2, 50.2, 51.7, 26.5, 49.3 |
+| Content | 75.5 | 75.8, 75.1, 75.5 | 35.6, 81.3, 92.4, 86.0, 81.9 |
+
+- Content minus letter +34.9 (34.0 to 35.8), seeds +34.7, +34.8, +35.1: holds, also under the stricter reading.
+- The whole Kanana was not trained, so the cost of the cut is unknown.
+
+## Inside the letter models (`configs/why_letters.json`): Qwen3-1.7B, seeds 2 and 3, 28 December 2026, 14:50 WIB. Validation questions, no training of the language model
+
+| State read by a small classifier | End of each option | Last token |
+|---|---|---|
+| Cut to 14, layer 14 (letter 40.9) | 55.7 | 47.7 |
+| Whole, layer 6 (letter 74.5) | 43.7 | 41.0 |
+| Whole, layer 10 | 48.4 | 41.0 |
+| Whole, layer 14 | 61.9 | 50.8 |
+| Whole, layer 18 | 71.6 | 70.9 |
+| Whole, layer 22 | 71.5 | 74.4 |
+| Whole, layer 26 | 71.5 | 74.5 |
+| Whole, layer 28 | 71.3 | 74.5 |
+
+- 1 knows: holds. Option classifier minus letters +14.8 (13.4 to 16.2), seeds +14.1, +15.4.
+- 2 does not arrive: **fails**. Option minus last token +8.0 (6.7 to 9.3), seeds +7.3, +8.6; at least 10 was needed.
+- 3 arrives later: holds, narrowly. At layer 14 +11.1 (9.8 to 12.2), seeds +12.1, +10.0 against a limit of 10; at layer 28 the last token equals the letters.
+- 4 upper layers carry it: holds. Blocking layers 15 to 28 costs 30.8, layers 1 to 14 cost 4.8, control 3.0 (the control costs BoolQ 14 points).
+- Decision: three of four, so the explanation stays an interpretation in the paper.
+- The first run stopped at 14:16 with a full GPU memory before the last model; the unchanged program was started again for that model only.

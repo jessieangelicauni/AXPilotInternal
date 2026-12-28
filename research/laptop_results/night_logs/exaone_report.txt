@@ -1,0 +1,9 @@
+whole_letter       68.5 | kmmlu 45.5 boolq 80.2 copa 80.1 hellaswag 83.6 wic 52.8
+whole_content      65.4 | kmmlu 38.5 boolq 78.3 copa 76.1 hellaswag 81.7 wic 52.4
+cut_letter_start   52.2 | kmmlu 30.1 boolq 61.5 copa 76.7 hellaswag 42.4 wic 50.2
+cut_content_start  66.8 | kmmlu 39.9 boolq 80.9 copa 80.2 hellaswag 81.2 wic 51.6
+cut_letter         40.4 | kmmlu 24.7 boolq 49.1 copa 51.5 hellaswag 29.6 wic 47.3
+cut_content        53.6 | kmmlu 29.6 boolq 47.6 copa 68.5 hellaswag 79.0 wic 43.4
+missing start token: cut_content_start minus cut_content +13.2 (+11.5 to +14.8), a cause
+cut too deep: whole_letter minus cut_content +14.9 (+13.1 to +16.6), a cause
+weak model or settings: False

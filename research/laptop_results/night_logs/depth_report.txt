@@ -1,0 +1,19 @@
+qwen3.5_0.8B_24_letter: 69.3 69.0 68.8
+qwen3.5_0.8B_24_content: 67.8 67.5 68.4
+qwen3.5_0.8B_24 content minus letter: -1.1 (-1.7 to -0.5), seeds -1.5 -1.4 -0.4
+qwen3.5_4B_12_letter: 40.2 54.0 40.4
+qwen3.5_4B_12_content: 76.4 75.3 76.4
+qwen3.5_4B_12 content minus letter: +31.1 (+30.2 to +32.0), seeds +36.1 +21.3 +36.0
+qwen3_0.6B_28_letter: 61.0 61.3 61.6
+qwen3_0.6B_28_content: 57.8 60.0 59.9
+qwen3_0.6B_28 content minus letter: -2.1 (-2.8 to -1.4), seeds -3.2 -1.3 -1.7
+qwen3_1.7B_14_letter: 40.1 40.8 40.7
+qwen3_1.7B_14_content: 64.8 64.6 61.9
+qwen3_1.7B_14 content minus letter: +23.2 (+22.2 to +24.3), seeds +24.7 +23.7 +21.2
+qwen3_1.7B_28_letter: 72.3 72.3 72.0
+qwen3_1.7B_28_content: 71.4 68.9 71.1
+qwen3_1.7B_28 content minus letter: -1.8 (-2.3 to -1.2), seeds -1.0 -3.4 -0.9
+qwen3_1.7B_14 against qwen3_1.7B_28 (the same model, cut and whole): +25.0 (+23.8 to +26.1), seeds +25.7 +27.2 +22.1
+qwen3_1.7B_14 against qwen3_0.6B_28 (cut model and the whole small one of its family): +25.3 (+24.1 to +26.5), seeds +27.9 +25.1 +22.9
+qwen3.5_4B_12 against qwen3.5_0.8B_24 (cut model and the whole small one of its family): +32.2 (+31.2 to +33.3), seeds +37.6 +22.7 +36.3
+passes

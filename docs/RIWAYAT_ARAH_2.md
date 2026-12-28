@@ -69,7 +69,7 @@ penempatan LoRA pada model hibrida, dan melatih state awal.
 4. Model Korea lain yang dipotong dan cara baca pembanding (`configs/extra_study.json`). HyperCLOVA X 12 dari 24 lapisan **lolos**: 40,5 ke 64,6 di ketiga putaran, jadi klaim boleh melampaui Qwen. Cara baca pembanding di dua model Qwen: isi 63,8 dan 76,0, menilai teks tiap pilihan 61,2 dan 71,2 dengan waktu 2 sampai 3 kali lebih lama. Kanana 16 dari 32 lapisan **lolos**: 40,6 ke 75,5.
 5. Penerapan pada kategori yang tidak pernah dilatih: **dibatalkan 28 Desember, 09.55**, sebelum dijalankan. Fokus paper adalah metode, bukan penerapan.
 6. Pilihan layer yang dibuang, 12 latihan (`configs/which_layers.json`): layer terakhir disimpan, dan 14 layer yang paling tidak berguna dibuang. **Selesai 28 Desember, 12.12**: huruf gagal di semua cara (39,5 sampai 40,5). Isi: 63,8 dengan 14 lapisan pertama, 56,9 kalau lapisan terakhir disimpan, 43,7 kalau dipilih menurut pengaruh. Klaim dibatasi ke model yang lapisan bawahnya tetap berurutan.
-7. Pemeriksaan bagian dalam model, kenapa huruf gagal (`configs/why_letters.json`), berjalan sejak 28 Desember, 13.37.
+7. Pemeriksaan bagian dalam model, kenapa huruf gagal (`configs/why_letters.json`), selesai 28 Desember, 14.50: **3 dari 4 syarat terpenuhi**, jadi penjelasannya tetap ditulis sebagai tafsiran yang didukung bukti.
 
 Nomor 2 sampai 5 hanya dijalankan kalau nomor 1 tidak gagal di kedua keluarga Qwen.
 

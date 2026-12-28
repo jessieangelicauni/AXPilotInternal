@@ -1,4 +1,4 @@
-% Option-content readout for depth-truncated language models. Some tests are pending.
+% Option-content readout for pruned language models. Some tests are pending.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -12,7 +12,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
 \renewcommand{\IEEEkeywordsname}{Keywords}
-\title{Option-Content Readout for Depth-Truncated Language Models in Korean Decision Tasks}
+\title{Option-Content Readout for Pruned Language Models in Korean Decision Tasks}
 \author{Jessie Angelica\textsuperscript{1}, Hasanul Fahmi Zuhri\textsuperscript{1,2,*}\\
 {\normalsize \textsuperscript{1}Faculty of Artificial Intelligence and Smart Manufacturing, President University, Bekasi, Indonesia\\
 \textsuperscript{2}Faculty of Artificial Intelligence \& Frontier Technologies, UNITAR International University, Malaysia\\
@@ -30,7 +30,7 @@ efficient inference, Korean language processing, language models, layer pruning,
 \section{Introduction}\label{sec:introduction}
 Many everyday computer tasks are small decisions: is this message a complaint, which of four answers is correct, do two sentences use a word in the same sense. A large language model can make such decisions, but it normally writes its answer word by word, and each new word costs another run through the network. A decision model avoids this cost. It reads the question and the options once and directly returns a probability for each option. One such run from input to output is called a forward pass. Jev, a commercial model from TypeSafe, made this format known: it returns the probability of yes, a choice among options or a score, and no free text\footnote{OpenRouter documentation, ``Jev,'' openrouter.ai/docs/guides/community/jev.md, accessed December 2026. The page does not describe the internal design, and Jev was not tested here. This paper studies open models with the same kind of input and output.}.
 
-Speed still matters for such a model, because it may have to answer many requests on modest hardware. Large models classify text accurately without task-specific training data but slowly, and models below one billion parameters struggle~\cite{aarab2026}. A classifier with a fixed list of classes is fast, but must be retrained as its data change~\cite{poczeta2024}. A natural way to get a faster model is therefore to shorten a large one. A language model is a stack of layers. Each layer takes the numbers produced by the layer below, refines them, and passes them on. Because the layers run one after another, a model with half of the layers needs roughly half of the computation. Removing layers is called layer pruning. This paper removes the upper layers, so the text still passes through the first layers in their original order. The title calls such a model depth-truncated; the text calls it a pruned model.
+Speed still matters for such a model, because it may have to answer many requests on modest hardware. Large models classify text accurately without task-specific training data but slowly, and models below one billion parameters struggle~\cite{aarab2026}. A classifier with a fixed list of classes is fast, but must be retrained as its data change~\cite{poczeta2024}. A natural way to get a faster model is therefore to shorten a large one. A language model is a stack of layers. Each layer takes the numbers produced by the layer below, refines them, and passes them on. Because the layers run one after another, a model with half of the layers needs roughly half of the computation. Removing layers is called layer pruning, and the shortened model is called a pruned model. This paper removes the upper layers, so the text still passes through the first layers in their original order.
 
 Layer pruning has a limit. Gromov et al.~\cite{gromov2025} show that up to about half of the layers of some models can be removed with little loss in question answering. Beyond that point accuracy falls suddenly to the level of guessing. They read this as knowledge that ``is lost at a critical model-dependent threshold''. They also retrain the pruned models, a step they call healing, and leave a question open: ``Why does healing eliminate the phase transition in the loss but not in the QA accuracies?'' In plain words, retraining makes the pruned model good at predicting text again, so why does it still fail to answer questions? The question matters because the two possible causes need different remedies. If the knowledge is gone, the layers must stay. If the knowledge is still there but does not reach the output, a different output is enough.
 

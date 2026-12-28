@@ -1,0 +1,19 @@
+{
+  "about": "4B/8 and 4B/12 barely learned in configs/size_and_cut.json, and the probe's lead over 'most weights' rests on them. Is that a property of the cut or only of one training setting?",
+  "configurations": [["4B", 8], ["4B", 12]],
+  "settings": {
+    "seed1": {"lr": 1e-4, "seed": 1},
+    "low": {"lr": 3e-5, "seed": 0},
+    "high": {"lr": 3e-4, "seed": 0}
+  },
+  "rivals": {"4B/8": "2B/12", "4B/12": "2B/16"},
+  "rule": {
+    "written": "2026-12-26, after the size-and-cut report and before any run of this check",
+    "score": "mean accuracy over COPA, HellaSwag, WiC and BoolQ, as in configs/size_and_cut.json",
+    "best": "For each configuration the best of its four runs counts (the first run and the three settings here). Picking on the screen questions favours the failing cuts, so it works against our own method.",
+    "stage_1": "Six runs, about 75 minutes. If both cuts, at their best, stay at least 3 points below the probe's pick at the same budget (78.4 for 2B/12, 84.6 for 2B/16), the failure belongs to the cut and the selector goes on.",
+    "stage_2": "If either cut comes closer than 3 points, its rival gets the same three settings, best of four as well. If the cut is then within 1 point of the rival or above it, 'most weights' was right at that budget, the probe has lost its lead and the selector stops. Between 1 and 3 points the result is unclear and only a new seed may decide.",
+    "also": "With the best values put in for the cuts, the probe's Spearman over the ten configurations must stay at least 0.8 and above that of 'most weights' and of latency. Otherwise the selector stops.",
+    "limit": "Four settings do not prove that no setting works."
+  }
+}

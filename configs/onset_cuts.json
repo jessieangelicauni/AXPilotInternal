@@ -1,0 +1,22 @@
+{
+  "about": "Prediction test. Claim: a cut model learns to answer by letter only if it keeps the layers up to the content onset, the first layer where the right option can be read from the option-end states of the FROZEN model (90% of the way from chance to its best layer, see research/content_readout/PREDICTION.md). It fits all 16 known letter runs, but those were known. These cuts were never trained and lie close to the onset.",
+  "onset": {"0.8B": 10, "2B": 10, "0.6B": 16, "1.7B": 16, "4B": 14},
+  "cuts": [
+    {"family": "qwen3.5", "size": "0.8B", "layers": 8, "learns": false},
+    {"family": "qwen3.5", "size": "0.8B", "layers": 10, "learns": true},
+    {"family": "qwen3.5", "size": "2B", "layers": 8, "learns": false},
+    {"family": "qwen3.5", "size": "2B", "layers": 10, "learns": true},
+    {"family": "qwen3.5", "size": "4B", "layers": 14, "learns": true},
+    {"family": "qwen3", "size": "0.6B", "layers": 16, "learns": true},
+    {"family": "qwen3", "size": "1.7B", "layers": 16, "learns": true},
+    {"family": "qwen3", "size": "1.7B", "layers": 18, "learns": true}
+  ],
+  "training": "Letters, data, LoRA, two epochs and seed 0 exactly as in the known runs; scored on the same 3,310 screen questions.",
+  "rule": {
+    "written": "2026-12-27, before any of these runs; the commit that adds this file gives the time",
+    "learned": "Mean accuracy of the five tasks of at least 55. Known runs: failed ones 39.5 to 47.8, learned ones 62.9 to 84.6.",
+    "pass": "At least 7 of the 8 predictions are right, and at least 2 of the 3 where 'keep at least half of the layers' says the opposite (0.8B/10, 2B/10, 4B/14).",
+    "fail": "Otherwise the onset is reported as fitting the known runs only, and no predictive claim is made.",
+    "limit": "Frozen states were read at every second layer on COPA and HellaSwag only. One seed. Both families have the same maker; EXAONE/15 is predicted separately."
+  }
+}

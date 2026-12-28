@@ -1,0 +1,20 @@
+{
+  "about": "Outside test of a rule found after the results of configs/size_and_cut.json: for a latency budget, take the most weights among cuts that keep at least half of the layers. Tested on a family without recurrent layers.",
+  "family": "Qwen3 (Apache 2.0): every layer is full attention, read left to right as published",
+  "models": {
+    "0.6B": {"name": "Qwen/Qwen3-0.6B", "layers": 28, "cuts": [14, 28]},
+    "1.7B": {"name": "Qwen/Qwen3-1.7B", "layers": 28, "cuts": [10, 14, 21, 28]},
+    "4B": {"name": "Qwen/Qwen3-4B", "layers": 36, "cuts": [12, 18]}
+  },
+  "training": "Data, LoRA, learning rate, two epochs and seed 0 of configs/two_way.json. No setting is changed per configuration.",
+  "rule": {
+    "written": "2026-12-27, before any latency or accuracy of this family was measured",
+    "score": "mean accuracy over KMMLU, BoolQ, COPA, HellaSwag and WiC, two option orders",
+    "gate_1_latency": "No training, random weights, one question of 100 tokens, median of 100. At least one larger model cut at half depth (1.7B/14 against the full 0.6B, 4B/18 against the full 0.6B or the full 1.7B) must take at most 1.1 times the full smaller model. Otherwise the equal-latency claim does not hold in this family and nothing is trained.",
+    "test_1_accuracy": "Every pair that passes gate 1: the cut larger model beats the full smaller one by at least 3 points, 95% paired interval above 0.",
+    "test_2_rule": "Over every budget at which a configuration of at least half depth fits, in steps of 0.1 ms up to the slowest one: the rule loses at most 1 point on average and at most 3 at worst against the best fitting configuration, and less on average than both 'most weights at any depth' and 'the largest full model that fits', each compared at the budgets where it has something to pick.",
+    "test_3_limit": "1.7B/10 and 4B/12, below half depth, lose at least 10 points to the same model at half depth. If not, half is not where the limit lies in this family, which is reported even if test 2 passes.",
+    "decision": "Tests 1 and 2 pass: the rule goes on, to more seeds and closed test data. Either fails: the rule is not general and this idea stops.",
+    "limit": "One seed. Same maker as the first family, so a family from another maker is needed later."
+  }
+}

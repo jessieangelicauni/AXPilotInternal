@@ -1,0 +1,15 @@
+{
+  "about": "Models cut below half depth fail when the answer is read as a letter after the prompt. Findings of ACL 2026.1144 describes two stages: the content is decided first, the letter is bound later. Test: read every option at its own last token in the same single pass, so the letter stage is not needed.",
+  "readout": "One weight vector (start 0) on the normalised state of each option's last token; the highest score wins. Prompt, data, LoRA, learning rate, two epochs, seed, reading direction and scoring as in configs/size_and_cut.json. Only the readout differs from the letter runs, which are reused.",
+  "stage_1": [["4B", 12], ["4B", 8], ["2B", 12], ["0.8B", 24]],
+  "rule": {
+    "written": "2026-12-27, after a frozen test on 300 questions (4B/12: content 74.7, letter 40.7) and before any training with this readout",
+    "score": "mean accuracy over KMMLU, BoolQ, COPA, HellaSwag and WiC, two option orders, 3,310 questions",
+    "test_1_repair": "4B/12 with content beats 4B/12 with letters (47.8) by at least 20 points.",
+    "test_2_use": "4B/12 with content beats the best letter run that is as fast or faster (24.9 ms: 2B/12, 72.1) by at least 3 points, 95% paired interval above 0.",
+    "test_3_fair": "4B/12 with content also beats 2B/12 and the full 0.8B with content, both intervals above 0. If not, the readout helps but cutting a larger model does not, and the claim shrinks to the readout.",
+    "decision": "Tests 1 and 2 pass: go on to other cuts, the Qwen3 family, more seeds and closed test data. Either fails: the idea stops.",
+    "known": "Reading options by their own token is published for full models (arXiv 2611.15592, bilinear and cosine heads). Its effect on how far a model can be cut is the only claimed element; the novelty search is not finished.",
+    "limit": "BoolQ and WiC have the same two options (no, yes) in every question, so there content can only help by removing the letter."
+  }
+}

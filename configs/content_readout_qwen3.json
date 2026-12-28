@@ -1,0 +1,14 @@
+{
+  "about": "Second family for the content readout of configs/content_readout.json. In Qwen3 (dense attention, left to right) 1.7B/14 takes 16.1 ms against 30.0 for the full 0.6B, but its training loss suggests that it does not learn to answer by letter.",
+  "stage_1": [["1.7B", 14], ["0.6B", 28], ["4B", 18]],
+  "training": "Everything as in configs/half_depth.json; only the readout differs. The letter runs of that study are the baselines.",
+  "rule": {
+    "written": "2026-12-27 11:55, before any Qwen3 accuracy was opened (training losses of four letter runs were known)",
+    "test_1_repair": "1.7B/14 with content beats 1.7B/14 with letters by at least 20 points if the letter run is below 55, else by at least 3.",
+    "test_2_faster": "1.7B/14 with content reaches at least the full 0.6B with its better readout minus 1 point, at about half the time.",
+    "test_3_equal_time": "4B/18 with content beats the full 1.7B with letters by at least 3 points, 95% paired interval above 0.",
+    "decision": "Test 1 and at least one of 2 and 3 pass: go on, more seeds and closed test data. Otherwise the idea stops.",
+    "order": "Changed 2026-12-27 12:10, before any Qwen3 accuracy was opened, to save time; thresholds are unchanged. 1.7B/14 and 0.6B/28 run first and decide tests 1 and 2. If test 1 fails, everything left in the queue is cancelled, the 4B runs of configs/half_depth.json included. If it passes, 4B/18 follows.",
+    "note": "In the first family tests 1 and 2 passed (4B/12 47.8 to 76.3), test 3 (against 2B/12 with content) did not: +1.3, interval touches 0. The full 0.8B lost 5.7 points with content, so the readout is not better in general."
+  }
+}

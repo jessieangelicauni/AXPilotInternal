@@ -1,0 +1,15 @@
+{
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.01,
+  "batch_size": 8,
+  "epochs": 2,
+  "longest_prompt_in_tokens": 400,
+  "question_shuffle_seed": 20261225,
+  "training_questions": {"kmmlu": 1500, "boolq": 1000, "copa": 1000, "hellaswag": 1000, "wic": 2300},
+  "validation_questions": {"kmmlu": 1000, "boolq": 700, "copa": 500, "hellaswag": 500, "wic": 610},
+  "test_questions": {"kmmlu": 2000, "boolq": 1404, "copa": 1000, "hellaswag": 500, "wic": 1260},
+  "first_kmmlu_validation_question": 3200,
+  "first_kmmlu_test_question": 1000
+}

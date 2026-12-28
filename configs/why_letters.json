@@ -1,0 +1,34 @@
+{
+  "about": "Why do letters fail on a cut model? A look inside the letter models of Qwen3-1.7B that are already trained, whole (28 layers) and cut to the first 14. No new training. Asked for by the author on 2026-12-28.",
+  "background": "Wong et al. (Findings of ACL 2026) find two steps in whole models: the option is chosen first and linked to its letter later. Preprint 2605.07271 links the collapse of cut models to the layer where the letter decision appears, and preprint 2612.27951 reads the answer inside a damaged model with a small classifier. So the two steps are not claimed as new; the question is whether they explain the failure in the models of this paper. A classifier alone does not show that a model uses what it finds (Belinkov 2022), so attention is also blocked.",
+  "seen_before": "All accuracies of the closed test, among them a frozen content head on the untrained cut model (55.9 against 40.5 for letters). No state of a trained letter model was read.",
+  "models": {
+    "cut": {"weights": "qwen3_1.7B_14_letter", "layers": 14, "read": [14]},
+    "whole": {"weights": "qwen3_1.7B_28_letter", "layers": 28, "read": [6, 10, 14, 18, 22, 26, 28]}
+  },
+  "seeds": [2, 3],
+  "seeds_note": "Only the weights of seeds 2 and 3 of the cut letter model were kept.",
+  "probes": {
+    "option": "One list of numbers on the state at the end of each option, the same for all options, as in the frozen head.",
+    "last": "Four lists of numbers on the state of the last token of the prompt, one for each letter.",
+    "fit": "Every second training question in both option orders; 80% to fit, 20% to choose the penalty. Same states, scale and optimizer for both.",
+    "penalties": [0.1, 0.01, 0.001, 0.0001, 0.00001]
+  },
+  "blocks": {
+    "about": "Whole model, letters. The tokens after the last option may not look at the option tokens in the named layers.",
+    "lower": "layers 1 to 14",
+    "upper": "layers 15 to 28",
+    "control": "layers 15 to 28, but as many tokens right before the options are hidden instead"
+  },
+  "questions": "The 3,310 validation questions, two option orders. The closed test is not used.",
+  "rule": {
+    "written": "2026-12-28 13:15, before any of this was run",
+    "score": "mean accuracy over the five tasks, averaged over the seeds; 95% bootstrap over questions; guessing about 40",
+    "1_knows": "Cut model: the option probe is at least 10 points above the letters, interval above 0, in every seed.",
+    "2_does_not_arrive": "Cut model: the last-token probe stays below 50 and at least 10 points below the option probe, in every seed.",
+    "3_arrives_later": "Whole model: at layer 14 the option probe is at least 10 points above the last-token probe, and at layer 28 the last-token probe is within 5 points of the letters or better, in every seed.",
+    "4_upper_layers_carry_it": "Whole model: blocking the upper layers costs letters at least 20 points, blocking the lower layers costs at most a quarter of that, and the control costs at most 5 points, in every seed.",
+    "claim": "All four: the paper says that the step from the chosen option to its letter needs the removed layers in Qwen3-1.7B. Otherwise it stays an interpretation, and the paper reports which of the four failed.",
+    "opened_once": "The report is opened when all models and seeds are finished."
+  }
+}

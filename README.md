@@ -65,12 +65,12 @@ This needs no graphics card and no training. Each report takes less than a minut
 |---|---|---|
 | `1_first_comparison.py` | Letter or option content? | Tables 3 and 4 |
 | `2_letter_controls.py` | Can a simpler change rescue the letters? | Table 5 |
-| `3_predict_failures.py` | Can we predict which models fail? (No.) | Table 9 |
+| `3_predict_failures.py` | Can we predict which models fail? (No.) | Table 10 |
 | `4_final_test.py` | Does the result hold on closed test questions? | Table 6 |
 | `5_korean_models.py` | Does it hold for models made in Korea? | Table 6 |
 | `6_other_readouts.py` | Is it better than other ways without letters? | Table 8 |
 | `7_which_layers.py` | Does it matter which layers are removed? | Table 7 |
-| `8_why_letters_fail.py` | Where does the answer get lost? | Discussion |
+| `8_why_letters_fail.py` | Where does the answer get lost? | Table 9 |
 | `9_options_without_question.py` | How much can be guessed without the question? | Limitations |
 
 The finished reports are in `results/reports/`.

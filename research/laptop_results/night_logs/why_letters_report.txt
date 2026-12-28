@@ -1,0 +1,32 @@
+cut letter                   40.9 | seeds 41.6 40.2 | kmmlu 26.9 boolq 51.8 copa 54.4 hellaswag 24.4 wic 47.1
+cut layer 14 option          55.7 | seeds 55.8 55.7 | kmmlu 30.1 boolq 63.5 copa 71.5 hellaswag 62.4 wic 51.0
+cut layer 14 last            47.7 | seeds 48.4 47.0 | kmmlu 26.6 boolq 58.0 copa 65.0 hellaswag 39.4 wic 49.8
+whole letter                 74.5 | seeds 74.1 75.0 | kmmlu 47.2 boolq 85.4 copa 83.5 hellaswag 86.5 wic 69.9
+whole layer 6 option         43.7 | seeds 43.9 43.5 | kmmlu 26.8 boolq 49.5 copa 55.4 hellaswag 38.6 wic 48.0
+whole layer 6 last           41.0 | seeds 40.7 41.4 | kmmlu 26.1 boolq 51.0 copa 52.5 hellaswag 28.2 wic 47.3
+whole layer 10 option        48.4 | seeds 49.3 47.6 | kmmlu 26.9 boolq 54.5 copa 60.8 hellaswag 49.6 wic 50.4
+whole layer 10 last          41.0 | seeds 40.6 41.4 | kmmlu 26.6 boolq 51.1 copa 52.9 hellaswag 28.8 wic 45.7
+whole layer 14 option        61.9 | seeds 62.2 61.5 | kmmlu 33.9 boolq 69.5 copa 77.8 hellaswag 74.8 wic 53.4
+whole layer 14 last          50.8 | seeds 50.1 51.5 | kmmlu 28.2 boolq 59.2 copa 67.8 hellaswag 49.4 wic 49.5
+whole layer 18 option        71.6 | seeds 71.3 71.9 | kmmlu 40.0 boolq 84.1 copa 82.6 hellaswag 83.8 wic 67.5
+whole layer 18 last          70.9 | seeds 71.0 70.9 | kmmlu 46.5 boolq 80.4 copa 83.2 hellaswag 79.5 wic 65.0
+whole layer 22 option        71.5 | seeds 71.4 71.6 | kmmlu 39.1 boolq 84.2 copa 83.3 hellaswag 84.2 wic 66.8
+whole layer 22 last          74.4 | seeds 74.0 74.7 | kmmlu 47.1 boolq 85.0 copa 84.0 hellaswag 86.1 wic 69.7
+whole layer 26 option        71.5 | seeds 70.9 72.2 | kmmlu 39.0 boolq 83.8 copa 82.5 hellaswag 84.5 wic 68.0
+whole layer 26 last          74.5 | seeds 74.1 74.9 | kmmlu 47.1 boolq 85.2 copa 84.1 hellaswag 86.3 wic 69.8
+whole layer 28 option        71.3 | seeds 71.0 71.6 | kmmlu 38.1 boolq 83.3 copa 82.7 hellaswag 84.7 wic 67.7
+whole layer 28 last          74.5 | seeds 74.1 74.9 | kmmlu 47.2 boolq 85.1 copa 84.1 hellaswag 86.3 wic 69.7
+whole, block lower           69.8 | seeds 70.2 69.3 | kmmlu 46.0 boolq 79.5 copa 83.0 hellaswag 84.5 wic 55.7
+whole, block upper           43.8 | seeds 43.2 44.3 | kmmlu 28.6 boolq 58.9 copa 50.1 hellaswag 25.1 wic 56.1
+whole, block control         71.5 | seeds 71.7 71.4 | kmmlu 46.6 boolq 71.2 copa 83.8 hellaswag 86.3 wic 69.6
+cut, option probe minus letter: +14.8 (+13.4 to +16.2), seeds +14.1 +15.4
+cut, option probe minus last-token probe: +8.0 (+6.7 to +9.3), seeds +7.3 +8.6
+whole, layer 14, option minus last-token probe: +11.1 (+9.8 to +12.2), seeds +12.1 +10.0
+whole, layer 28, last-token probe minus letter: -0.0 (-0.3 to +0.2), seeds +0.1 -0.1
+whole, cost of block lower: +4.8 (+4.1 to +5.5), seeds +3.9 +5.6
+whole, cost of block upper: +30.8 (+29.5 to +32.0), seeds +30.9 +30.6
+whole, cost of block control: +3.0 (+2.4 to +3.6), seeds +2.4 +3.6
+1 knows holds
+2 does not arrive fails
+3 arrives later holds
+4 upper layers carry it holds

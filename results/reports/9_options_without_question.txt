@@ -1,0 +1,2 @@
+with the question: 74.7% (copa 84.0%, hellaswag 65.3%). Guessing gives 37.5%.
+options alone: 50.3% (copa 59.3%, hellaswag 41.3%). Guessing gives 37.5%.

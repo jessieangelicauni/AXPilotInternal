@@ -78,7 +78,7 @@ Closed test set of 6,164 questions, seeds 1 to 3. Chance about 40. Raw files: br
 | Qwen3.5-4B / 12 of 32 | 29.7 | 44.9 | 76.0 | +31.1 (30.2 to 32.0) | +36.1, +21.3, +36.0 |
 | Qwen3-1.7B / 14 of 28 | 17.4 | 40.5 | 63.8 | +23.2 (22.2 to 24.3) | +24.7, +23.7, +21.2 |
 | EXAONE-1.2B / 15 of 30 | 16.6 | 40.5 | 50.6 | +10.0 (9.2 to 10.8) | +6.9, +0.5, +22.8 |
-| Qwen3.5-2B / 12 of 24 | 22.0 | 70.6 | 73.3 | +2.7 (2.1 to 3.4) | +3.3, +1.8, +3.1 |
+| Qwen3.5-2B / 12 of 24 | 22.0 | 70.6 | 73.3 | +2.8 (2.1 to 3.4) | +3.3, +1.8, +3.1 |
 
 Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70.2.
 
@@ -86,7 +86,7 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 - EXAONE meets the rule as coded (mean at least 3, interval above 0, every seed above 0). It fails a stricter reading that asks 3 points of every seed: seed 2 stays at chance (41.0). No claim beyond Qwen is made from it.
 - The prediction that EXAONE cut at 15 learns letters (above 55) was wrong: 40.5.
 - Claim 2 (speed) fails: one of three pairs, two were needed. Qwen3.5-2B/12 by content beats whole 0.8B by 4.3 points at 0.59 of its time.
-- With 12 layers each and content, 4B leads 2B by 2.7 points (1.9 to 3.5).
+- With 12 layers each and content, 4B leads 2B by 2.7 points (1.9 to 3.4).
 - Six runs of seed 1 were made with PyTorch's share of the GPU memory capped at 0.8, the others at 0.7. No training setting differs.
 
 ## EXAONE check (`configs/exaone_check.json`): 6 runs, 28 December 2026, 01:37 WIB. Exploratory, seed 1, 3,310 validation questions
@@ -124,7 +124,7 @@ Whole models by letter: Qwen3.5-0.8B 69.0, Qwen3-0.6B 61.3, HyperCLOVA X 0.5B 70
 
 | Whole model | Letter | Content | Change | Seeds |
 |---|---|---|---|---|
-| Qwen3-1.7B / 28 | 72.2 | 70.5 | -1.8 (-2.3 to -1.2) | -1.0, -3.4, -0.9 |
+| Qwen3-1.7B / 28 | 72.2 | 70.4 | -1.8 (-2.3 to -1.2) | -1.0, -3.4, -0.9 |
 | Qwen3-0.6B / 28 | 61.3 | 59.2 | -2.1 (-2.8 to -1.4) | -3.2, -1.3, -1.7 |
 | Qwen3.5-0.8B / 24 | 69.0 | 67.9 | -1.1 (-1.7 to -0.5) | -1.5, -1.4, -0.4 |
 

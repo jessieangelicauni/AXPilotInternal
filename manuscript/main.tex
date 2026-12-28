@@ -182,11 +182,11 @@ Table~\ref{tab:main} compares the two readouts on the validation set. The upper 
 Model & Layers & Letter & Content & Change \\
 \midrule
 Qwen3-1.7B & 14 of 28 & 40.3 & \textbf{67.1} & $+26.8$ \\
-Qwen3.5-4B & 8 of 32 & 39.7 & \textbf{57.4} & $+17.7$ \\
+Qwen3.5-4B & 8 of 32 & 39.7 & \textbf{57.4} & $+17.8$ \\
 Qwen3.5-4B & 12 of 32 & 47.8 & \textbf{76.3} & $+28.6$ \\
 Qwen3.5-2B & 12 of 24 & 72.1 & \textbf{75.0} & $+3.0$ \\
 \midrule
-Qwen3-0.6B & 28 of 28 & \textbf{62.9} & 62.2 & $-0.7$ \\
+Qwen3-0.6B & 28 of 28 & \textbf{62.9} & 62.2 & $-0.6$ \\
 Qwen3.5-0.8B & 24 of 24 & \textbf{71.4} & 65.7 & $-5.7$ \\
 \bottomrule
 \end{tabular}
@@ -266,7 +266,7 @@ HyperCLOVA X 0.5B$^{*}$ & 12 of 24 & 40.5 & \textbf{64.6} & $+20.7$, $+26.1$, $+
 Kanana 1.5 2.1B$^{*}$ & 16 of 32 & 40.6 & \textbf{75.5} & $+34.7$, $+34.8$, $+35.1$ \\
 EXAONE-4.0-1.2B$^{*}$ & 15 of 30 & 48.4 & \textbf{63.4} & $+10.5$, $+19.4$, $+15.2$ \\
 \midrule
-Qwen3-1.7B & 28 of 28 & \textbf{72.2} & 70.5 & $-1.0$, $-3.4$, $-0.9$ \\
+Qwen3-1.7B & 28 of 28 & \textbf{72.2} & 70.4 & $-1.0$, $-3.4$, $-0.9$ \\
 Qwen3-0.6B & 28 of 28 & \textbf{61.3} & 59.2 & $-3.2$, $-1.3$, $-1.7$ \\
 Qwen3.5-0.8B & 24 of 24 & \textbf{69.0} & 67.9 & $-1.5$, $-1.4$, $-0.4$ \\
 HyperCLOVA X 0.5B & 24 of 24 & 70.2 & -- & \\
@@ -275,7 +275,7 @@ HyperCLOVA X 0.5B & 24 of 24 & 70.2 & -- & \\
 \end{tabular}
 \end{table}
 
-The gain is confirmed for Qwen. It is 23.2 points (22.2 to 24.3) for Qwen3-1.7B and 31.1 points (30.2 to 32.0) for Qwen3.5-4B, and it appears in all six pairs of runs. The condition written beforehand asked for a gain of at least 3 points, an interval above zero, and a gain in every seed. Both models meet it. The intervals describe the uncertainty from the choice of questions; the last column shows how much the training runs differ. Qwen3.5-2B gains 2.7 points (2.1 to 3.4), which again shows that the repair adds little where the letter still works.
+The gain is confirmed for Qwen. It is 23.2 points (22.2 to 24.3) for Qwen3-1.7B and 31.1 points (30.2 to 32.0) for Qwen3.5-4B, and it appears in all six pairs of runs. The condition written beforehand asked for a gain of at least 3 points, an interval above zero, and a gain in every seed. Both models meet it. The intervals describe the uncertainty from the choice of questions; the last column shows how much the training runs differ. Qwen3.5-2B gains 2.8 points (2.1 to 3.4), which again shows that the repair adds little where the letter still works.
 
 Is the content readout simply better for every model? To answer this, the full models were also trained with both readouts, with the same three seeds and the same test questions. In all three the letter is slightly ahead, by 1.1 to 2.1 points. The clearest case is Qwen3-1.7B, because it can be compared with itself. With all 28 layers it loses 1.8 points when it is read by content (1.2 to 2.3), and with 14 layers it gains 23.2 points. The advantage of the content readout is therefore 25.0 points larger in the pruned model (23.8 to 26.1), and it is larger in every seed. Two further comparisons, each between a pruned model and the smaller full model of its family, give 25.3 and 32.2 points. All three meet a condition written before these runs, a difference of at least 10 points in every seed. The choice of readout thus decides whether these pruned models work, while full models lose nothing by using letters. The comparison also shows the limit of the repair: read by content, the 14-layer model stays 8.4 points below the same full model read by letter.
 
@@ -353,7 +353,7 @@ Training letters and option content together raises accuracy & 3 of 4 models & 0
 \section{Conclusion}\label{sec:conclusion}
 A language model that keeps only half of its layers or fewer can look broken when it must answer with a letter. This paper shows that much of its ability can still be there. In two Qwen families, the same pruned models learn the same Korean tasks when each option is scored at its own end, in the same forward pass and at almost the same cost. The likely reason is that finding the right option takes fewer layers than turning it into a letter. Training the output layer, training longer, changing the settings, keeping the final layer, and teaching the option content directly do not bring the letters to that level. When no layers are removed, the letter is as good or slightly better. Three new training runs on closed test questions confirm the gain for both families and for three models made in Korea, HyperCLOVA~X, Kanana and EXAONE. Full-text scoring, which also avoids letters, recovers most of the loss as well, but it is slightly less accurate and takes about two to three times as long. The repair does not help full models.
 
-The limitation is, first, that the gain is confirmed on short Korean questions only and for models that keep their first layers in order, and that the control experiments and the results of Table~\ref{tab:main} come from one training run per model. Second, part of the score does not depend on the question, because some wrong options can be spotted without it: on COPA and HellaSwag, a pruned model that was not fine-tuned reaches 50.3\% from the options alone, where guessing gives 37.5\%, and 74.7\% when it also sees the question. Third, starting from a larger model brings little when both are read by content: with 12 layers each, Qwen3.5-4B leads Qwen3.5-2B by 2.7 points (1.9 to 3.5) on the test set. Fourth, full-text scoring and the frozen head were compared on two models only, full-text scoring was timed without storing the question, and the methods of the preprints in Table~\ref{tab:closest} were not run. Rating scores, and calibration (whether a stated probability of 80\% is right in 80\% of cases), are not reported.
+The limitation is, first, that the gain is confirmed on short Korean questions only and for models that keep their first layers in order, and that the control experiments and the results of Table~\ref{tab:main} come from one training run per model. Second, part of the score does not depend on the question, because some wrong options can be spotted without it: on COPA and HellaSwag, a pruned model that was not fine-tuned reaches 50.3\% from the options alone, where guessing gives 37.5\%, and 74.7\% when it also sees the question. Third, starting from a larger model brings little when both are read by content: with 12 layers each, Qwen3.5-4B leads Qwen3.5-2B by 2.7 points (1.9 to 3.4) on the test set. Fourth, full-text scoring and the frozen head were compared on two models only, full-text scoring was timed without storing the question, and the methods of the preprints in Table~\ref{tab:closest} were not run. Rating scores, and calibration (whether a stated probability of 80\% is right in 80\% of cases), are not reported.
 
 Future work is to compare the content readout with larger classification heads on the same pruned models, to measure rating scores and calibration, to trace inside the pruned models why the letter is learned so slowly, and to test longer inputs and other languages.
 

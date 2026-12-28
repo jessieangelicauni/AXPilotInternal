@@ -64,10 +64,12 @@ penempatan LoRA pada model hibrida, dan melatih state awal.
 ## Antrean per 27 Desember 2026, 22.08 WIB
 
 1. Uji penguat, 33 latihan: **selesai 28 Desember, 00.36**. Terbukti di dua keluarga Qwen: Qwen3.5-4B 44,9 ke 76,0 dan Qwen3-1.7B 40,5 ke 63,8. EXAONE 40,5 ke 50,6, tetapi satu putaran hanya +0,5, jadi klaim dibatasi ke Qwen.
-2. Pemeriksaan EXAONE, 6 latihan (`configs/exaone_check.json`): **selesai 28 Desember, 01.37**. Token pembuka memang salah satu penyebab: cara isi naik dari 53,6 ke 66,8 (satu putaran, soal validasi). Diulang tiga putaran di soal uji tertutup.
+2. Pemeriksaan EXAONE, 6 latihan (`configs/exaone_check.json`): **selesai 28 Desember, 01.37**. Token pembuka memang salah satu penyebab: cara isi naik dari 53,6 ke 66,8 (satu putaran, soal validasi). Diulang tiga putaran di soal uji tertutup: **lolos**, 48,4 ke 63,4.
 3. Model utuh lawan terpotong, 12 latihan (`configs/depth_contrast.json`): **lolos 28 Desember, 07.20**. Cara isi menaikkan model terpotong 23 sampai 31 poin, tetapi menurunkan model utuh 1 sampai 2 poin.
-4. Model Korea lain yang dipotong dan cara baca pembanding (`configs/extra_study.json`). HyperCLOVA X 12 dari 24 lapisan **lolos**: 40,5 ke 64,6 di ketiga putaran, jadi klaim boleh melampaui Qwen. Sisanya berjalan.
-5. Penerapan pada kategori yang tidak pernah dilatih (`configs/application.json`).
+4. Model Korea lain yang dipotong dan cara baca pembanding (`configs/extra_study.json`). HyperCLOVA X 12 dari 24 lapisan **lolos**: 40,5 ke 64,6 di ketiga putaran, jadi klaim boleh melampaui Qwen. Cara baca pembanding di dua model Qwen: isi 63,8 dan 76,0, menilai teks tiap pilihan 61,2 dan 71,2 dengan waktu 2 sampai 3 kali lebih lama. Kanana 16 dari 32 lapisan **lolos**: 40,6 ke 75,5.
+5. Penerapan pada kategori yang tidak pernah dilatih: **dibatalkan 28 Desember, 09.55**, sebelum dijalankan. Fokus paper adalah metode, bukan penerapan.
+6. Pilihan layer yang dibuang, 12 latihan (`configs/which_layers.json`): layer terakhir disimpan, dan 14 layer yang paling tidak berguna dibuang. **Selesai 28 Desember, 12.12**: huruf gagal di semua cara (39,5 sampai 40,5). Isi: 63,8 dengan 14 lapisan pertama, 56,9 kalau lapisan terakhir disimpan, 43,7 kalau dipilih menurut pengaruh. Klaim dibatasi ke model yang lapisan bawahnya tetap berurutan.
+7. Pemeriksaan bagian dalam model, kenapa huruf gagal (`configs/why_letters.json`), berjalan sejak 28 Desember, 13.37.
 
 Nomor 2 sampai 5 hanya dijalankan kalau nomor 1 tidak gagal di kedua keluarga Qwen.
 

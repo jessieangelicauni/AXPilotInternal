@@ -1,4 +1,4 @@
-% Option-content readout for pruned language models. Some tests are pending.
+% Option-content readout for pruned language models.
 \documentclass[journal,twocolumn]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -9,8 +9,10 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\pending}[1]{\textcolor{blue!60!black}{[Pending: #1]}}
+% Yellow marks what the authors still have to confirm.
+\newcommand{\confirm}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}
 \renewcommand{\IEEEkeywordsname}{Keywords}
 \title{Option-Content Readout for Pruned Language Models in Korean Decision Tasks}
 \author{Jessie Angelica\textsuperscript{1}, Hasanul Fahmi Zuhri\textsuperscript{1,2,*}\\
@@ -121,9 +123,19 @@ Figure~\ref{fig:readouts} shows the whole method. It has three steps: remove the
 
 \textit{Step 2: read once.} The input text, called the prompt, holds the passage, the question, the options with their letters, and the word ``Answer:''. The model splits it into tokens, which are words or pieces of words. For every token $t$ the last kept layer produces a list of numbers, called the hidden state and written $h(t)$. The hidden state sums up what the model has worked out at that point of the text. At the end of an option it can reflect the question and that option together, because the question comes first. Both readouts receive exactly the same prompt, so a difference in accuracy cannot come from the wording.
 
-\textit{Step 3a: letter readout.} The hidden state of the last token of the prompt is compared with the stored pattern of each letter. For option $k$ the score is $s_k = h(t_{\text{last}})^{\top} u_{k}$. Here $t_{\text{last}}$ is the last token, $u_k$ is the row of the output layer that belongs to the letter of option $k$, and the product is a single number that is large when the two lists of numbers agree. The output layer is taken from the original model and stays fixed. The control experiments test what happens when it is trained.
+\textit{Step 3a: letter readout.} The hidden state of the last token of the prompt is compared with the stored pattern of each letter. For option $k$ the score is
+\begin{equation}
+s_k = h(t_{\text{last}})^{\top} u_{k}.
+\label{eq:letter}
+\end{equation}
+In (\ref{eq:letter}), $t_{\text{last}}$ is the last token, $u_k$ is the row of the output layer that belongs to the letter of option $k$, and the product is a single number that is large when the two lists of numbers agree. The output layer is taken from the original model and stays fixed. The control experiments test what happens when it is trained.
 
-\textit{Step 3b: option-content readout.} The score is taken at the end of each option instead: $s_k = h(t_{k})^{\top} w$, where $t_k$ is the last token of option $k$. The last token is used because only there has the model read the whole option. The list of numbers $w$ is a small classification head. It is learned in training and acts as a pattern for ``this option is correct''. The same $w$ is used for every option and every task, so no option has a built-in advantage. It starts at zero, which means that all options are equal before training. The text calls this the content readout for short.
+\textit{Step 3b: option-content readout.} The score is taken at the end of each option instead:
+\begin{equation}
+s_k = h(t_{k})^{\top} w,
+\label{eq:content}
+\end{equation}
+where $t_k$ is the last token of option $k$. The last token is used because only there has the model read the whole option. The list of numbers $w$ is a small classification head. It is learned in training and acts as a pattern for ``this option is correct''. The same $w$ is used for every option and every task, so no option has a built-in advantage. It starts at zero, which means that all options are equal before training. The text calls this the content readout for short.
 
 In both cases the scores become probabilities through the softmax function, which makes them positive and lets them add up to one. For example, scores of 2.0 and 0.5 become 82\% and 18\%. The option with the highest probability is the answer. The content readout is cheap because the hidden states of all options already exist after the single forward pass. It adds one list of 1,024 to 2,560 numbers, depending on the model, and no extra layer.
 
@@ -288,6 +300,8 @@ EXAONE, the third model made in Korea, confirms the pattern. With 15 of its 30 l
 \subsection{Does it matter which layers are removed?}
 The pruned models above lose all upper layers, including the last one. This invites an objection: perhaps the letter fails only because the final layer, which prepares the output, is gone. Qwen3-1.7B was therefore pruned to 14 layers in two other ways and trained again with three seeds. The first way keeps the first 13 layers and the final one, close to the advice of Gromov et al.~\cite{gromov2025}. The second way follows the idea of ShortGPT~\cite{men2025}: measure how much each layer changes the numbers that pass through it, and remove the 14 layers that change them least. The influence was measured on 256 training questions before any training. This choice also keeps the final layer.
 
+Table~\ref{tab:layers} answers the objection. The letter stays at the level of guessing in all three cases, also when the final layer is kept. The missing final layer alone therefore does not explain why the letter fails. With the final layer kept, the content readout still gains 17.4 points (16.5 to 18.3), but its accuracy is 6.8 points lower than with the first 14 layers. A possible reason is that the final layer expects numbers from the layer directly below it, which is gone.
+
 \begin{table}[t]
 \caption{Qwen3-1.7B with 14 of 28 layers, chosen in three ways: mean accuracy (\%) on the closed test set over three training runs. Guessing gives about 40.}
 \label{tab:layers}
@@ -303,12 +317,12 @@ First 13 and the final one & 39.5 & \textbf{56.9} & $+18.4$, $+15.9$, $+17.9$ \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:layers} answers the objection. The letter stays at the level of guessing in all three cases, also when the final layer is kept. The missing final layer alone therefore does not explain why the letter fails. With the final layer kept, the content readout still gains 17.4 points (16.5 to 18.3), but its accuracy is 6.8 points lower than with the first 14 layers. A possible reason is that the final layer expects numbers from the layer directly below it, which is gone.
-
 The third case marks a limit. When the layers are chosen by influence, the content readout gains only 4.2 points (3.3 to 5.2) and reaches 43.7\%, close to guessing. The gain is above zero in every run, so it meets the written condition, but it is too small to call the model repaired. This choice removes layers at several places in the middle, and the training loss hardly fell, which suggests that the model was damaged before any readout could help. The conclusion of this paper is therefore limited to models that keep their first layers in unbroken order. For such strong pruning, cutting from the top was also the most accurate of the three choices, but this was tested on one model and one depth.
 
 \subsection{Comparison with other readouts}
 The content readout is not the only way to avoid letters. Two others were tested on the same pruned Qwen models, with the same training questions and the same test set. The first is a \textit{frozen head}: the language model is not fine-tuned at all, and only the small list of numbers $w$ is fitted. It shows whether fine-tuning the pruned model is needed. The second is \textit{full-text scoring}: each option is written after ``Answer:'' in a separate text, and the model rates how probable its words are. It is a natural rival because it uses what a language model already does, predict text, and it is fine-tuned in the same way as the content readout. Its drawback is that the model must process one text per option.
+
+Table~\ref{tab:readouts} supports three points. First, every readout without letters is far better than the letter. Even the frozen head is 15 points ahead, although its language model was never fine-tuned. This is further evidence that the ability is still inside the pruned model and that the letter is the weak part. Second, fine-tuning pays off: the content readout leads the frozen head by 7.8 points (6.8 to 8.9) and 15.8 points (14.7 to 16.9). Third, the content readout is at least as accurate as full-text scoring and faster. It leads by 2.6 points (1.6 to 3.6) for Qwen3-1.7B, where one of the three runs is almost a tie ($+0.3$), and by 4.8 points (4.1 to 5.6) for Qwen3.5-4B. It needs 51\% and 35\% of the time, because it reads all options in one text.
 
 \begin{table}[t]
 \caption{Four readouts on the same pruned models: mean accuracy (\%) on the closed test set, and time for one question with four options. The frozen head has no random start and was run once; the others are averages of three training runs.}
@@ -327,12 +341,12 @@ Option content & \textbf{63.8} & \textbf{19.5} & \textbf{76.0} & \textbf{28.1} \
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:readouts} supports three points. First, every readout without letters is far better than the letter. Even the frozen head is 15 points ahead, although its language model was never fine-tuned. This is further evidence that the ability is still inside the pruned model and that the letter is the weak part. Second, fine-tuning pays off: the content readout leads the frozen head by 7.8 points (6.8 to 8.9) and 15.8 points (14.7 to 16.9). Third, the content readout is at least as accurate as full-text scoring and faster. It leads by 2.6 points (1.6 to 3.6) for Qwen3-1.7B, where one of the three runs is almost a tie ($+0.3$), and by 4.8 points (4.1 to 5.6) for Qwen3.5-4B. It needs 51\% and 35\% of the time, because it reads all options in one text.
-
 Two details favor the content readout in this comparison. In Qwen3.5 its attention layers read in both directions, whereas full-text scoring must read from left to right, because a model may not see the words that it is asked to predict. Qwen3-1.7B reads from left to right in both cases and is therefore the cleaner comparison. In addition, full-text scoring processed the question again for every option. A program that stores the question once would be faster than the times shown here.
 
 \subsection{Why do letters fail? A look inside the models}\label{sec:inside}
 The explanation given so far is that a pruned model finds the right option but no longer has the layers that turn it into a letter. To test this, the hidden states of trained letter models are examined directly. Qwen3-1.7B is used, both full and with its first 14 layers, in two training runs each. For every layer examined, a small linear classifier is trained to find the right answer in the hidden states, while the language model itself stays unchanged. It reads one of two places: the end of each option, or the last token of the prompt, where the letter is produced. If the classifier succeeds, the information about the answer is present at that place. A classifier alone cannot show that the model uses this information~\cite{belinkov2022}. For this reason, a second test blocks attention in the full model, so that the tokens after the last option can no longer look at the options. If accuracy falls, the blocked layers are the ones that carry the answer. All numbers come from the validation questions.
+
+Four conditions were written before the test, and three are met. First, the pruned model holds more than its letters show: the classifier finds the right option in 55.7\% of cases, 14.8 points above the letter (13.4 to 16.2). Second, in the full model the answer reaches the last token late (Table~\ref{tab:inside}). After layer 14, where the pruned model ends, the last token is still 11.1 points behind the options (at least 10 were required, and one of the two runs only just reaches this). Four layers later it has caught up. Third, the upper layers do this work. Blocking attention to the options in layers 15 to 28 costs 30.8 points and brings the letter down to 43.8\%, whereas the same block in layers 1 to 14 costs only 4.8 points. Blocking an equal number of other tokens in layers 15 to 28 costs 3.0 points, so the drop is not caused by blocking as such.
 
 \begin{table}[t]
 \caption{Inside the letter models of Qwen3-1.7B: accuracy (\%) of a small classifier that reads the hidden state at two places. Validation set, mean of two training runs. Guessing gives about 40\%.}
@@ -351,8 +365,6 @@ Full (letter: 74.5) & 10 & 48.4 & 41.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-Four conditions were written before the test, and three are met. First, the pruned model holds more than its letters show: the classifier finds the right option in 55.7\% of cases, 14.8 points above the letter (13.4 to 16.2). Second, in the full model the answer reaches the last token late (Table~\ref{tab:inside}). After layer 14, where the pruned model ends, the last token is still 11.1 points behind the options (at least 10 were required, and one of the two runs only just reaches this). Four layers later it has caught up. Third, the upper layers do this work. Blocking attention to the options in layers 15 to 28 costs 30.8 points and brings the letter down to 43.8\%, whereas the same block in layers 1 to 14 costs only 4.8 points. Blocking an equal number of other tokens in layers 15 to 28 costs 3.0 points, so the drop is not caused by blocking as such.
 
 The fourth condition fails. It asked for a gap of at least 10 points between the two places in the pruned model, and the gap is 8.0 points (6.7 to 9.3). Part of the information therefore does reach the last token of the pruned model, although the letter hardly uses it. The explanation is thus supported but not proven, and it remains an interpretation, tested on one model. The table also shows what the readout cannot repair. In the full model, the information at the options still grows from 61.9\% to 71.6\% between layers 14 and 18. Pruning removes this growth too, which is one reason why a pruned model stays behind the full one even when it is read by content.
 
@@ -381,6 +393,18 @@ A language model that keeps only half of its layers or fewer can look broken whe
 The limitation is, first, that the gain is confirmed on short Korean questions only and for models that keep their first layers in order, and that the control experiments and the results of Table~\ref{tab:main} come from one training run per model. Second, part of the score does not depend on the question, because some wrong options can be spotted without it: on COPA and HellaSwag, a pruned model that was not fine-tuned reaches 50.3\% from the options alone, where guessing gives 37.5\%, and 74.7\% when it also sees the question. Third, starting from a larger model brings little when both are read by content: with 12 layers each, Qwen3.5-4B leads Qwen3.5-2B by 2.7 points (1.9 to 3.4) on the test set. Fourth, full-text scoring and the frozen head were compared on two models only, full-text scoring was timed without storing the question, and the methods of the preprints in Table~\ref{tab:closest} were not run. Rating scores, and calibration (whether a stated probability of 80\% is right in 80\% of cases), are not reported.
 
 Future work is to compare the content readout with larger classification heads on the same pruned models, to measure rating scores and calibration, to repeat the look inside the models on other model families, and to test longer inputs and other languages.
+
+\section*{Data and Code Availability}
+{\raggedright Both datasets are public on Hugging Face: \url{https://huggingface.co/datasets/HAERAE-HUB/KMMLU} and \url{https://huggingface.co/datasets/skt/kobest_v1}. The code, the settings, the conditions written before each experiment and the results are at \url{https://github.com/jessieangelicauni/axpilotinternal}.\par}
+
+\section*{Funding}
+\confirm{[Confirm or change]} This work received no external funding.
+
+\section*{Conflict of Interest}
+\confirm{[Confirm or change]} The authors declare no conflict of interest.
+
+\section*{Use of AI Tools}
+\confirm{[Confirm or change]} The authors used Claude (Anthropic) to search the literature, write and run the experiment code, analyze the results, and draft and edit the text. The authors reviewed and edited the content and take full responsibility for it.
 
 \input{references.tex}
 \end{document}

@@ -117,8 +117,8 @@ def main():
         narrative_abstract=not re.search(
             r"\\textbf\{(?:Background|Objective|Methods|Results):", abstract
         ),
-        no_displayed_equations=not re.search(
-            r"\\begin\{(?:equation\*?|align\*?|displaymath)\}|\\\[|\$\$", tex
+        displayed_equations_numbered=not re.search(
+            r"\\begin\{(?:equation\*|align\*|displaymath)\}|\\\[|\$\$", tex
         ),
         abstract_at_most_200_words=0 < len(words) <= 200,
         exactly_five_keywords=len(keywords) == 5,

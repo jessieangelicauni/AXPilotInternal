@@ -21,6 +21,24 @@ def read_value(text, position):
     return text[start : position - 1], position
 
 
+# Shortens the first names of an author to initials, as the IEEE style asks: "Jang, Hong-Jun" gives "H.-J. Jang".
+def shorten_name(author):
+    last_name, first_names = author.split(", ", 1)
+    initials = []
+    for name in first_names.split():
+        initials.append("-".join(part[0] + "." for part in name.split("-")))
+    return "~".join(initials) + "~" + last_name
+
+
+# Joins the authors in IEEE style. A list of more than six authors is shortened to the first author and "et al.".
+def join_authors(names):
+    if len(names) > 6:
+        return names[0] + r" \emph{et~al.}"
+    if len(names) > 2:
+        return ", ".join(names[:-1]) + ", and " + names[-1]
+    return " and ".join(names)
+
+
 # Writes the sources as a numbered list that LaTeX can read directly.
 def build_references():
     root = Path(__file__).resolve().parents[1]
@@ -46,27 +64,28 @@ def build_references():
     lines = [r"\begin{thebibliography}{99}"]
     for key in cited:
         item = entries[key]
-        authors = item["author"].split(" and ")
-        names = []
-        for author in authors[:3]:
-            parts = author.split(", ", 1)
-            names.append(" ".join(reversed(parts)))
-        if len(authors) > 3:
-            names.append(r"et~al.")
-        parts = [", ".join(names)]
-        if item.get("title"):
-            parts.append(chr(96) * 2 + item["title"] + "''")
-        venue = item.get("journal", item.get("booktitle", item.get("howpublished", "")))
-        if venue:
-            parts.append(r"\emph{" + venue + "}")
-        for field, prefix in [
+        names = [shorten_name(author) for author in item["author"].split(" and ")]
+        venue = r"\emph{" + item.get("journal", item.get("booktitle", "")) + "}"
+        if item.get("booktitle"):
+            venue = "in " + venue
+        title = item["title"]
+        end = "''" if title.endswith("?") else ",''"
+        parts = [join_authors(names) + ", " + chr(96) * 2 + title + end + " " + venue]
+        details = [
             ("volume", "vol. "),
             ("number", "no. "),
             ("pages", "pp. "),
             ("year", ""),
-        ]:
+            ("eid", "Art. no. "),
+        ]
+        if item.get("booktitle"):
+            details = [("year", ""), ("pages", "pp. ")]
+        for field, prefix in details:
             if item.get(field):
-                parts.append(prefix + item[field])
+                value = item[field]
+                if field == "year" and item.get("month"):
+                    value = item["month"] + " " + value
+                parts.append(prefix + value)
         if item.get("doi"):
             parts.append(
                 r"doi: \href{https://doi.org/"

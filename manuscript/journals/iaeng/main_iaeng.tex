@@ -1,0 +1,475 @@
+\documentclass[journal]{IAENGtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% yellow = to be filled in by the authors
+\newcommand{\todo}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}}
+\begin{document}
+\title{Option-Content Readout for Pruned Language Models in Korean Decision Tasks}
+\author{Jessie~Angelica and~Hasanul~Fahmi~Zuhri%
+\thanks{Manuscript received \todo{Month XX, 20XX}; revised Month XX, 20XX.
+\todo{[Funding: confirm or change]} This work received no external funding.}%
+\thanks{Jessie Angelica is with the Faculty of Artificial Intelligence and Smart Manufacturing, President University, Bekasi, Indonesia (e-mail: \todo{[e-mail]}).}%
+\thanks{Hasanul Fahmi Zuhri is with the Faculty of Artificial Intelligence and Smart Manufacturing, President University, Bekasi, Indonesia, and the Faculty of Artificial Intelligence \& Frontier Technologies, UNITAR International University, Malaysia (corresponding author; e-mail: \todo{[e-mail]}).}}
+\maketitle
+\pagestyle{empty}
+\thispagestyle{empty}
+
+\begin{abstract}
+The problem is that a language model becomes faster when its upper layers are removed, but the smaller model often answers multiple-choice questions no better than random guessing. The research objective aims to recover the accuracy of such pruned models without reading the question twice. The research method is to fine-tune the same pruned models on five public Korean tasks from KMMLU and KoBEST and to compare two ways of taking the answer: from the option letter (A, B, C or D), and from the content of each option. The result is that, on closed test questions and over three training runs, accuracy rises from 40.5\% to 63.8\% for Qwen3-1.7B, from 44.9\% to 76.0\% for Qwen3.5-4B, and by 15 to 35 points for three models made in Korea (HyperCLOVA~X, Kanana and EXAONE), each with half of its layers or fewer. On Qwen, the content readout also beats full-text scoring in about half the time or less. Guessing gives about 40\%. The conclusion is that ability can survive layer pruning although the letter hides it. Full models do not benefit, and keeping more layers remains more accurate, but slower.
+\end{abstract}
+
+\begin{IAENGkeywords}
+efficient inference, Korean language processing, language models, layer pruning, multiple-choice question answering
+\end{IAENGkeywords}
+
+\IAENGpeerreviewmaketitle
+
+\section{Introduction}\label{sec:introduction}
+\IAENGPARstart{M}{any} everyday computer tasks are small decisions: is this message a complaint, or which of four answers is correct. A large language model normally writes its answer word by word, and each new word costs another run through the network. A decision model avoids this cost. It reads the question and the options once, in a single forward pass, and directly returns a probability for each option. Jev, a commercial model from TypeSafe, is an example~\cite{roumeliotis2026}. It was not tested here. This paper studies open models with the same kind of input and output.
+
+Such a model should be fast, because it may have to answer many requests on modest hardware. Large models classify text accurately but slowly, and models below one billion parameters struggle~\cite{aarab2026}. A small classifier with a fixed list of classes is fast, but must be retrained as its data change~\cite{poczeta2024}. A natural compromise is to shorten a large model. A language model is a stack of layers that run one after another, so a model with half of the layers needs roughly half of the computation. Removing layers is called layer pruning, and the shortened model is called a pruned model. This paper removes the upper layers and keeps the first ones.
+
+Layer pruning has a limit. Gromov et al.~\cite{gromov2025} show that up to about half of the layers of some models can be removed with little loss in question answering, but beyond that point accuracy falls suddenly to the level of guessing. They read this as knowledge that ``is lost at a critical model-dependent threshold''. Retraining makes the pruned model good at predicting text again, yet not at answering questions, and they leave the reason open. The reason matters. If the knowledge is gone, the layers must stay. If the knowledge is still there but does not reach the output, a different output is enough.
+
+This paper tests the second possibility. It looks at the readout, the last step of the model, which turns internal numbers into an answer. A common readout labels the options A, B, C and D and takes the letter with the highest score~\cite{robinson2023}. It is popular because a language model already predicts the next token, so no new part is needed.
+
+A letter is only an output, so why should it be a problem? The difficulty is the extra step that the model must take to produce it. The following question, invented for illustration and also used in Fig.~\ref{fig:readouts}, shows this step:
+
+\begin{quote}
+\textit{The street is wet. What was the cause?}\\
+A. It rained.\quad B. The sun was shining.\\
+Answer:
+\end{quote}
+
+\noindent To answer ``A'', a model must first work out that rain explains the wet street. This is the actual decision. It must then remember that rain was listed under the label A and carry that label to the end of the text, where the answer is read. A model that completes the first step but not the second gives a wrong answer although it made the right decision. Earlier work finds these two steps inside full language models~\cite{wong2026}. This paper tests the idea that the second step also depends on the upper layers, so that a pruned model may still find the right option but have too few layers left to turn it into a letter.
+
+The proposed solution, the option-content readout, skips the letter. The answer is taken at the end of each option, where the model has just finished reading it, and each option receives a score for how likely it is to be correct. In the example, the model only has to judge how well each of the two causes answers the question. The text is still read only once.
+
+This paper makes three contributions. The first is a repair for pruned models that needs only one forward pass, tested in two Qwen families and on three models made in Korea: with half of their layers or fewer, these models can fail with letters even after training, but learn the tasks when each option is scored by its content. The second is a set of control experiments, which show that simpler explanations, such as too little training, unsuitable settings or the loss of the final layer, do not explain the gap. The third is a clear report of where the repair does not help: in full models, when more time per question is available, and as a general way to gain speed. That letters overstate the damage after pruning was already reported in a recent preprint (arXiv 2612.27951) and is not claimed as new.
+
+The rest of this paper is organized as follows. Section~\ref{sec:literature} reviews prior work. Section~\ref{sec:methods} explains how the method works, the datasets and the experiments. Section~\ref{sec:results} reports and discusses the results, and Section~\ref{sec:conclusion} concludes with the limitations and future work.
+
+\section{Literature Review}\label{sec:literature}
+Making a trained model smaller is called model compression, and removing parts of it is one of its main forms~\cite{zhu2024}. Early studies worked with encoders, models that read text but do not write it. Sajjad et al.~\cite{sajjad2023} remove up to 40\% of the layers of BERT, RoBERTa and XLNet, keep up to 98\% of their performance, and find that the lower layers matter most. This supports keeping the first layers. Peer et al.~\cite{peer2022} remove layers one at a time, each time the one whose removal hurts the target task least. Early exiting is a related idea: all layers are kept, but easy inputs stop at a middle layer, for example in BERT with a small number of trained weights~\cite{gao2023}.
+
+Later studies apply layer pruning to models that generate text. Gromov et al.~\cite{gromov2025} remove up to about half of the layers of open models with little loss in question answering. ShortGPT~\cite{men2025} and LLM-Streamline~\cite{chen2025} look for layers that hardly change the numbers passing through them, because such layers can be removed with little harm. TrimLLM~\cite{hu2025} removes layers step by step while the model is trained for one field, and Lu et al.~\cite{lu2026} compare ways to select layers and to retrain, and find that removing the last layers beats many methods that first measure how useful each layer is. Among the journal articles, LPASS~\cite{ibanez2025} is closest to this paper. It trains small classifiers on the output of each layer to decide where to prune BERT and Gemma, removes the later layers, and fine-tunes the model to detect unsafe program code. Pruning a model for classification is therefore not new. Hildebrand et al.~\cite{hildebrand2026} find that strong pruning often causes a large loss that retraining only partly recovers. Li et al.~\cite{li2020} find that a large model compressed heavily can beat a small one, which is a reason to shorten a large model instead of training a small one. These studies ask which parts to remove. They measure the pruned model with one fixed readout and do not test whether the readout itself is what fails.
+
+A second group of studies asks how a full model answers a multiple-choice question. Robinson et al.~\cite{robinson2023} show that models differ in how well they connect an option to its letter. Models can also prefer certain letters regardless of the question~\cite{zheng2024}, and training can strengthen the connection~\cite{xue2024}. Wiegreffe et al.~\cite{wiegreffe2025} trace the prediction of the answer letter to a few middle layers. Wong et al.~\cite{wong2026} separate two steps: which option is right can be seen as soon as the last option has been read, but its letter appears only near the point where the answer is given. Park et al.~\cite{park2026} find that the correct answer is often present inside the model even when its prediction is wrong. Dang et al.~\cite{dang2026} avoid letters by asking a separate yes or no question about each option. This raises accuracy, but costs 1.58 times the latency (the waiting time for an answer) and 3.72 times the memory. These studies do not examine models whose later layers were removed, which leaves open whether the letter step is the part that breaks.
+
+For Jev itself, Roumeliotis et al.~\cite{roumeliotis2026} report 77.9\% accuracy on 77 types of bank customer requests without any task-specific training, against 63.9\% and 55.8\% for two open models with four billion parameters. They measure the finished product and do not change its depth. For Korean, Yoo et al.~\cite{yoo2026} note that research on classifying short texts remains largely centered on English. This is one reason why Korean is the test language here.
+
+One warning from earlier work shapes the design of this paper. Finding information inside a model with a small extra classifier, a method called probing, does not show that the model uses that information~\cite{belinkov2022}. For this reason both readouts are trained and compared here as complete decision models, and accuracy on questions left out of training decides between them.
+
+Five preprints overlap with this paper (Table~\ref{tab:closest}). No peer-reviewed version of them was found. Neither the idea of scoring option content nor the removal of layers is claimed as new. What this paper adds is a repair trained on the pruned model itself, compared with letters under the same input, data and training, together with its limits and its cost in time.
+
+\begin{table*}[t]
+\caption{Closest preprints (papers without peer review), listed by arXiv number.}
+\label{tab:closest}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}YY@{}}
+\toprule
+Preprint & What it shows & What it leaves open \\
+\midrule
+2612.27951 & After blocks of eight layers are removed, letter accuracy can fall to the level of guessing, while a small test classifier still finds the answer inside the model. A short training on the answer format restores much of the accuracy. & Does not propose an option-content readout. Reports no latency. \\
+2610.17175 (FunDM) & Adds a classification head to the last token of each option in Qwen3-8B at layer 24 of 36, and reports accuracy by depth. The model itself is not trained. & Does not compare letters with option content when few layers are kept. Does not train the pruned model itself. \\
+2605.07271 & Links the collapse of pruned models to the layer where the letter decision appears. & Does not test another readout. \\
+2611.15592 & Trains classification heads that read the option tokens of a full model, one head at a time. & Does not remove layers. \\
+2611.16321 (NESTONE) & Keeps 12, 16 or 24 layers of Qwen3.5-4B for decisions in one pass. & Reports a drop at 12 layers without testing whether the readout causes it. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Methodology}\label{sec:methods}
+\subsection{How the method works}
+Fig.~\ref{fig:readouts} shows the whole method. It has three steps: remove the upper layers, read the question once, and take the answer from the numbers of the last remaining layer.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+ tok/.style={draw,rounded corners=2pt,minimum height=8mm,minimum width=18mm,align=center,fill=black!4},
+ lay/.style={draw,minimum height=8mm,minimum width=79mm,align=center,fill=blue!8},
+ gone/.style={draw,dashed,text=black!60,minimum height=6mm,minimum width=79mm,align=center},
+ rd/.style={draw,rounded corners=2pt,minimum height=8mm,align=center,fill=orange!15}]
+\foreach \x/\n in {0/l,92/r}{
+ \begin{scope}[xshift=\x mm]
+ \node[tok] (\n q) at (0,0) {Question};
+ \node[tok] (\n a) at (20.5mm,0) {A. It rained.};
+ \node[tok] (\n b) at (41mm,0) {B. The sun\\was shining.};
+ \node[tok] (\n z) at (61.5mm,0) {Answer:};
+ \node[lay] (\n k) at (30.75mm,13mm) {Kept layers $1$ to $n$ (the same in both)};
+ \foreach \t in {q,a,b,z}{\draw[->] (\n\t.north) -- (\n\t.north |- \n k.south);}
+ \end{scope}}
+\node[rd,minimum width=30mm] (lo) at (56mm,28mm) {Compare the scores of\\the letters A and B};
+\draw[->,thick] (lz.north |- lk.north) -- (lz.north |- lo.south);
+\node[rd,minimum width=17mm] (ra1) at (112.5mm,28mm) {Score of\\this option};
+\node[rd,minimum width=17mm] (rb1) at (133mm,28mm) {Score of\\this option};
+\draw[->,thick] (ra.north |- rk.north) -- (ra1.south);
+\draw[->,thick] (rb.north |- rk.north) -- (rb1.south);
+\node[gone] at (30.75mm,39mm) {Removed layers $n+1$ to $L$};
+\node[gone] at (122.75mm,39mm) {Removed layers $n+1$ to $L$};
+\node[font=\small\bfseries] at (30.75mm,46mm) {(a) Letter readout};
+\node[font=\small\bfseries] at (122.75mm,46mm) {(b) Option-content readout};
+\end{tikzpicture}
+\caption{The two readouts on the same pruned model, with the invented question ``The street is wet. What was the cause?'' from Section~\ref{sec:introduction}. Both read the same text in one forward pass. (a) The answer is taken at the end of the text, where the model must name a letter. (b) The answer is taken at the end of each option, so no letter is needed.}
+\label{fig:readouts}
+\end{figure*}
+
+\textit{Step 1: remove layers.} A model with $L$ layers keeps its first $n$ layers and its final normalization, a small operation that brings the numbers to a common scale before the output. The first layers are kept because every layer expects the output of the layer below it. Removing the top leaves that chain unbroken. It is also a simple choice that needs no measurement and works well in earlier comparisons~\cite{lu2026}. Gromov et al.~\cite{gromov2025} advise to keep the final layer, which is removed here. Section~\ref{sec:results} therefore tests two other ways to choose the layers.
+
+\textit{Step 2: read once.} The input text, called the prompt, holds the passage, the question, the options with their letters, and the word ``Answer:''. The model splits it into tokens, which are words or pieces of words. For every token $t$ the last kept layer produces a list of numbers, called the hidden state and written $h(t)$. The hidden state sums up what the model has worked out at that point of the text. At the end of an option it can reflect the question and that option together, because the question comes first. Both readouts receive exactly the same prompt, so a difference in accuracy cannot come from the wording.
+
+\textit{Step 3a: letter readout.} The hidden state of the last token of the prompt is compared with the stored pattern of each letter. For option $k$ the score is
+\begin{equation}
+s_k = h(t_{\text{last}})^{\top} u_{k}.
+\label{eq:letter}
+\end{equation}
+In (\ref{eq:letter}), $t_{\text{last}}$ is the last token, $u_k$ is the row of the output layer that belongs to the letter of option $k$, and the product is a single number that is large when the two lists of numbers agree. The output layer is taken from the original model and stays fixed. The control experiments test what happens when it is trained.
+
+\textit{Step 3b: option-content readout.} The score is taken at the end of each option instead:
+\begin{equation}
+s_k = h(t_{k})^{\top} w,
+\label{eq:content}
+\end{equation}
+where $t_k$ is the last token of option $k$. The last token is used because only there has the model read the whole option. The list of numbers $w$ is a small classification head. It is learned in training and acts as a pattern for ``this option is correct''. The same $w$ is used for every option and every task, so no option has a built-in advantage. It starts at zero, which means that all options are equal before training. The text calls this the content readout for short.
+
+In both cases the scores become probabilities through the softmax function, which makes them positive and lets them add up to one. For example, scores of 2.0 and 0.5 become 82\% and 18\%. The option with the highest probability is the answer. The content readout is cheap because the hidden states of all options already exist after the single forward pass. It adds one list of 1,024 to 2,560 numbers, depending on the model, and no extra layer.
+
+\subsection{Datasets}
+Two public datasets written for Korean are used, KMMLU~\cite{son2025} and KoBEST~\cite{kim2022}. Table~\ref{tab:data} lists the tasks and the number of questions. KMMLU holds exam questions from many subjects and mainly tests knowledge. KoBEST tests language understanding. Four of its tasks are used: BoolQ asks a yes or no question about a paragraph, COPA asks for the cause or the effect of a sentence, HellaSwag asks for the most sensible next sentence, and WiC asks whether a word has the same meaning in two sentences. Five different tasks are used so that the result does not depend on one kind of question.
+
+The questions are divided into three separate parts. The training set is used to teach the model. The validation set is used to compare methods while the study is still being shaped. The test set is kept closed until the end, because a method chosen by looking at a set of questions can look better on that set than it really is. The validation questions come from the KMMLU training split and the KoBEST validation splits, and are not used for training. The test questions come from the test splits of both datasets.
+
+The tasks cover two of the three output types of a decision model: BoolQ and WiC ask for yes or no, the other three for a choice. A score, such as a rating from 1 to 5, could be read in the same way by weighting each level with its probability. No score question is used in training or in these results.
+
+\begin{table}[t]
+\caption{Datasets and number of questions. Both are on Hugging Face: HAERAE-HUB/KMMLU and skt/kobest\_v1.}
+\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+Task & Options & Training & Validation & Test \\
+\midrule
+KMMLU & 4 & 1,500 & 1,000 & 2,000 \\
+KoBEST BoolQ & 2 & 1,000 & 700 & 1,404 \\
+KoBEST COPA & 2 & 1,000 & 500 & 1,000 \\
+KoBEST HellaSwag & 4 & 995 & 500 & 500 \\
+KoBEST WiC & 2 & 2,300 & 610 & 1,260 \\
+\midrule
+Total & & 6,795 & 3,310 & 6,164 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Models and training}
+Two model families are compared throughout, because a result from one family could be a peculiarity of its design. In Qwen3 (0.6B and 1.7B, where B means billion parameters), every layer uses attention, the mechanism that lets each token look at other tokens. In Qwen3.5 (0.8B, 2B and 4B), three of four layers are Gated DeltaNet layers~\cite{yang2025}, which keep a running summary of the text instead of looking back at every token. Qwen3 reads from left to right. In Qwen3.5 the attention layers are set to read in both directions, so that an option can also be compared with the options after it. The final experiment on the test set repeats the main comparisons with three random seeds, that is, three different random starts, and adds three models made in Korea: HyperCLOVA~X SEED 0.5B with 12 and with all 24 layers, Kanana~1.5 2.1B with 16 of 32 layers, and EXAONE-4.0-1.2B with 15 of 30 layers. The runs with the pruned HyperCLOVA~X and Kanana were planned before any test result was known, and the reported EXAONE runs after the first test results. All are judged by the same condition. Kanana, EXAONE and the pruned HyperCLOVA~X receive the start token of their maker, a special mark that these models expect at the beginning of a text. Three full Qwen models are trained with both readouts as well, to see whether the content readout helps only when layers are missing. Finally, two other ways to answer without letters are tested on the two Qwen models that fail most with letters; Section~\ref{sec:results} describes them next to their results.
+
+The models are already trained on general text and are fine-tuned here, which means that training continues on the five tasks. In each training step the model answers a small group of questions, the error is measured with the cross-entropy loss, and the weights are adjusted to make the error smaller. The cross-entropy loss is small when the correct option receives a high probability. Fine-tuning uses LoRA~\cite{hu2022}, which leaves the original weights unchanged and trains small added matrices. It is chosen because it needs far less memory than training all weights, so the whole study fits on one laptop with an RTX 5050 graphics card (8~GB).
+
+Every model gets the same settings: LoRA rank 16 (the size of the added matrices), learning rate 0.0001 (the size of each adjustment), batches of 8 questions, and two epochs, which means that the model sees every training question twice. The settings are the same so that a difference in accuracy comes from the readout or the number of layers and not from better tuning of one model.
+
+\subsection{Evaluation}
+The reported score is accuracy, the share of questions answered correctly, averaged over the five tasks so that a large task does not outweigh a small one. Each question is asked twice during evaluation, with the options in two orders, because a model that simply prefers the first option would otherwise look better or worse by luck. In normal use one reading is enough. Random guessing gives 25\% with four options and 50\% with two, which is 40\% on average over the five tasks. A model near 40\% has therefore learned almost nothing that it can show.
+
+Differences are given with a 95\% confidence interval in brackets. It is computed with the bootstrap: the set of questions is redrawn at random many times, and the interval shows how much the difference moves. If the interval does not include zero, the difference is unlikely to come from the choice of questions alone.
+
+The condition for success of each experiment was written down in a public repository before the experiment ran. This prevents a rule from being chosen afterwards to fit the results. Table~\ref{tab:dropped} lists the ideas that missed their condition.
+
+Part of the KoBEST test splits had been scored once with the 0.8B model in an earlier, unrelated study by the authors. No choice in this paper was based on it. The KMMLU test questions had not been scored before.
+
+\section{Results and Discussion}\label{sec:results}
+\subsection{Letters fail while option content still works}
+Table~\ref{tab:main} compares the two readouts on the validation set. The upper part shows pruned models and the lower part full models. With letters, Qwen3-1.7B with 14 layers scores 40.3\%, which is the level of guessing. With option content the same model scores 67.1\%. It then beats the full Qwen3-0.6B read by letters by 4.2 points (2.6 to 5.8). The full models show the opposite picture: they gain nothing from the content readout, and Qwen3.5-0.8B loses 5.7 points. Not every pruned model fails with letters. Qwen3.5-2B with 12 of 24 layers still reaches 72.1\%, and the content readout adds only 3.0 points there. Why this model copes better was not determined.
+
+\begin{table}[t]
+\caption{Mean accuracy (\%) on five Korean tasks, validation set of 3,310 questions, one training run per cell. Guessing gives about 40. Changes are computed before rounding.}
+\label{tab:main}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Layers & Letter & Content & Change \\
+\midrule
+Qwen3-1.7B & 14 of 28 & 40.3 & \textbf{67.1} & $+26.8$ \\
+Qwen3.5-4B & 8 of 32 & 39.7 & \textbf{57.4} & $+17.8$ \\
+Qwen3.5-4B & 12 of 32 & 47.8 & \textbf{76.3} & $+28.6$ \\
+Qwen3.5-2B & 12 of 24 & 72.1 & \textbf{75.0} & $+3.0$ \\
+\midrule
+Qwen3-0.6B & 28 of 28 & \textbf{62.9} & 62.2 & $-0.6$ \\
+Qwen3.5-0.8B & 24 of 24 & \textbf{71.4} & 65.7 & $-5.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Why does the readout matter so much after pruning? The results fit the two steps described by Wong et al.~\cite{wong2026}. The pruned model can still work out which option is right, so the hidden state at the end of that option is useful. It struggles with the next step, which is to carry this result to the end of the prompt and turn it into a letter. A full model seems to have enough layers for both steps, so it loses nothing by answering with a letter. The content readout is therefore a repair for pruned models and not a better readout in general. This explanation rests on accuracy only, so Section~\ref{sec:inside} looks inside the models to test it.
+
+Table~\ref{tab:tasks} shows each task separately. The gain appears both for yes or no questions and for choices, so it is not caused by one task. It is smallest in number on COPA for Qwen3.5-4B, where the letter already works fairly well. KMMLU stays difficult for both models, which is plausible because it tests specialist knowledge that a different readout cannot add.
+
+\begin{table}[t]
+\caption{Accuracy (\%) by task for two pruned models, letters / option content, validation set. Guessing gives 50 for BoolQ, WiC and COPA and 25 for the others.}
+\label{tab:tasks}
+\centering\footnotesize
+\begin{tabular}{@{}llcc@{}}
+\toprule
+ & & Qwen3-1.7B & Qwen3.5-4B \\
+Type & Task & 14 layers & 12 layers \\
+\midrule
+Yes or no & BoolQ & 51.2 / 71.1 & 48.6 / 83.9 \\
+Yes or no & WiC & 45.8 / 61.6 & 48.0 / 73.5 \\
+Choice & COPA & 53.2 / 82.2 & 81.1 / 89.8 \\
+Choice & HellaSwag & 24.8 / 80.6 & 33.2 / 87.4 \\
+Choice & KMMLU & 26.4 / 39.8 & 27.8 / 47.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The repair is partial. The full Qwen3-1.7B with 28 layers reaches 74.8\% with letters, so the 14-layer version read by content still loses 7.7 points. Some ability does disappear with the layers. If slightly more time per question is allowed, keeping more layers and using letters is the better choice: Qwen3.5-2B with 16 layers reaches 77.8\%, and Qwen3-1.7B with 21 layers reaches 72.0\%. The repair is useful when a model must be shortened to half of its layers or fewer.
+
+\subsection{Testing simpler explanations}
+Before the readout is blamed, simpler causes must be ruled out. Four were tested, always with a pruned model that still answers by letter. Table~\ref{tab:controls} shows three of them.
+
+\begin{table}[t]
+\caption{Control experiments: attempts to rescue the letter readout. The last column repeats the content readout of the same pruned model for comparison. Accuracy in \%.}
+\label{tab:controls}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\columnwidth}{@{}Ylcc@{}}
+\toprule
+Change to the letter model & Model, layers & Letter & Content \\
+\midrule
+Output layer for the letters is trained & Qwen3-1.7B, 14 & 40.0 & 67.1 \\
+Output layer for the letters is trained & Qwen3.5-4B, 12 & 40.0 & 76.3 \\
+Six epochs instead of two & Qwen3-1.7B, 14 & 52.9 & 67.1 \\
+Option content trained at the same time & Qwen3-1.7B, 14 & 42.5 & 67.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Is the letter readout at a disadvantage because its output layer is fixed?} The content readout learns its own $w$, while the letter patterns stay as they were. When the letter patterns are trained too, both models stay at 40.0\%. The fixed output layer is not the cause.
+
+\textit{Is there too little training?} Three times as much training helps, from 40.3\% to 52.9\%, and the training loss was still falling. This is still 14.2 points below the content readout, which had only two epochs. Letters are therefore learned far more slowly in the pruned model. The results do not show that they can never be learned. The preprint 2612.27951 in Table~\ref{tab:closest} restores much of the letter accuracy with a short training on the answer format, but after removing blocks of eight layers instead of all upper layers.
+
+\textit{Are the settings unsuitable?} Qwen3.5-4B with 12 layers was trained again with another random seed (a different random start), with a third of the learning rate, and with three times the learning rate. All three failed too. On the four KoBEST tasks the best of the four runs reaches 52.7\%, where guessing gives 43.8\%.
+
+\textit{Does the letter model simply not know the right option?} In the last row of Table~\ref{tab:controls} the model is trained on letters and option content at the same time. It learns the content, with 63.7\% when the answer is taken there, but its letters stay at 42.5\%. This control matters most, because the same model gives useful answers in one place and almost none in the other. Knowing the right option is not enough to name its letter.
+
+These results offer a partial answer to the open question of Gromov et al.~\cite{gromov2025}, limited to multiple-choice questions. A pruned model that predicts text well again but still fails at question answering may hold the answer without being able to express it as a letter. Their experiment uses other models and removes other blocks of layers, and it was not repeated here. For studies of layer pruning the lesson is practical: a low letter score does not prove that the ability is gone, so a score based on option content should be reported beside it.
+
+\subsection{Cost in time}
+The content readout adds at most 0.7~ms per question, because it reuses hidden states that the forward pass has already produced. The pruned model is not always faster than a smaller full model, however. Layers of a larger model are wider, so each remaining layer does more work. For one question of 100 tokens the pruned model takes 59\%, 66\% and 95\% of the time of a smaller full model in the three pairs that were timed. With 300 tokens, or with 16 questions at once, most of that gain is gone, probably because the amount of computation then matters more than the number of layers.
+
+\subsection{Final experiment on the test set}
+The results above come from one training run per model and from questions that were used while the study was being shaped. Both could flatter the method: one run can be lucky, and a method can fit the questions it was chosen on. The main comparison was therefore repeated with three new random seeds on the closed test set of 6,164 questions. Table~\ref{tab:test} shows the result.
+
+\begin{table}[t]
+\caption{Final experiment: mean accuracy (\%) on the closed test set, averaged over three training runs. The last column gives the change in each run.}
+\label{tab:test}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Model & Layers & Letter & Content & Change per run \\
+\midrule
+Qwen3-1.7B & 14 of 28 & 40.5 & \textbf{63.8} & $+24.7$, $+23.7$, $+21.2$ \\
+Qwen3.5-4B & 12 of 32 & 44.9 & \textbf{76.0} & $+36.1$, $+21.3$, $+36.0$ \\
+Qwen3.5-2B & 12 of 24 & 70.6 & \textbf{73.3} & $+3.3$, $+1.8$, $+3.1$ \\
+HyperCLOVA X 0.5B$^{*}$ & 12 of 24 & 40.5 & \textbf{64.6} & $+20.7$, $+26.1$, $+25.5$ \\
+Kanana 1.5 2.1B$^{*}$ & 16 of 32 & 40.6 & \textbf{75.5} & $+34.7$, $+34.8$, $+35.1$ \\
+EXAONE-4.0-1.2B$^{*}$ & 15 of 30 & 48.4 & \textbf{63.4} & $+10.5$, $+19.4$, $+15.2$ \\
+\midrule
+Qwen3-1.7B & 28 of 28 & \textbf{72.2} & 70.4 & $-1.0$, $-3.4$, $-0.9$ \\
+Qwen3-0.6B & 28 of 28 & \textbf{61.3} & 59.2 & $-3.2$, $-1.3$, $-1.7$ \\
+Qwen3.5-0.8B & 24 of 24 & \textbf{69.0} & 67.9 & $-1.5$, $-1.4$, $-0.4$ \\
+HyperCLOVA X 0.5B & 24 of 24 & 70.2 & -- & \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{$^{*}$With the start token of the model; all other rows without one.}
+\end{tabular}
+\end{table}
+
+The gain is confirmed for Qwen. It is 23.2 points (22.2 to 24.3) for Qwen3-1.7B and 31.1 points (30.2 to 32.0) for Qwen3.5-4B, and it appears in all six pairs of runs. The condition written beforehand asked for a gain of at least 3 points, an interval above zero, and a gain in every seed. Both models meet it. The intervals describe the uncertainty from the choice of questions; the last column shows how much the training runs differ. Qwen3.5-2B gains 2.8 points (2.1 to 3.4), which again shows that the repair adds little where the letter still works.
+
+Is the content readout simply better for every model? To answer this, the full models were also trained with both readouts, with the same three seeds and the same test questions. In all three the letter is slightly ahead, by 1.1 to 2.1 points. The clearest case is Qwen3-1.7B, because it can be compared with itself. With all 28 layers it loses 1.8 points when it is read by content (1.2 to 2.3), and with 14 layers it gains 23.2 points. The advantage of the content readout is therefore 25.0 points larger in the pruned model (23.8 to 26.1), and it is larger in every seed. Two further comparisons, each between a pruned model and the smaller full model of its family, give 25.3 and 32.2 points. All three meet a condition written before these runs, a difference of at least 10 points in every seed. The choice of readout thus decides whether these pruned models work, while full models lose nothing by using letters. The comparison also shows the limit of the repair: read by content, the 14-layer model stays 8.4 points below the same full model read by letter.
+
+The gain also appears in models made in Korea. With 12 of its 24 layers, HyperCLOVA~X answers by letter at the level of guessing, 40.5\%, and by content it reaches 64.6\%. The gain of 24.1 points (23.1 to 25.1) is present in every run and is close to that of Qwen3-1.7B. This matters because HyperCLOVA~X was built by another company and trained with a focus on Korean, so the effect is not a peculiarity of Qwen. The repair is again partial: the full model reaches 70.2\% by letter, although it was run without the start token.
+
+Kanana, a model by Kakao, shows the largest gain of all. With 16 of its 32 layers it stays at 40.6\% by letter and reaches 75.5\% by content, a gain of 34.9 points (34.0 to 35.8), and the three runs are almost identical. The gain is uneven across tasks: the four language tasks reach 81\% to 92\%, but KMMLU, which asks for specialist knowledge, only rises from 25.2\% to 35.6\%. The full Kanana was not trained, so it is not known how much accuracy the pruning itself costs.
+
+EXAONE, the third model made in Korea, confirms the pattern. With 15 of its 30 layers it reaches 48.4\% by letter and 63.4\% by content, a gain of 15.0 points (14.1 to 16.0) that is present in all three runs. One weakness remains: on WiC, the task about word meaning, EXAONE stays at the level of guessing with both readouts.
+
+\subsection{Does it matter which layers are removed?}
+The pruned models above lose all upper layers, including the last one. This invites an objection: perhaps the letter fails only because the final layer, which prepares the output, is gone. Qwen3-1.7B was therefore pruned to 14 layers in two other ways and trained again with three seeds. The first way keeps the first 13 layers and the final one, close to the advice of Gromov et al.~\cite{gromov2025}. The second way follows the idea of ShortGPT~\cite{men2025}: measure how much each layer changes the numbers that pass through it, and remove the 14 layers that change them least. The influence was measured on 256 training questions before any training. This choice also keeps the final layer.
+
+Table~\ref{tab:layers} answers the objection. The letter stays at the level of guessing in all three cases, also when the final layer is kept. The missing final layer alone therefore does not explain why the letter fails. With the final layer kept, the content readout still gains 17.4 points (16.5 to 18.3), but its accuracy is 6.8 points lower than with the first 14 layers. A possible reason is that the final layer expects numbers from the layer directly below it, which is gone.
+
+\begin{table}[t]
+\caption{Qwen3-1.7B with 14 of 28 layers, chosen in three ways: mean accuracy (\%) on the closed test set over three training runs. Guessing gives about 40.}
+\label{tab:layers}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Layers kept & Letter & Content & Change per run \\
+\midrule
+First 14 & 40.5 & \textbf{63.8} & $+24.7$, $+23.7$, $+21.2$ \\
+First 13 and the final one & 39.5 & \textbf{56.9} & $+18.4$, $+15.9$, $+17.9$ \\
+14 with the most influence & 39.5 & \textbf{43.7} & $+3.0$, $+1.4$, $+8.3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The third case marks a limit. When the layers are chosen by influence, the content readout gains only 4.2 points (3.3 to 5.2) and reaches 43.7\%, close to guessing. The gain is above zero in every run, so it meets the written condition, but it is too small to call the model repaired. This choice removes layers at several places in the middle, and the training loss hardly fell, which suggests that the model was damaged before any readout could help. The conclusion of this paper is therefore limited to models that keep their first layers in unbroken order. For such strong pruning, cutting from the top was also the most accurate of the three choices, but this was tested on one model and one depth.
+
+\subsection{Comparison with other readouts}
+The content readout is not the only way to avoid letters. Two others were tested on the same pruned Qwen models, with the same training questions and the same test set. The first is a \textit{frozen head}: the language model is not fine-tuned at all, and only the small list of numbers $w$ is fitted. It shows whether fine-tuning the pruned model is needed. The second is \textit{full-text scoring}: each option is written after ``Answer:'' in a separate text, and the model rates how probable its words are. It is a natural rival because it uses what a language model already does, predict text, and it is fine-tuned in the same way as the content readout. Its drawback is that the model must process one text per option.
+
+Table~\ref{tab:readouts} supports three points. First, every readout without letters is far better than the letter. Even the frozen head is 15 points ahead, although its language model was never fine-tuned. This is further evidence that the ability is still inside the pruned model and that the letter is the weak part. Second, fine-tuning pays off: the content readout leads the frozen head by 7.8 points (6.8 to 8.9) and 15.8 points (14.7 to 16.9). Third, the content readout is at least as accurate as full-text scoring and faster. It leads by 2.6 points (1.6 to 3.6) for Qwen3-1.7B, where one of the three runs is almost a tie ($+0.3$), and by 4.8 points (4.1 to 5.6) for Qwen3.5-4B. It needs 51\% and 35\% of the time, because it reads all options in one text.
+
+\begin{table}[t]
+\caption{Four readouts on the same pruned models: mean accuracy (\%) on the closed test set, and time for one question with four options. The frozen head has no random start and was run once; the others are averages of three training runs.}
+\label{tab:readouts}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Qwen3-1.7B, 14 layers} & \multicolumn{2}{c}{Qwen3.5-4B, 12 layers} \\
+Readout & Accuracy & Time (ms) & Accuracy & Time (ms) \\
+\midrule
+Letter & 40.5 & -- & 44.9 & -- \\
+Frozen head & 55.9 & -- & 60.2 & -- \\
+Full-text scoring & 61.2 & 38.1 & 71.2 & 80.7 \\
+Option content & \textbf{63.8} & \textbf{19.5} & \textbf{76.0} & \textbf{28.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two details favor the content readout in this comparison. In Qwen3.5 its attention layers read in both directions, whereas full-text scoring must read from left to right, because a model may not see the words that it is asked to predict. Qwen3-1.7B reads from left to right in both cases and is therefore the cleaner comparison. In addition, full-text scoring processed the question again for every option. A program that stores the question once would be faster than the times shown here.
+
+\subsection{Why do letters fail? A look inside the models}\label{sec:inside}
+The explanation given so far is that a pruned model finds the right option but no longer has the layers that turn it into a letter. To test this, the hidden states of trained letter models are examined directly. Qwen3-1.7B is used, both full and with its first 14 layers, in two training runs each. For every layer examined, a small linear classifier is trained to find the right answer in the hidden states, while the language model itself stays unchanged. It reads one of two places: the end of each option, or the last token of the prompt, where the letter is produced. If the classifier succeeds, the information about the answer is present at that place. A classifier alone cannot show that the model uses this information~\cite{belinkov2022}. For this reason, a second test blocks attention in the full model, so that the tokens after the last option can no longer look at the options. If accuracy falls, the blocked layers are the ones that carry the answer. All numbers come from the validation questions.
+
+Four conditions were written before the test, and three are met. First, the pruned model holds more than its letters show: the classifier finds the right option in 55.7\% of cases, 14.8 points above the letter (13.4 to 16.2). Second, in the full model the answer reaches the last token late (Table~\ref{tab:inside}). After layer 14, where the pruned model ends, the last token is still 11.1 points behind the options (at least 10 were required, and one of the two runs only just reaches this). Four layers later it has caught up. Third, the upper layers do this work. Blocking attention to the options in layers 15 to 28 costs 30.8 points and brings the letter down to 43.8\%, whereas the same block in layers 1 to 14 costs only 4.8 points. Blocking an equal number of other tokens in layers 15 to 28 costs 3.0 points, so the drop is not caused by blocking as such.
+
+\begin{table}[t]
+\caption{Inside the letter models of Qwen3-1.7B: accuracy (\%) of a small classifier that reads the hidden state at two places. Validation set, mean of two training runs. Guessing gives about 40\%.}
+\label{tab:inside}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & After layer & End of each option & Last token \\
+\midrule
+Pruned (letter: 40.9) & 14 & 55.7 & 47.7 \\
+\midrule
+Full (letter: 74.5) & 10 & 48.4 & 41.0 \\
+ & 14 & 61.9 & 50.8 \\
+ & 18 & 71.6 & 70.9 \\
+ & 28 & 71.3 & 74.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fourth condition fails. It asked for a gap of at least 10 points between the two places in the pruned model, and the gap is 8.0 points (6.7 to 9.3). Part of the information therefore does reach the last token of the pruned model, although the letter hardly uses it. The explanation is thus supported but not proven, and it remains an interpretation, tested on one model. The table also shows what the readout cannot repair. In the full model, the information at the options still grows from 61.9\% to 71.6\% between layers 14 and 18. Pruning removes this growth too, which is one reason why a pruned model stays behind the full one even when it is read by content.
+
+\subsection{Ideas that did not work}
+Four further ideas missed the condition written before they ran (Table~\ref{tab:dropped}). They are reported because they show where the claim ends. Two limit it directly: the pruned model is not reliably faster than a smaller full one, and training both readouts together does not raise accuracy.
+
+\begin{table}[t]
+\caption{Ideas that missed the condition written before they ran.}
+\label{tab:dropped}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Y>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}@{}}
+\toprule
+Idea & Needed & Found \\
+\midrule
+Keeping half of the layers is enough for letters & Holds in Qwen3 & Both Qwen3 models with half of the layers stay at the level of guessing \\
+The pruned model takes at most 65\% of the time of a smaller full one & 2 of 3 pairs & 1 of 3 pairs \\
+The layer where option content becomes readable predicts which pruned models fail & 7 of 8 new cases & 5 of 8 \\
+Training letters and option content together raises accuracy & 3 of 4 models & 0 of 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+A language model that keeps only half of its layers or fewer can look broken when it must answer with a letter. This paper shows that much of its ability can still be there. In two Qwen families, the same pruned models learn the same Korean tasks when each option is scored at its own end, in the same forward pass and at almost the same cost. The likely reason is that finding the right option takes fewer layers than turning it into a letter. A look inside Qwen3-1.7B supports this in three of four checks, but does not prove it. Training the output layer, training longer, changing the settings, keeping the final layer, and teaching the option content directly do not bring the letters to that level. When no layers are removed, the letter is as good or slightly better. Three new training runs on closed test questions confirm the gain for both families and for three models made in Korea, HyperCLOVA~X, Kanana and EXAONE. Full-text scoring, which also avoids letters, recovers most of the loss as well, but it is slightly less accurate and takes about two to three times as long. The repair does not help full models.
+
+The limitation is, first, that the gain is confirmed on short Korean questions only and for models that keep their first layers in order, and that the control experiments and the results of Table~\ref{tab:main} come from one training run per model. Second, part of the score does not depend on the question, because some wrong options can be spotted without it: on COPA and HellaSwag, a pruned model that was not fine-tuned reaches 50.3\% from the options alone, where guessing gives 37.5\%, and 74.7\% when it also sees the question. Third, starting from a larger model brings little when both are read by content: with 12 layers each, Qwen3.5-4B leads Qwen3.5-2B by 2.7 points (1.9 to 3.4) on the test set. Fourth, full-text scoring and the frozen head were compared on two models only, full-text scoring was timed without storing the question, and the methods of the preprints in Table~\ref{tab:closest} were not run. Rating scores, and calibration (whether a stated probability of 80\% is right in 80\% of cases), are not reported.
+
+Future work is to compare the content readout with larger classification heads on the same pruned models, to measure rating scores and calibration, to repeat the look inside the models on other model families, and to test longer inputs and other languages.
+
+\section*{Data Availability}
+{\raggedright Both datasets are public on Hugging Face: \url{https://huggingface.co/datasets/HAERAE-HUB/KMMLU} and \url{https://huggingface.co/datasets/skt/kobest_v1}. The code, the settings, the conditions written before each experiment and the results are at \url{https://github.com/jessieangelicauni/axpilotinternal}.\par}
+
+\section*{Conflict of Interest}
+\todo{[Confirm or change]} The authors declare no conflict of interest.
+
+\section*{Acknowledgment}
+\todo{[Confirm or change]} The authors used Claude (Anthropic) to search the literature, write and run the experiment code, analyze the results, and draft and edit the text. The authors reviewed and edited the content and take full responsibility for it.
+
+\begin{thebibliography}{99}
+\bibitem{roumeliotis2026}
+K. I. Roumeliotis, D. Margaris, D. Spiliotopoulos, and C. Vassilakis, ``JEV System One model in business intent classification: Benchmarking zero-shot performance against large language models,'' \emph{IEEE Access}, vol. 14, pp. 200780--200793, 2026, doi: \href{https://doi.org/10.1109/access.2026.3763527}{\nolinkurl{10.1109/access.2026.3763527}}.
+\bibitem{aarab2026}
+I. Aarab, ``BTZSC: A benchmark for zero-shot text classification across cross-encoders, embedding models, rerankers and LLMs,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2026, pp. 38759--38791.
+\bibitem{poczeta2024}
+K. Poczeta, M. P{\l}aza, M. Zawadzki, T. Michno, and M. Krechowicz, ``Analysis of the retraining strategies for multi-label text message classification in call/contact center systems,'' \emph{Sci. Rep.}, vol. 14, no. 1, May 2024, Art. no. 10093, doi: \href{https://doi.org/10.1038/s41598-024-60697-0}{\nolinkurl{10.1038/s41598-024-60697-0}}.
+\bibitem{gromov2025}
+A. Gromov, K. Tirumala, H. Shapourian, P. Glorioso, and D. A. Roberts, ``The unreasonable ineffectiveness of the deeper layers,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2025, pp. 81906--81920.
+\bibitem{robinson2023}
+J. Robinson, C. M. Rytting, and D. Wingate, ``Leveraging large language models for multiple choice question answering,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2023.
+\bibitem{wong2026}
+H. M. Wong, R. Nouwen, and A. Gatt, ``When models decide and when they bind: A two-stage computation for multiple-choice question answering,'' in \emph{Findings Assoc. Comput. Linguistics (ACL)}, 2026, pp. 22804--22821, doi: \href{https://doi.org/10.18653/v1/2026.findings-acl.1144}{\nolinkurl{10.18653/v1/2026.findings-acl.1144}}.
+\bibitem{zhu2024}
+X. Zhu, J. Li, Y. Liu, C. Ma, and W. Wang, ``A survey on model compression for large language models,'' \emph{Trans. Assoc. Comput. Linguistics}, vol. 12, pp. 1556--1577, Nov. 2024, doi: \href{https://doi.org/10.1162/tacl_a_00704}{\nolinkurl{10.1162/tacl_a_00704}}.
+\bibitem{sajjad2023}
+H. Sajjad, F. Dalvi, N. Durrani, and P. Nakov, ``On the effect of dropping layers of pre-trained transformer models,'' \emph{Comput. Speech Lang.}, vol. 77, Jan. 2023, Art. no. 101429, doi: \href{https://doi.org/10.1016/j.csl.2022.101429}{\nolinkurl{10.1016/j.csl.2022.101429}}.
+\bibitem{peer2022}
+D. Peer, S. Stabinger, S. Engl, and A. Rodr\'{\i}guez-S\'anchez, ``Greedy-layer pruning: Speeding up transformer models for natural language processing,'' \emph{Pattern Recognit. Lett.}, vol. 157, pp. 76--82, May 2022, doi: \href{https://doi.org/10.1016/j.patrec.2022.03.023}{\nolinkurl{10.1016/j.patrec.2022.03.023}}.
+\bibitem{gao2023}
+X. Gao, Y. Liu, T. Huang, and Z. Hou, ``PF-BERxiT: Early exiting for BERT with parameter-efficient fine-tuning and flexible early exiting strategy,'' \emph{Neurocomputing}, vol. 558, Nov. 2023, Art. no. 126690, doi: \href{https://doi.org/10.1016/j.neucom.2023.126690}{\nolinkurl{10.1016/j.neucom.2023.126690}}.
+\bibitem{men2025}
+X. Men \emph{et al.}, ``ShortGPT: Layers in large language models are more redundant than you expect,'' in \emph{Findings Assoc. Comput. Linguistics (ACL)}, 2025, pp. 20192--20204, doi: \href{https://doi.org/10.18653/v1/2025.findings-acl.1035}{\nolinkurl{10.18653/v1/2025.findings-acl.1035}}.
+\bibitem{chen2025}
+X. Chen, Y. Hu, J. Zhang, Y. Wang, C. Li, and H. Chen, ``Streamlining redundant layers to compress large language models,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2025, pp. 30362--30383.
+\bibitem{hu2025}
+L. Hu, T. Rosing, and H. Zhang, ``TrimLLM: Progressive layer dropping for domain-specific LLMs,'' in \emph{Proc. Annu. Meeting Assoc. Comput. Linguistics (ACL)}, 2025, pp. 667--681, doi: \href{https://doi.org/10.18653/v1/2025.acl-long.33}{\nolinkurl{10.18653/v1/2025.acl-long.33}}.
+\bibitem{lu2026}
+Y. Lu \emph{et al.}, ``Reassessing layer pruning in LLMs: New insights and methods,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2026, pp. 38099--38128.
+\bibitem{ibanez2025}
+L. Ibanez-Lissen, L. Gonzalez-Manzano, J. M. de Fuentes, and N. Anciaux, ``LPASS: Linear probes as stepping stones for vulnerability detection using compressed LLMs,'' \emph{J. Inf. Secur. Appl.}, vol. 93, Sep. 2025, Art. no. 104125, doi: \href{https://doi.org/10.1016/j.jisa.2025.104125}{\nolinkurl{10.1016/j.jisa.2025.104125}}.
+\bibitem{hildebrand2026}
+D. Hildebrand, B. Kiefer, and A. Zell, ``Evaluating large language model compression: A comparative analysis on state-of-the-art models across diverse hardware platforms,'' \emph{Artif. Intell. Rev.}, vol. 59, no. 9, Jul. 2026, Art. no. 184, doi: \href{https://doi.org/10.1007/s10462-026-11614-6}{\nolinkurl{10.1007/s10462-026-11614-6}}.
+\bibitem{li2020}
+Z. Li \emph{et al.}, ``Train big, then compress: Rethinking model size for efficient training and inference of transformers,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2020, pp. 5958--5968.
+\bibitem{zheng2024}
+C. Zheng, H. Zhou, F. Meng, J. Zhou, and M. Huang, ``Large language models are not robust multiple choice selectors,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2024, pp. 19426--19454.
+\bibitem{xue2024}
+M. Xue \emph{et al.}, ``Strengthened symbol binding makes large language models reliable multiple-choice selectors,'' in \emph{Proc. Annu. Meeting Assoc. Comput. Linguistics (ACL)}, 2024, pp. 4331--4344, doi: \href{https://doi.org/10.18653/v1/2024.acl-long.237}{\nolinkurl{10.18653/v1/2024.acl-long.237}}.
+\bibitem{wiegreffe2025}
+S. Wiegreffe, O. Tafjord, Y. Belinkov, H. Hajishirzi, and A. Sabharwal, ``Answer, assemble, ace: Understanding how LMs answer multiple choice questions,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2025, pp. 78293--78318.
+\bibitem{park2026}
+Y. Park, H. Pyun, and Y. Jo, ``Bridging the knowledge-prediction gap in LLMs on multiple-choice questions,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2026, pp. 97120--97150.
+\bibitem{dang2026}
+Q. P. Dang, P. T. Tran-Truong, D.-L. Vu, L. S. T. Nguyen, Q. T. N. Vo, and T. Quan, ``Enhancing large language model performance for automatic zero-shot multiple-choice question answering via single-token logit prompting,'' \emph{Comput. Educ. Artif. Intell.}, vol. 10, 2026, Art. no. 100578, doi: \href{https://doi.org/10.1016/j.caeai.2026.100578}{\nolinkurl{10.1016/j.caeai.2026.100578}}.
+\bibitem{yoo2026}
+J. Yoo, B. Kim, Y. Yang, and H.-J. Jang, ``GRAD: Graph-based rationale-aware distillation with prototype contrastive learning for Korean short-text classification,'' \emph{IEEE Access}, vol. 14, pp. 133434--133453, 2026, doi: \href{https://doi.org/10.1109/access.2026.3725783}{\nolinkurl{10.1109/access.2026.3725783}}.
+\bibitem{belinkov2022}
+Y. Belinkov, ``Probing classifiers: Promises, shortcomings, and advances,'' \emph{Comput. Linguistics}, vol. 48, no. 1, pp. 207--219, 2022, doi: \href{https://doi.org/10.1162/coli_a_00422}{\nolinkurl{10.1162/coli_a_00422}}.
+\bibitem{son2025}
+G. Son \emph{et al.}, ``KMMLU: Measuring massive multitask language understanding in Korean,'' in \emph{Proc. Conf. North Amer. Chapter Assoc. Comput. Linguistics (NAACL)}, 2025, pp. 4076--4104, doi: \href{https://doi.org/10.18653/v1/2025.naacl-long.206}{\nolinkurl{10.18653/v1/2025.naacl-long.206}}.
+\bibitem{kim2022}
+M. Jang, D. Kim, D. S. Kwon, and E. Davis, ``KoBEST: Korean balanced evaluation of significant tasks,'' in \emph{Proc. 29th Int. Conf. Comput. Linguistics (COLING)}, 2022, pp. 3697--3708.
+\bibitem{yang2025}
+S. Yang, J. Kautz, and A. Hatamizadeh, ``Gated delta networks: Improving Mamba2 with delta rule,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2025, pp. 29687--29707.
+\bibitem{hu2022}
+E. J. Hu \emph{et al.}, ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2022.
+\end{thebibliography}
+
+\begin{IAENGbiographynophoto}{Jessie Angelica}
+\todo{[Biography: education, position, research interests]}
+\end{IAENGbiographynophoto}
+\begin{IAENGbiographynophoto}{Hasanul Fahmi Zuhri}
+\todo{[Biography: education, position, research interests]}
+\end{IAENGbiographynophoto}
+\end{document}
